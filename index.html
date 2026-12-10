@@ -937,44 +937,97 @@ h2.ic__title {
   border-radius: 16px;
 }
 
-/* Mobile comparison: readable content first, with stable, content-aware height. */
+/* Editorial mobile variant: creative and offer are visible together. */
 body[data-version="mobile"] {
-  --card-w: min(323px, calc(100vw - 48px));
-  --card-h: 634px;
-  --card-side-inset: 20px;
+  --card-w: min(343px, calc(100vw - 48px));
 }
+body[data-version="mobile"] .hero {
+  display: flex;
+  flex-direction: column;
+}
+body[data-version="mobile"] .pager {
+  order: -1;
+  margin: 0 0 8px;
+}
+body[data-version="mobile"] .carousel__track {
+  align-items: flex-start;
+  touch-action: pan-x pan-y;
+  transition: height 260ms ease;
+}
+body[data-version="mobile"] .slide {
+  height: auto;
+}
+body[data-version="mobile"] .ic,
+body[data-version="mobile"] .slide[data-focused] .ic {
+  position: relative;
+  inset: auto;
+  clip-path: none;
+  transform-origin: top center;
+  transform: scale(0.96);
+  opacity: 0.8;
+  transition: transform 260ms ease, opacity 260ms ease;
+}
+body[data-version="mobile"] .slide[data-focused] .ic {
+  transform: none;
+  opacity: 1;
+}
+body[data-version="mobile"] .ic__front,
+body[data-version="mobile"] .ic[data-phase="final"] .ic__front {
+  position: relative;
+  inset: auto;
+  opacity: 1;
+  z-index: 1;
+}
+body[data-version="mobile"] .ic__media,
 body[data-version="mobile"] .slide:not([data-focused]) .ic__media {
+  position: relative;
+  inset: auto;
   transform: none;
   clip-path: none;
 }
+body[data-version="mobile"] .ic__media img,
 body[data-version="mobile"] .slide:not([data-focused]) .ic__media img {
-  transform: translateX(-50%);
-}
-body[data-version="mobile"] .slide:not([data-focused]) .ic__scrim {
+  position: static;
+  display: block;
+  width: 100%;
+  height: auto;
   transform: none;
+  transition: none;
+}
+body[data-version="mobile"] .ic__scrim,
+body[data-version="mobile"] .ic__curtain,
+body[data-version="mobile"] .ic__light {
+  display: none;
+}
+body[data-version="mobile"] .ic__ring {
+  opacity: 1;
+  z-index: 0;
 }
 body[data-version="mobile"] .ic__content {
-  bottom: auto;
-  min-height: var(--card-h);
-  gap: 24px;
+  position: relative;
+  inset: auto;
+  z-index: 1;
+  gap: 20px;
+  padding: 20px 16px 16px;
 }
 body[data-version="mobile"] .ic__body,
 body[data-version="mobile"] .ic__card {
-  flex: 1 0 auto;
+  flex: 0 0 auto;
 }
 body[data-version="mobile"] .ic__card { gap: 16px; }
 body[data-version="mobile"] .ic__body { gap: 16px; }
 body[data-version="mobile"] .ic__card:empty { display: none; }
-body[data-version="mobile"][data-measuring] .ic__content { min-height: 0; }
-body[data-version="mobile"][data-measuring] .ic__body,
-body[data-version="mobile"][data-measuring] .ic__card { flex: 0 0 auto; }
 body[data-version="mobile"] .pager__arrow {
   width: 44px;
   height: 44px;
 }
-body[data-version="mobile"] .carousel__track { touch-action: pan-x pan-y; }
 body[data-version="mobile"] .cta { min-height: 44px; }
 body[data-version="mobile"] .pager__arrow:disabled { opacity: 0.45; }
+@media (prefers-reduced-motion: reduce) {
+  body[data-version="mobile"] .carousel__track,
+  body[data-version="mobile"] .ic,
+  body[data-version="mobile"] .slide[data-focused] .ic { transition: none; }
+}
 
 </style>
 </head>
@@ -985,7 +1038,7 @@ body[data-version="mobile"] .pager__arrow:disabled { opacity: 0.45; }
     <p>Confronta le due esperienze del carosello.</p>
     <div class="version-picker__buttons">
       <a href="?versione=originale">Versione originale</a>
-      <a href="?versione=mobile">Versione ottimizzata per mobile</a>
+      <a href="?versione=mobile">Versione editoriale mobile</a>
     </div>
   </section>
   <div class="version-bar" data-version-bar hidden>
@@ -1069,8 +1122,6 @@ const DRAG = { threshold: 40, velocity: 0.35 }; // px, px/ms to move to the next
 const TRIGGER_THRESHOLD = 0.6; // carousel visible ratio needed to play
 const REDUCED_MOTION_DURATION = 300; // ms
 const CAMERA_SAMPLES = 120; // keyframes used to draw the camera path
-const MOBILE_IMAGE_HOLD = 500;
-const MOBILE_CROSSFADE = 400;
 
 // ---- Assets ---------------------------------------------------------------
 const ASSETS = {
@@ -1404,7 +1455,6 @@ class ImmersiveCard {
     this.measure();
 
     if (reducedMotion.matches) this.playReduced();
-    else if (document.body.dataset.version === 'mobile') this.playMobile();
     else this.playFull(run);
 
     Promise.all(this.animations.map((a) => a.finished))
@@ -1581,17 +1631,6 @@ class ImmersiveCard {
     });
   }
 
-  playMobile() {
-    this.setPhase('transition');
-    const opts = { duration: MOBILE_CROSSFADE, delay: MOBILE_IMAGE_HOLD, easing: EASE_FADE, fill: 'both' };
-    this.animate(this.front, [{ opacity: 1 }, { opacity: 0 }], opts);
-    this.animate(this.ring, [{ opacity: 0 }, { opacity: 1 }], opts);
-    this.animate(this.title, [{ opacity: 0 }, { opacity: 1 }], opts);
-    this.animate(this.titleB, [{ opacity: 1 }, { opacity: 1 }], opts);
-    Object.values(this.reveals).forEach((el) => {
-      this.animate(el, [{ opacity: 0, transform: 'none' }, { opacity: 1, transform: 'none' }], opts);
-    });
-  }
 }
 
 class Carousel {
@@ -1615,7 +1654,10 @@ class Carousel {
     root.querySelector('[data-next]').addEventListener('click', () => this.goTo(this.index + 1));
     this.track.addEventListener('scroll', () => this.onScroll(), { passive: true });
     this.track.addEventListener('scrollend', () => this.onSettle());
-    window.addEventListener('resize', () => this.updateIndex());
+    window.addEventListener('resize', () => {
+      this.updateIndex();
+      this.updateHeight();
+    });
     this.bindDrag();
     if (document.body.dataset.version === 'mobile') {
       this.track.tabIndex = 0;
@@ -1643,6 +1685,10 @@ class Carousel {
     ).observe(this.track);
 
     this.updateIndex();
+    if (document.body.dataset.version === 'mobile') {
+      this.resizeObserver = new ResizeObserver(() => this.updateHeight());
+      this.slides.forEach((slide) => this.resizeObserver.observe(slide));
+    }
     // enable the grow/shrink transition only after the first layout
     requestAnimationFrame(() => requestAnimationFrame(() => root.setAttribute('data-animated', '')));
   }
@@ -1763,16 +1809,24 @@ class Carousel {
       this.slides.forEach((s, i) => { s.inert = i !== best; });
       this.root.querySelector('[data-prev]').disabled = best === 0;
       this.root.querySelector('[data-next]').disabled = best === this.slides.length - 1;
+      this.updateHeight();
+    } else {
+      this.cards.forEach((c, i) => {
+        if (i !== best) c.leave();
+      });
     }
-    this.cards.forEach((c, i) => {
-      if (i !== best) c.leave();
-    });
     this.renderBullets();
+  }
+
+  updateHeight() {
+    if (document.body.dataset.version !== 'mobile' || this.index < 0) return;
+    this.track.style.height = `${this.slides[this.index].offsetHeight}px`;
   }
 
   // Play once the swipe has settled, the card has finished growing and the carousel is on screen.
   schedulePlay() {
     window.clearTimeout(this.playTimer);
+    if (document.body.dataset.version === 'mobile') return;
     if (!this.inViewport) return;
     const card = this.cards[this.index];
     if (!card || card.phase !== 'idle') return;
@@ -1806,7 +1860,7 @@ async function init() {
   document.body.dataset.version = version;
   document.querySelector('[data-picker]').hidden = true;
   document.querySelector('[data-version-bar]').hidden = false;
-  document.querySelector('[data-version-name]').textContent = version === 'mobile' ? 'Versione mobile' : 'Versione originale';
+  document.querySelector('[data-version-name]').textContent = version === 'mobile' ? 'Versione editoriale mobile' : 'Versione originale';
   const root = document.querySelector('.hero');
   root.hidden = false;
   const track = root.querySelector('[data-track]');
@@ -1818,17 +1872,8 @@ async function init() {
     document.fonts ? document.fonts.ready : Promise.resolve(),
   ]);
 
-  if (version === 'mobile') {
-    const measureHeight = () => {
-      document.body.setAttribute('data-measuring', '');
-      const height = Math.max(500, ...[...track.querySelectorAll('.ic__content')].map((el) => Math.ceil(el.getBoundingClientRect().height)));
-      document.body.style.setProperty('--card-h', `${height}px`);
-      document.body.removeAttribute('data-measuring');
-    };
-    measureHeight();
-    window.addEventListener('resize', measureHeight);
-  }
   const cards = [...track.querySelectorAll('[data-immersive]')].map((el) => new ImmersiveCard(el));
+  if (version === 'mobile') cards.forEach((card) => card.setPhase('final'));
   cards.forEach((c) => c.card.setAttribute('data-ready', ''));
   new Carousel(root, cards);
 }
