@@ -1028,10 +1028,39 @@ h2.ic__title {
   min-height: 0;
   overflow: hidden;
 }
-.expand-list .slide { width: 100%; }
+.expand-panel__inner > .slide {
+  transition: opacity 360ms cubic-bezier(0.45, 0, 0.55, 1), transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.expand-item:not([data-open]) .expand-panel__inner > .slide {
+  opacity: 0;
+  transform: translateY(-12px);
+}
+/* Content-sized card: the content layer is in flow and sets the card height;
+   every other layer (background, creative, curtain, ring) fills that height. */
+.expand-list .slide {
+  width: 100%;
+  height: auto;
+  --card-w: 100%;
+}
+.expand-list .ic {
+  position: relative;
+  inset: auto;
+}
+.expand-list .ic__content { position: relative; inset: auto; }
+.expand-list .ic__body,
+.expand-list .ic__card { flex: none; }
+.expand-list .ic__card:not(:has(*)) { display: none; }
 .expand-list .cta { min-height: 44px; }
+.expand-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin-inline: -16px;
+  padding: 4px 16px;
+  background: var(--surface);
+}
 @media (prefers-reduced-motion: reduce) {
-  .expand-panel, .expand-preview { transition: none; }
+  .expand-panel, .expand-preview, .expand-panel__inner > .slide { transition: none; }
 }
 
 </style>
@@ -1083,7 +1112,7 @@ h2.ic__title {
     <button class="expand-skip" type="button" data-expand-restore>Mostra le offerte</button>
   </div>
   </main>
-<script>(() => {
+<script>
 /* ==========================================================================
    Enel hero carousel · every card plays "photo → content" when it is focused
    Motion parameters only — every visual value lives in styles.css (Figma).
@@ -1396,9 +1425,33 @@ async function initExpandList() {
     item.querySelector('[data-expand-toggle]').addEventListener('click', () => activate(i, true));
   });
 
+  // Each card is as tall as its own content; the layers that animate in px read it from --card-h.
+  const sizer = new ResizeObserver((entries) => {
+    entries.forEach((entry) => {
+      entry.target.closest('[data-slide]').style.setProperty('--card-h', `${entry.target.offsetHeight}px`);
+    });
+  });
+  cards.forEach((c) => sizer.observe(c.card));
+
+  // Bring the opening card under the sticky toolbar. Its final position is known in advance:
+  // every card above it ends up collapsed to a preview row.
+  const toolbar = shell.querySelector('.expand-toolbar');
+  function scrollToCard(index) {
+    const rowH = items[0].querySelector('.expand-preview').scrollHeight;
+    const gap = parseFloat(getComputedStyle(list).rowGap) || 0;
+    const listTop = list.getBoundingClientRect().top + window.scrollY;
+    const top = listTop + index * (rowH + gap) - toolbar.offsetHeight - 8;
+    const cardH = cards[index].card.offsetHeight;
+    const viewTop = window.scrollY + toolbar.offsetHeight;
+    const fits = top + toolbar.offsetHeight + 8 >= viewTop && top + toolbar.offsetHeight + 8 + cardH <= window.scrollY + window.innerHeight;
+    if (fits) return;
+    window.scrollTo({ top: Math.max(0, top), behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+  }
+
   function activate(index, fromPreview = false) {
     if (index < 0 || index >= items.length || index === current) return;
     window.clearTimeout(playTimer);
+    if (current >= 0) scrollToCard(index);
     const old = current;
     current = index;
     ready = false;
@@ -1414,7 +1467,7 @@ async function initExpandList() {
     next.disabled = index === items.length - 1;
     status.textContent = `${index + 1} di ${items.length}`;
     status.setAttribute('aria-label', `${CARDS[index].title}, ${index + 1} di ${items.length}`);
-    if (fromPreview) status.focus();
+    if (fromPreview) status.focus({ preventScroll: true });
     if (old >= 0) window.setTimeout(() => {
       if (current !== old) cards[old].reset();
     }, EXPAND_DURATION);
@@ -1980,6 +2033,6 @@ async function init() {
 
 init();
 
-})();</script>
+</script>
 </body>
 </html>
