@@ -937,96 +937,81 @@ h2.ic__title {
   border-radius: 16px;
 }
 
-/* Editorial mobile variant: creative and offer are visible together. */
-body[data-version="mobile"] {
-  --card-w: min(343px, calc(100vw - 48px));
+/* Version 2: one vertically expanding offer at a time. */
+.expand-list {
+  width: 100%;
+  max-width: 390px;
+  margin: 0 auto;
+  padding: 0 16px 24px;
 }
-body[data-version="mobile"] .hero {
-  display: flex;
-  flex-direction: column;
-}
-body[data-version="mobile"] .pager {
-  order: -1;
-  margin: 0 0 8px;
-}
-body[data-version="mobile"] .carousel__track {
-  align-items: flex-start;
-  touch-action: pan-x pan-y;
-  transition: height 260ms ease;
-}
-body[data-version="mobile"] .slide {
-  height: auto;
-}
-body[data-version="mobile"] .ic,
-body[data-version="mobile"] .slide[data-focused] .ic {
+.expand-item {
   position: relative;
-  inset: auto;
-  clip-path: none;
-  transform-origin: top center;
-  transform: scale(0.96);
-  opacity: 0.8;
-  transition: transform 260ms ease, opacity 260ms ease;
+  isolation: isolate;
+  overflow: hidden;
+  border-bottom: 1px solid #c2cddd;
 }
-body[data-version="mobile"] .slide[data-focused] .ic {
-  transform: none;
-  opacity: 1;
+.expand-item[data-open] { border-radius: var(--card-radius); }
+.expand-item__background {
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+  opacity: 0;
+  transition: opacity 400ms ease;
 }
-body[data-version="mobile"] .ic__front,
-body[data-version="mobile"] .ic[data-phase="final"] .ic__front {
-  position: relative;
-  inset: auto;
-  opacity: 1;
-  z-index: 1;
+.expand-item[data-open] .expand-item__background,
+.expand-item[data-open] .expand-item__ring { opacity: 1; }
+.expand-item__ring {
+  z-index: 0;
+  transition: opacity 400ms ease;
 }
-body[data-version="mobile"] .ic__media,
-body[data-version="mobile"] .slide:not([data-focused]) .ic__media {
-  position: relative;
-  inset: auto;
-  transform: none;
-  clip-path: none;
+.expand-item__heading,
+.expand-panel { position: relative; z-index: 1; }
+.expand-item__toggle {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  border: 0;
+  padding: 12px 16px;
+  background: transparent;
+  color: #272c34;
+  font: 700 18px/1.35 var(--font);
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
-body[data-version="mobile"] .ic__media img,
-body[data-version="mobile"] .slide:not([data-focused]) .ic__media img {
-  position: static;
+.expand-item[data-open] .expand-item__toggle {
+  color: var(--title-ink);
+  font-size: 24px;
+  line-height: 30px;
+}
+.expand-item__toggle:focus-visible {
+  outline: 3px solid #1f6cf9;
+  outline-offset: -3px;
+}
+.expand-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.expand-item[data-open] .expand-panel { grid-template-rows: 1fr; }
+.expand-panel__inner {
+  min-height: 0;
+  overflow: hidden;
+}
+.expand-item__image {
   display: block;
   width: 100%;
   height: auto;
-  transform: none;
-  transition: none;
 }
-body[data-version="mobile"] .ic__scrim,
-body[data-version="mobile"] .ic__curtain,
-body[data-version="mobile"] .ic__light {
-  display: none;
+.expand-item__content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 4px 16px 20px;
 }
-body[data-version="mobile"] .ic__ring {
-  opacity: 1;
-  z-index: 0;
-}
-body[data-version="mobile"] .ic__content {
-  position: relative;
-  inset: auto;
-  z-index: 1;
-  gap: 20px;
-  padding: 20px 16px 16px;
-}
-body[data-version="mobile"] .ic__body,
-body[data-version="mobile"] .ic__card {
-  flex: 0 0 auto;
-}
-body[data-version="mobile"] .ic__card { gap: 16px; }
-body[data-version="mobile"] .ic__body { gap: 16px; }
-body[data-version="mobile"] .ic__card:empty { display: none; }
-body[data-version="mobile"] .pager__arrow {
-  width: 44px;
-  height: 44px;
-}
-body[data-version="mobile"] .cta { min-height: 44px; }
-body[data-version="mobile"] .pager__arrow:disabled { opacity: 0.45; }
+.expand-item__content .cta { min-height: 44px; }
 @media (prefers-reduced-motion: reduce) {
-  body[data-version="mobile"] .carousel__track,
-  body[data-version="mobile"] .ic,
-  body[data-version="mobile"] .slide[data-focused] .ic { transition: none; }
+  .expand-panel, .expand-item__background, .expand-item__ring { transition: none; }
 }
 
 </style>
@@ -1038,7 +1023,7 @@ body[data-version="mobile"] .pager__arrow:disabled { opacity: 0.45; }
     <p>Confronta le due esperienze del carosello.</p>
     <div class="version-picker__buttons">
       <a href="?versione=originale">Versione originale</a>
-      <a href="?versione=mobile">Versione editoriale mobile</a>
+      <a href="?versione=mobile">Versione 2</a>
     </div>
   </section>
   <div class="version-bar" data-version-bar hidden>
@@ -1062,6 +1047,7 @@ body[data-version="mobile"] .pager__arrow:disabled { opacity: 0.45; }
       </button>
     </nav>
   </section>
+  <section class="expand-list" aria-label="Offerte Enel" data-expand-list hidden></section>
   </main>
 <script>(() => {
 /* ==========================================================================
@@ -1313,6 +1299,53 @@ function cardTemplate(card, i, total) {
         </div>
       </div>
     </article>`;
+}
+
+function expandTemplate(card, i) {
+  const open = i === 0;
+  return `
+    <article class="expand-item ic--${card.theme}" data-expand-item ${open ? 'data-open' : ''}>
+      <div class="expand-item__background" aria-hidden="true"></div>
+      <div class="expand-item__ring ic__ring" aria-hidden="true"><img src="${card.theme === 'lilac' ? ASSETS.ringBlue : ASSETS.ring}" alt=""></div>
+      <div class="expand-panel expand-panel--image" id="expand-image-${i}" aria-hidden="true">
+        <div class="expand-panel__inner">
+          <img class="expand-item__image" src="${ASSETS.photo}" alt="">
+        </div>
+      </div>
+      <h2 class="expand-item__heading">
+        <button class="expand-item__toggle" type="button" aria-expanded="${open}" aria-controls="expand-image-${i} expand-content-${i}" data-expand-toggle>
+          ${esc(card.title)}
+        </button>
+      </h2>
+      <div class="expand-panel expand-panel--content" id="expand-content-${i}" ${open ? '' : 'inert'}>
+        <div class="expand-panel__inner">
+          <div class="expand-item__content">
+            ${card.description ? `<p class="ic__desc">${esc(card.description)}</p>` : ''}
+            ${card.offer ? offerTemplate(card.offer) : ''}
+            ${card.bonus ? bonusTemplate(card.bonus) : ''}
+            <a class="cta" href="${esc(card.cta.href)}"><span class="cta__container"><span class="cta__label">${esc(card.cta.label)}</span></span></a>
+          </div>
+        </div>
+      </div>
+    </article>`;
+}
+
+function initExpandList() {
+  const list = document.querySelector('[data-expand-list]');
+  list.innerHTML = CARDS.map(expandTemplate).join('');
+  list.hidden = false;
+  const items = [...list.querySelectorAll('[data-expand-item]')];
+  items.forEach((item) => {
+    item.querySelector('[data-expand-toggle]').addEventListener('click', () => {
+      const shouldOpen = !item.hasAttribute('data-open');
+      items.forEach((entry) => {
+        const open = entry === item && shouldOpen;
+        entry.toggleAttribute('data-open', open);
+        entry.querySelector('[data-expand-toggle]').setAttribute('aria-expanded', String(open));
+        entry.querySelector('.expand-panel--content').inert = !open;
+      });
+    });
+  });
 }
 
 // ---- Motion helpers ---------------------------------------------------------
@@ -1654,41 +1687,22 @@ class Carousel {
     root.querySelector('[data-next]').addEventListener('click', () => this.goTo(this.index + 1));
     this.track.addEventListener('scroll', () => this.onScroll(), { passive: true });
     this.track.addEventListener('scrollend', () => this.onSettle());
-    window.addEventListener('resize', () => {
-      this.updateIndex();
-      this.updateHeight();
-    });
+    window.addEventListener('resize', () => this.updateIndex());
     this.bindDrag();
-    if (document.body.dataset.version === 'mobile') {
-      this.track.tabIndex = 0;
-      this.track.setAttribute('aria-label', 'Scorri le offerte con le frecce');
-      this.track.addEventListener('keydown', (event) => {
-        if (event.target !== this.track) return;
-        if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-          event.preventDefault();
-          this.goTo(this.index + (event.key === 'ArrowRight' ? 1 : -1));
-        }
-      });
-    }
 
     root.style.setProperty('--grow-duration', `${reducedMotion.matches ? 0 : GROW_DURATION}ms`);
     root.style.setProperty('--grow-easing', EASE_GROW);
     root.style.setProperty('--curtain-edge', `${CURTAIN.edge}px`);
 
-    const threshold = document.body.dataset.version === 'mobile' ? 0.25 : TRIGGER_THRESHOLD;
     new IntersectionObserver(
       ([entry]) => {
-        this.inViewport = entry.intersectionRatio >= threshold;
+        this.inViewport = entry.intersectionRatio >= TRIGGER_THRESHOLD;
         if (this.inViewport) this.schedulePlay();
       },
-      { threshold: [0, threshold, 1] },
+      { threshold: [0, TRIGGER_THRESHOLD, 1] },
     ).observe(this.track);
 
     this.updateIndex();
-    if (document.body.dataset.version === 'mobile') {
-      this.resizeObserver = new ResizeObserver(() => this.updateHeight());
-      this.slides.forEach((slide) => this.resizeObserver.observe(slide));
-    }
     // enable the grow/shrink transition only after the first layout
     requestAnimationFrame(() => requestAnimationFrame(() => root.setAttribute('data-animated', '')));
   }
@@ -1805,28 +1819,15 @@ class Carousel {
     this.index = best;
     this.focusedAt = performance.now();
     this.slides.forEach((s, i) => s.toggleAttribute('data-focused', i === best));
-    if (document.body.dataset.version === 'mobile') {
-      this.slides.forEach((s, i) => { s.inert = i !== best; });
-      this.root.querySelector('[data-prev]').disabled = best === 0;
-      this.root.querySelector('[data-next]').disabled = best === this.slides.length - 1;
-      this.updateHeight();
-    } else {
-      this.cards.forEach((c, i) => {
-        if (i !== best) c.leave();
-      });
-    }
+    this.cards.forEach((c, i) => {
+      if (i !== best) c.leave();
+    });
     this.renderBullets();
-  }
-
-  updateHeight() {
-    if (document.body.dataset.version !== 'mobile' || this.index < 0) return;
-    this.track.style.height = `${this.slides[this.index].offsetHeight}px`;
   }
 
   // Play once the swipe has settled, the card has finished growing and the carousel is on screen.
   schedulePlay() {
     window.clearTimeout(this.playTimer);
-    if (document.body.dataset.version === 'mobile') return;
     if (!this.inViewport) return;
     const card = this.cards[this.index];
     if (!card || card.phase !== 'idle') return;
@@ -1860,7 +1861,11 @@ async function init() {
   document.body.dataset.version = version;
   document.querySelector('[data-picker]').hidden = true;
   document.querySelector('[data-version-bar]').hidden = false;
-  document.querySelector('[data-version-name]').textContent = version === 'mobile' ? 'Versione editoriale mobile' : 'Versione originale';
+  document.querySelector('[data-version-name]').textContent = version === 'mobile' ? 'Versione 2' : 'Versione originale';
+  if (version === 'mobile') {
+    initExpandList();
+    return;
+  }
   const root = document.querySelector('.hero');
   root.hidden = false;
   const track = root.querySelector('[data-track]');
@@ -1873,7 +1878,6 @@ async function init() {
   ]);
 
   const cards = [...track.querySelectorAll('[data-immersive]')].map((el) => new ImmersiveCard(el));
-  if (version === 'mobile') cards.forEach((card) => card.setPhase('final'));
   cards.forEach((c) => c.card.setAttribute('data-ready', ''));
   new Carousel(root, cards);
 }
