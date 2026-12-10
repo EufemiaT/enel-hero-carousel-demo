@@ -937,53 +937,83 @@ h2.ic__title {
   border-radius: 16px;
 }
 
-/* Version 2: one vertically expanding offer at a time. */
-.expand-list {
+/* Version 2: vertically stacked creative previews and one expanded offer. */
+.expand-shell,
+.expand-skipped {
   width: 100%;
   max-width: 390px;
   margin: 0 auto;
   padding: 0 16px 24px;
 }
-.expand-item {
-  position: relative;
-  isolation: isolate;
+.expand-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.expand-navigation { display: flex; align-items: center; gap: 8px; }
+.expand-navigation .pager__arrow { width: 44px; height: 44px; }
+.expand-navigation .pager__arrow:disabled { opacity: 0.4; }
+.expand-status { min-width: 44px; text-align: center; font-size: 14px; }
+.expand-skip {
+  border: 0;
+  background: transparent;
+  color: #d3135a;
+  font: 700 14px/1.3 var(--font);
+  min-height: 44px;
+  cursor: pointer;
+}
+.expand-skip:focus-visible,
+.expand-status:focus-visible {
+  outline: 3px solid #0047cc;
+  outline-offset: 3px;
+}
+.expand-skipped { padding-top: 16px; }
+.expand-list {
+  width: min(323px, 100%);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.expand-preview {
+  max-height: 48px;
   overflow: hidden;
-  border-bottom: 1px solid #c2cddd;
+  transition: max-height 500ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-.expand-item[data-open] { border-radius: var(--card-radius); }
-.expand-item__background {
-  position: absolute;
-  inset: 0;
-  background: var(--bg);
-  opacity: 0;
-  transition: opacity 400ms ease;
-}
-.expand-item[data-open] .expand-item__background,
-.expand-item[data-open] .expand-item__ring { opacity: 1; }
-.expand-item__ring {
-  z-index: 0;
-  transition: opacity 400ms ease;
-}
-.expand-item__heading,
-.expand-panel { position: relative; z-index: 1; }
+.expand-item[data-open] .expand-preview { max-height: 0; }
 .expand-item__toggle {
+  position: relative;
   display: block;
   width: 100%;
-  min-height: 52px;
+  height: 48px;
   border: 0;
-  padding: 12px 16px;
-  background: transparent;
-  color: #272c34;
-  font: 700 18px/1.35 var(--font);
+  border-radius: var(--card-radius);
+  overflow: hidden;
+  padding: 0 16px;
+  background: var(--bg);
+  color: #fff;
+  font: 700 16px/1.35 var(--font);
   text-align: left;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.expand-item[data-open] .expand-item__toggle {
-  color: var(--title-ink);
-  font-size: 24px;
-  line-height: 30px;
+.expand-item__toggle img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 48%;
 }
+.expand-item__toggle::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.12));
+}
+.expand-item__toggle span { position: relative; z-index: 1; }
 .expand-item__toggle:focus-visible {
   outline: 3px solid #1f6cf9;
   outline-offset: -3px;
@@ -998,20 +1028,10 @@ h2.ic__title {
   min-height: 0;
   overflow: hidden;
 }
-.expand-item__image {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-.expand-item__content {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 4px 16px 20px;
-}
-.expand-item__content .cta { min-height: 44px; }
+.expand-list .slide { width: 100%; }
+.expand-list .cta { min-height: 44px; }
 @media (prefers-reduced-motion: reduce) {
-  .expand-panel, .expand-item__background, .expand-item__ring { transition: none; }
+  .expand-panel, .expand-preview { transition: none; }
 }
 
 </style>
@@ -1047,7 +1067,21 @@ h2.ic__title {
       </button>
     </nav>
   </section>
-  <section class="expand-list" aria-label="Offerte Enel" data-expand-list hidden></section>
+  <section class="expand-shell" aria-label="Offerte Enel" data-expand-shell hidden>
+    <div class="expand-toolbar">
+      <nav class="expand-navigation" aria-label="Navigazione offerte">
+        <button class="pager__arrow" type="button" aria-label="Offerta precedente" data-expand-prev><img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjEyLjgiIGhlaWdodD0iMTIuOCIgdmlld0JveD0iMCAwIDEyLjggMTIuOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9ImFycm93X2JhY2tfaW9zX25ldyI+CjxtYXNrIGlkPSJtYXNrMF8wXzE0OSIgc3R5bGU9Im1hc2stdHlwZTphbHBoYSIgbWFza1VuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeD0iMCIgeT0iMCIgd2lkdGg9IjEzIiBoZWlnaHQ9IjEzIj4KPHJlY3QgaWQ9IkJvdW5kaW5nIGJveCIgd2lkdGg9IjEyLjgiIGhlaWdodD0iMTIuOCIgZmlsbD0iI0Q5RDlEOSIvPgo8L21hc2s+CjxnIG1hc2s9InVybCgjbWFzazBfMF8xNDkpIj4KPHBhdGggaWQ9InZlY3RvciIgZD0iTTguMDEzMzMgMTEuMjRMMy41NzMzMyA2LjhDMy41MTExMSA2LjczNzc4IDMuNDY2NjcgNi42NzMzMyAzLjQ0IDYuNjA2NjdDMy40MTMzMyA2LjU0IDMuNCA2LjQ3MTExIDMuNCA2LjRDMy40IDYuMzI4ODkgMy40MTMzMyA2LjI2IDMuNDQgNi4xOTMzM0MzLjQ2NjY3IDYuMTI2NjcgMy41MTExMSA2LjA2MjIyIDMuNTczMzMgNkw4LjAyNjY3IDEuNTQ2NjdDOC4xNiAxLjQxMzMzIDguMzIyMjIgMS4zNDY2NyA4LjUxMzMzIDEuMzQ2NjdDOC43MDQ0NCAxLjM0NjY3IDguODY2NjcgMS40MTc3OCA5IDEuNTZDOS4xNDIyMiAxLjY5MzMzIDkuMjA4ODkgMS44NTc3OCA5LjIgMi4wNTMzM0M5LjE5MTExIDIuMjQ4ODkgOS4xMiAyLjQxMzMzIDguOTg2NjcgMi41NDY2N0w1LjEzMzMzIDYuNEw5IDEwLjI2NjdDOS4xMjQ0NCAxMC4zOTExIDkuMTg2NjcgMTAuNTUzMyA5LjE4NjY3IDEwLjc1MzNDOS4xODY2NyAxMC45NTMzIDkuMTI0NDQgMTEuMTE1NiA5IDExLjI0QzguODY2NjcgMTEuMzczMyA4LjcwMjIyIDExLjQ0IDguNTA2NjcgMTEuNDRDOC4zMTExMSAxMS40NCA4LjE0NjY3IDExLjM3MzMgOC4wMTMzMyAxMS4yNFoiIGZpbGw9IiMyNzJDMzQiLz4KPC9nPgo8L2c+Cjwvc3ZnPgo=" alt=""></button>
+        <span class="expand-status" aria-live="polite" aria-atomic="true" data-expand-status></span>
+        <button class="pager__arrow" type="button" aria-label="Offerta successiva" data-expand-next><img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjEyLjgiIGhlaWdodD0iMTIuOCIgdmlld0JveD0iMCAwIDEyLjggMTIuOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9ImFycm93X2ZvcndhcmRfaW9zIj4KPG1hc2sgaWQ9Im1hc2swXzBfMTY3IiBzdHlsZT0ibWFzay10eXBlOmFscGhhIiBtYXNrVW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4PSIwIiB5PSIwIiB3aWR0aD0iMTMiIGhlaWdodD0iMTMiPgo8cmVjdCBpZD0iQm91bmRpbmcgYm94IiB3aWR0aD0iMTIuOCIgaGVpZ2h0PSIxMi44IiBmaWxsPSIjRDlEOUQ5Ii8+CjwvbWFzaz4KPGcgbWFzaz0idXJsKCNtYXNrMF8wXzE2NykiPgo8cGF0aCBpZD0idmVjdG9yIiBkPSJNMy44MjY2NyAxMS4yNEMzLjY4NDQ0IDExLjA5NzggMy42MTMzMyAxMC45MzMzIDMuNjEzMzMgMTAuNzQ2N0MzLjYxMzMzIDEwLjU2IDMuNjg0NDQgMTAuMzk1NiAzLjgyNjY3IDEwLjI1MzNMNy42OCA2LjRMMy44MTMzMyAyLjUzMzMzQzMuNjggMi40IDMuNjEzMzMgMi4yNCAzLjYxMzMzIDIuMDUzMzNDMy42MTMzMyAxLjg2NjY3IDMuNjg0NDQgMS43MDIyMiAzLjgyNjY3IDEuNTZDMy45NiAxLjQyNjY3IDQuMTIyMjIgMS4zNiA0LjMxMzMzIDEuMzZDNC41MDQ0NCAxLjM2IDQuNjY2NjcgMS40MjY2NyA0LjggMS41Nkw5LjI0IDZDOS4zMDIyMiA2LjA2MjIyIDkuMzQ2NjcgNi4xMjY2NyA5LjM3MzMzIDYuMTkzMzNDOS40IDYuMjYgOS40MTMzMyA2LjMyODg5IDkuNDEzMzMgNi40QzkuNDEzMzMgNi40NzExMSA5LjQgNi41NCA5LjM3MzMzIDYuNjA2NjdDOS4zNDY2NyA2LjY3MzMzIDkuMzAyMjIgNi43Mzc3OCA5LjI0IDYuOEw0Ljc4NjY3IDExLjI1MzNDNC42NDQ0NCAxMS4zOTU2IDQuNDgyMjIgMTEuNDYyMiA0LjMgMTEuNDUzM0M0LjExNzc4IDExLjQ0NDQgMy45NiAxMS4zNzMzIDMuODI2NjcgMTEuMjRaIiBmaWxsPSIjMjcyQzM0Ii8+CjwvZz4KPC9nPgo8L3N2Zz4K" alt=""></button>
+      </nav>
+      <button class="expand-skip" type="button" data-expand-skip>Salta le offerte</button>
+    </div>
+    <div class="expand-list" data-expand-list></div>
+  </section>
+  <div class="expand-skipped" data-expand-skipped hidden>
+    <p>Offerte saltate.</p>
+    <button class="expand-skip" type="button" data-expand-restore>Mostra le offerte</button>
+  </div>
   </main>
 <script>(() => {
 /* ==========================================================================
@@ -1108,6 +1142,7 @@ const DRAG = { threshold: 40, velocity: 0.35 }; // px, px/ms to move to the next
 const TRIGGER_THRESHOLD = 0.6; // carousel visible ratio needed to play
 const REDUCED_MOTION_DURATION = 300; // ms
 const CAMERA_SAMPLES = 120; // keyframes used to draw the camera path
+const EXPAND_DURATION = 500;
 
 // ---- Assets ---------------------------------------------------------------
 const ASSETS = {
@@ -1304,48 +1339,109 @@ function cardTemplate(card, i, total) {
 function expandTemplate(card, i) {
   const open = i === 0;
   return `
-    <article class="expand-item ic--${card.theme}" data-expand-item ${open ? 'data-open' : ''}>
-      <div class="expand-item__background" aria-hidden="true"></div>
-      <div class="expand-item__ring ic__ring" aria-hidden="true"><img src="${card.theme === 'lilac' ? ASSETS.ringBlue : ASSETS.ring}" alt=""></div>
-      <div class="expand-panel expand-panel--image" id="expand-image-${i}" aria-hidden="true">
-        <div class="expand-panel__inner">
-          <img class="expand-item__image" src="${ASSETS.photo}" alt="">
-        </div>
-      </div>
-      <h2 class="expand-item__heading">
-        <button class="expand-item__toggle" type="button" aria-expanded="${open}" aria-controls="expand-image-${i} expand-content-${i}" data-expand-toggle>
-          ${esc(card.title)}
+    <div class="expand-item ic--${card.theme}" data-expand-item ${open ? 'data-open' : ''}>
+      <div class="expand-preview" ${open ? 'inert' : ''}>
+        <button class="expand-item__toggle" type="button" aria-expanded="${open}" aria-controls="expand-card-${i}" data-expand-toggle>
+          <img src="${ASSETS.photo}" alt="">
+          <span>${esc(card.title)}</span>
         </button>
-      </h2>
-      <div class="expand-panel expand-panel--content" id="expand-content-${i}" ${open ? '' : 'inert'}>
+      </div>
+      <div class="expand-panel" id="expand-card-${i}" ${open ? '' : 'inert'}>
         <div class="expand-panel__inner">
-          <div class="expand-item__content">
-            ${card.description ? `<p class="ic__desc">${esc(card.description)}</p>` : ''}
-            ${card.offer ? offerTemplate(card.offer) : ''}
-            ${card.bonus ? bonusTemplate(card.bonus) : ''}
-            <a class="cta" href="${esc(card.cta.href)}"><span class="cta__container"><span class="cta__label">${esc(card.cta.label)}</span></span></a>
-          </div>
+          ${cardTemplate(card, i, CARDS.length)}
         </div>
       </div>
-    </article>`;
+    </div>`;
 }
 
-function initExpandList() {
+async function initExpandList() {
+  const shell = document.querySelector('[data-expand-shell]');
+  const skipped = document.querySelector('[data-expand-skipped]');
   const list = document.querySelector('[data-expand-list]');
   list.innerHTML = CARDS.map(expandTemplate).join('');
-  list.hidden = false;
+  shell.hidden = false;
+  await Promise.all([
+    list.querySelector('[data-photo]').decode(),
+    document.fonts ? document.fonts.ready : Promise.resolve(),
+  ]);
   const items = [...list.querySelectorAll('[data-expand-item]')];
-  items.forEach((item) => {
-    item.querySelector('[data-expand-toggle]').addEventListener('click', () => {
-      const shouldOpen = !item.hasAttribute('data-open');
-      items.forEach((entry) => {
-        const open = entry === item && shouldOpen;
-        entry.toggleAttribute('data-open', open);
-        entry.querySelector('[data-expand-toggle]').setAttribute('aria-expanded', String(open));
-        entry.querySelector('.expand-panel--content').inert = !open;
-      });
+  const cards = items.map((item) => new ImmersiveCard(item.querySelector('[data-immersive]')));
+  const prev = shell.querySelector('[data-expand-prev]');
+  const next = shell.querySelector('[data-expand-next]');
+  const status = shell.querySelector('[data-expand-status]');
+  let current = -1;
+  let playTimer = 0;
+  let ready = false;
+  const visible = cards.map(() => false);
+  status.tabIndex = -1;
+
+  function playWhenVisible() {
+    if (current >= 0 && ready && visible[current] && !shell.hidden && cards[current].phase === 'idle') {
+      cards[current].play();
+    }
+  }
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      const index = cards.findIndex((card) => card.card === entry.target);
+      if (index >= 0) visible[index] = entry.intersectionRatio >= 0.35;
     });
+    playWhenVisible();
+  }, { threshold: [0, 0.35, 1] });
+
+  items.forEach((item, i) => {
+    const slide = item.querySelector('[data-slide]');
+    slide.setAttribute('data-focused', '');
+    cards[i].card.setAttribute('data-ready', '');
+    observer.observe(cards[i].card);
+    item.querySelector('[data-expand-toggle]').addEventListener('click', () => activate(i, true));
   });
+
+  function activate(index, fromPreview = false) {
+    if (index < 0 || index >= items.length || index === current) return;
+    window.clearTimeout(playTimer);
+    const old = current;
+    current = index;
+    ready = false;
+    cards[index].reset();
+    items.forEach((item, i) => {
+      const open = i === index;
+      item.toggleAttribute('data-open', open);
+      item.querySelector('[data-expand-toggle]').setAttribute('aria-expanded', String(open));
+      item.querySelector('.expand-preview').inert = open;
+      item.querySelector('.expand-panel').inert = !open;
+    });
+    prev.disabled = index === 0;
+    next.disabled = index === items.length - 1;
+    status.textContent = `${index + 1} di ${items.length}`;
+    status.setAttribute('aria-label', `${CARDS[index].title}, ${index + 1} di ${items.length}`);
+    if (fromPreview) status.focus();
+    if (old >= 0) window.setTimeout(() => {
+      if (current !== old) cards[old].reset();
+    }, EXPAND_DURATION);
+    playTimer = window.setTimeout(() => {
+      if (current === index) {
+        ready = true;
+        playWhenVisible();
+      }
+    }, reducedMotion.matches ? 0 : EXPAND_DURATION);
+  }
+
+  prev.addEventListener('click', () => activate(current - 1));
+  next.addEventListener('click', () => activate(current + 1));
+  shell.querySelector('[data-expand-skip]').addEventListener('click', () => {
+    window.clearTimeout(playTimer);
+    cards[current].reset();
+    shell.hidden = true;
+    skipped.hidden = false;
+    skipped.querySelector('[data-expand-restore]').focus();
+  });
+  skipped.querySelector('[data-expand-restore]').addEventListener('click', () => {
+    skipped.hidden = true;
+    shell.hidden = false;
+    shell.querySelector('[data-expand-skip]').focus();
+    playWhenVisible();
+  });
+  activate(0);
 }
 
 // ---- Motion helpers ---------------------------------------------------------
@@ -1863,7 +1959,7 @@ async function init() {
   document.querySelector('[data-version-bar]').hidden = false;
   document.querySelector('[data-version-name]').textContent = version === 'mobile' ? 'Versione 2' : 'Versione originale';
   if (version === 'mobile') {
-    initExpandList();
+    await initExpandList();
     return;
   }
   const root = document.querySelector('.hero');
