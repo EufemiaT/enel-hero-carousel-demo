@@ -1063,16 +1063,27 @@ h2.ic__title {
   .expand-panel, .expand-preview, .expand-panel__inner > .slide { transition: none; }
 }
 
+/* Version 3: carousel of Version 1 with content-sized cards.
+   Per-slide --card-h / --card-side-inset / --side-image-scale and the track height are set in JS. */
+.hero--fluid .ic__content { bottom: auto; }
+.hero--fluid .ic__body,
+.hero--fluid .ic__card { flex: none; }
+.hero--fluid .ic__card:not(:has(*)) { display: none; }
+.hero--fluid .carousel__track { height: var(--track-h, auto); }
+.hero--fluid[data-animated] .carousel__track { transition: height var(--grow-duration) var(--grow-easing); }
+.hero--fluid .cta { min-height: 44px; }
+
 </style>
 </head>
 <body>
   <main>
   <section class="version-picker" data-picker aria-labelledby="picker-title">
     <h1 id="picker-title">Scegli una versione</h1>
-    <p>Confronta le due esperienze del carosello.</p>
+    <p>Confronta le tre esperienze del carosello.</p>
     <div class="version-picker__buttons">
       <a href="?versione=originale">Versione originale</a>
       <a href="?versione=mobile">Versione 2</a>
+      <a href="?versione=3">Versione 3</a>
     </div>
   </section>
   <div class="version-bar" data-version-bar hidden>
@@ -1124,6 +1135,8 @@ const GROW_DURATION = 520; // ms
 const EASE_GROW = 'cubic-bezier(0.22, 1, 0.36, 1)';
 const SETTLE_DELAY = 140; // ms without scroll = swipe finished (fallback for scrollend)
 const SIDE_IMAGE_SCALE = 420 / 584; // side card photo box 420px vs 584px on the focused card
+const SIDE_HEIGHT_RATIO = 470 / 634; // Versione 3: side card height vs the focused card
+const PHOTO_GAP = 50; // State A photo box ends 50px above the card bottom (styles.css)
 
 // Phase 1 · ring tour: the camera glides along the ring of the creative in one direction
 // at a constant scale (no zoom, no return): from the bottom of the ring towards its right end.
@@ -1816,8 +1829,10 @@ class ImmersiveCard {
 }
 
 class Carousel {
-  constructor(root, cards) {
+  constructor(root, cards, { fluid = false } = {}) {
     this.root = root;
+    this.fluid = fluid;
+    this.heights = [];
     this.cards = cards;
     this.track = root.querySelector('[data-track]');
     this.slides = [...root.querySelectorAll('[data-slide]')];
@@ -1850,6 +1865,17 @@ class Carousel {
       },
       { threshold: [0, TRIGGER_THRESHOLD, 1] },
     ).observe(this.track);
+
+    if (fluid) {
+      // Versione 3: each card is as tall as its own content
+      const contents = this.cards.map((c) => c.content);
+      const sizer = new ResizeObserver(() => {
+        this.heights = contents.map((el) => Math.ceil(el.offsetHeight));
+        this.layoutHeights();
+      });
+      contents.forEach((el) => sizer.observe(el));
+      this.heights = contents.map((el) => Math.ceil(el.offsetHeight));
+    }
 
     this.updateIndex();
     // enable the grow/shrink transition only after the first layout
@@ -1968,10 +1994,26 @@ class Carousel {
     this.index = best;
     this.focusedAt = performance.now();
     this.slides.forEach((s, i) => s.toggleAttribute('data-focused', i === best));
+    this.layoutHeights();
     this.cards.forEach((c, i) => {
       if (i !== best) c.leave();
     });
     this.renderBullets();
+  }
+
+  // Versione 3: the track takes the focused card height; side cards are a window shorter than it,
+  // with the same State A composition as Version 1 (photo box + title at the bottom of the window).
+  layoutHeights() {
+    if (!this.fluid || this.index < 0 || !this.heights.length) return;
+    const focusH = this.heights[this.index];
+    this.slides.forEach((slide, i) => {
+      const h = this.heights[i];
+      const sideH = Math.round(Math.min(h, focusH) * SIDE_HEIGHT_RATIO);
+      slide.style.setProperty('--card-h', `${h}px`);
+      slide.style.setProperty('--card-side-inset', `${(h - sideH) / 2}px`);
+      slide.style.setProperty('--side-image-scale', ((sideH - PHOTO_GAP) / (h - PHOTO_GAP)).toFixed(5));
+    });
+    this.root.style.setProperty('--track-h', `${focusH}px`);
   }
 
   // Play once the swipe has settled, the card has finished growing and the carousel is on screen.
@@ -2006,16 +2048,17 @@ class Carousel {
 
 async function init() {
   const version = new URLSearchParams(location.search).get('versione');
-  if (version !== 'originale' && version !== 'mobile') return;
+  if (!['originale', 'mobile', '3'].includes(version)) return;
   document.body.dataset.version = version;
   document.querySelector('[data-picker]').hidden = true;
   document.querySelector('[data-version-bar]').hidden = false;
-  document.querySelector('[data-version-name]').textContent = version === 'mobile' ? 'Versione 2' : 'Versione originale';
+  document.querySelector('[data-version-name]').textContent = { originale: 'Versione originale', mobile: 'Versione 2', 3: 'Versione 3' }[version];
   if (version === 'mobile') {
     await initExpandList();
     return;
   }
   const root = document.querySelector('.hero');
+  root.classList.toggle('hero--fluid', version === '3');
   root.hidden = false;
   const track = root.querySelector('[data-track]');
   track.innerHTML = CARDS.map((c, i) => cardTemplate(c, i, CARDS.length)).join('');
@@ -2028,7 +2071,7 @@ async function init() {
 
   const cards = [...track.querySelectorAll('[data-immersive]')].map((el) => new ImmersiveCard(el));
   cards.forEach((c) => c.card.setAttribute('data-ready', ''));
-  new Carousel(root, cards);
+  new Carousel(root, cards, { fluid: version === '3' });
 }
 
 init();
