@@ -1160,19 +1160,15 @@ body:not([data-version="3"]) #dopo-offerte { display: none; }
 .header-simple__logo:focus-visible,
 .header-simple__icon:focus-visible { outline: none; box-shadow: 0 0 0 2px #f7f8fb, 0 0 0 4px #1f6cf9; }
 
-/* Deck: the top card is centred with the next two stacked behind it, peeking on the right. */
+/* Deck: the top card is centred; the next two are stacked behind it and peek out above. */
 .deck {
-  --deck-peek: 26px;
   --deck-h: 634px;
-  --card-side-inset: 0px;
-  --side-image-scale: 1;
-  --deck-duration: 0ms;
-  --deck-easing: ease;
+  --deck-peek: 12px; /* each card behind shows 12px above the one in front */
   position: relative;
   width: 100%;
   max-width: 390px;
   margin: 0 auto;
-  padding: 0 0 32px;
+  padding-top: calc(16px + 2 * var(--deck-peek));
   overflow-x: clip;
   background: var(--surface);
 }
@@ -1180,13 +1176,13 @@ body:not([data-version="3"]) #dopo-offerte { display: none; }
   position: relative;
   width: var(--card-w);
   height: var(--deck-h);
-  margin-left: calc((100% - var(--card-w) - var(--deck-peek)) / 2);
+  margin: 0 auto;
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
 }
 .deck__stage img { -webkit-user-drag: none; }
-.deck[data-animated] .deck__stage { transition: height var(--deck-duration) var(--deck-easing); }
+body[data-deck-animated] .deck__stage { transition: height var(--deck-duration) var(--deck-easing); }
 
 .deck .slide {
   position: absolute;
@@ -1194,42 +1190,82 @@ body:not([data-version="3"]) #dopo-offerte { display: none; }
   top: 0;
   width: var(--card-w);
   height: var(--deck-h);
-  transform-origin: 100% 50%;
+  overflow: hidden;
+  border-radius: var(--card-radius);
+  transform-origin: 50% 0;
   will-change: transform, opacity;
 }
-.deck[data-animated] .slide {
+body[data-deck-animated] .deck .slide {
   transition:
     transform var(--deck-duration) var(--deck-easing),
     opacity calc(var(--deck-duration) * 0.7) var(--deck-easing),
     height var(--deck-duration) var(--deck-easing),
     visibility 0s linear 0s;
 }
-.deck[data-animated] .slide[data-pos="past"],
-.deck[data-animated] .slide[data-pos="hidden"] {
+body[data-deck-animated] .deck .slide:is([data-pos="past"], [data-pos="hidden"]) {
   transition:
     transform var(--deck-duration) var(--deck-easing),
     opacity calc(var(--deck-duration) * 0.7) var(--deck-easing),
     height var(--deck-duration) var(--deck-easing),
     visibility 0s linear var(--deck-duration);
 }
-.deck .slide[data-dragging] { transition: none; }
+body[data-deck-animated] .deck .slide[data-dragging] { transition: none; }
 .deck .slide[data-pos="past"] { z-index: 4; transform: translateX(calc(-100% - 40px)) rotate(-6deg); opacity: 0; visibility: hidden; }
 .deck .slide[data-pos="0"] { z-index: 3; transform: none; }
-.deck .slide[data-pos="1"] { z-index: 2; transform: translateX(14px) scale(0.94); }
-.deck .slide[data-pos="2"] { z-index: 1; transform: translateX(var(--deck-peek)) scale(0.88); }
-.deck .slide[data-pos="hidden"] { z-index: 0; transform: translateX(var(--deck-peek)) scale(0.88); opacity: 0; visibility: hidden; }
+.deck .slide[data-pos="1"] { z-index: 2; transform: translateY(calc(-1 * var(--deck-peek))) scale(0.94); }
+.deck .slide[data-pos="2"] { z-index: 1; transform: translateY(calc(-2 * var(--deck-peek))) scale(0.88); }
+.deck .slide[data-pos="hidden"] { z-index: 0; transform: translateY(calc(-2 * var(--deck-peek))) scale(0.88); opacity: 0; visibility: hidden; }
 
-/* content-sized card with a minimum height: the CTA stays at the bottom */
-.deck .ic__content { bottom: auto; min-height: var(--deck-min, 520px); }
-.deck .ic__body { flex: 1 0 auto; justify-content: flex-end; }
-.deck .ic__card { flex: 1 0 auto; }
-.deck .ic__card:not(:has(*)) { display: none; }
-.deck .cta { min-height: 44px; }
+/* Static card: photo band on top, content below, height = content (never below --deck-min) */
+.dc {
+  position: relative;
+  width: 100%;
+  min-height: var(--deck-min, 560px);
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--card-radius);
+  overflow: hidden;
+  isolation: isolate;
+}
+.dc .ic__bg { z-index: -1; }
+.dc__ring {
+  position: absolute;
+  inset: var(--deck-media-h, 182px) 0 0 0;
+  overflow: hidden;
+  z-index: -1;
+  pointer-events: none;
+}
+.dc .ic__ring { opacity: 1; will-change: auto; }
+.dc__media {
+  flex: none;
+  height: var(--deck-media-h, 182px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 62%, rgba(0, 0, 0, 0) 100%);
+  mask-image: linear-gradient(to bottom, #000 62%, rgba(0, 0, 0, 0) 100%);
+}
+.dc__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 55% 35%;
+  pointer-events: none;
+}
+.dc__content {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  padding: 0 var(--pad-x) 16px;
+}
+.dc h2.ic__title { opacity: 1; will-change: auto; }
+.dc .ic__body { flex: 1 0 auto; justify-content: flex-end; }
+.dc .ic__card { flex: 1 0 auto; }
+.dc .cta { min-height: 44px; }
 
-/* Side arrows: 44px touch target, 32px visual (Aura icon button) */
+/* Side arrows: 44px touch target, 32px visual (Aura icon button), centred on the photo band */
 .deck__arrow {
   position: absolute;
-  top: calc(var(--deck-h) / 2 - 22px);
+  top: calc(16px + 2 * var(--deck-peek) + var(--deck-media-h, 182px) / 2 - 22px);
   z-index: 10;
   width: 44px;
   height: 44px;
@@ -1243,9 +1279,9 @@ body:not([data-version="3"]) #dopo-offerte { display: none; }
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.deck[data-animated] .deck__arrow { transition: top var(--deck-duration) var(--deck-easing), opacity 200ms linear; }
-.deck__arrow--prev { left: -6px; }
-.deck__arrow--next { right: -6px; }
+body[data-deck-animated] .deck__arrow { transition: opacity 200ms linear; }
+.deck__arrow--prev { left: calc((100% - var(--card-w)) / 2 - 22px); }
+.deck__arrow--next { right: calc((100% - var(--card-w)) / 2 - 22px); }
 .deck__arrow span {
   width: 32px;
   height: 32px;
@@ -1261,6 +1297,38 @@ body:not([data-version="3"]) #dopo-offerte { display: none; }
 .deck__arrow:focus-visible span { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #1f6cf9; }
 .deck__arrow[aria-disabled="true"] { opacity: 0; pointer-events: none; }
 .deck__arrow[aria-disabled="true"]:focus-visible { opacity: 0.4; }
+
+/* Placeholder page content below the hero: it rises/falls with the deck height */
+.page-content {
+  max-width: 390px;
+  margin: 0 auto;
+  padding: 32px 16px 48px;
+  color: #131416;
+  outline: none;
+}
+.page-content h2 {
+  margin: 0 0 12px;
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 700;
+}
+.page-content p {
+  font-size: 16px;
+  line-height: 24px;
+  color: #272c34;
+}
+.page-content__cards { display: grid; gap: 12px; margin-top: 24px; }
+.ph-card {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  background: #fff;
+  border: 1px solid #c2cddd;
+  border-radius: var(--card-radius);
+}
+.ph-line { display: block; height: 12px; border-radius: 6px; background: rgba(194, 205, 221, 0.5); }
+.ph-line--title { width: 60%; height: 18px; }
+.ph-line--short { width: 40%; }
 
 </style>
   
@@ -1329,7 +1397,15 @@ body:not([data-version="3"]) #dopo-offerte { display: none; }
     <button class="deck__arrow deck__arrow--next" type="button" aria-label="Offerta successiva" data-deck-next><span><img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjEyLjgiIGhlaWdodD0iMTIuOCIgdmlld0JveD0iMCAwIDEyLjggMTIuOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9ImFycm93X2ZvcndhcmRfaW9zIj4KPG1hc2sgaWQ9Im1hc2swXzBfMTY3IiBzdHlsZT0ibWFzay10eXBlOmFscGhhIiBtYXNrVW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4PSIwIiB5PSIwIiB3aWR0aD0iMTMiIGhlaWdodD0iMTMiPgo8cmVjdCBpZD0iQm91bmRpbmcgYm94IiB3aWR0aD0iMTIuOCIgaGVpZ2h0PSIxMi44IiBmaWxsPSIjRDlEOUQ5Ii8+CjwvbWFzaz4KPGcgbWFzaz0idXJsKCNtYXNrMF8wXzE2NykiPgo8cGF0aCBpZD0idmVjdG9yIiBkPSJNMy44MjY2NyAxMS4yNEMzLjY4NDQ0IDExLjA5NzggMy42MTMzMyAxMC45MzMzIDMuNjEzMzMgMTAuNzQ2N0MzLjYxMzMzIDEwLjU2IDMuNjg0NDQgMTAuMzk1NiAzLjgyNjY3IDEwLjI1MzNMNy42OCA2LjRMMy44MTMzMyAyLjUzMzMzQzMuNjggMi40IDMuNjEzMzMgMi4yNCAzLjYxMzMzIDIuMDUzMzNDMy42MTMzMyAxLjg2NjY3IDMuNjg0NDQgMS43MDIyMiAzLjgyNjY3IDEuNTZDMy45NiAxLjQyNjY3IDQuMTIyMjIgMS4zNiA0LjMxMzMzIDEuMzZDNC41MDQ0NCAxLjM2IDQuNjY2NjcgMS40MjY2NyA0LjggMS41Nkw5LjI0IDZDOS4zMDIyMiA2LjA2MjIyIDkuMzQ2NjcgNi4xMjY2NyA5LjM3MzMzIDYuMTkzMzNDOS40IDYuMjYgOS40MTMzMyA2LjMyODg5IDkuNDEzMzMgNi40QzkuNDEzMzMgNi40NzExMSA5LjQgNi41NCA5LjM3MzMzIDYuNjA2NjdDOS4zNDY2NyA2LjY3MzMzIDkuMzAyMjIgNi43Mzc3OCA5LjI0IDYuOEw0Ljc4NjY3IDExLjI1MzNDNC42NDQ0NCAxMS4zOTU2IDQuNDgyMjIgMTEuNDYyMiA0LjMgMTEuNDUzM0M0LjExNzc4IDExLjQ0NDQgMy45NiAxMS4zNzMzIDMuODI2NjcgMTEuMjRaIiBmaWxsPSIjMjcyQzM0Ii8+CjwvZz4KPC9nPgo8L3N2Zz4K" alt=""></span></button>
     <p class="sr-only" aria-live="polite" aria-atomic="true" data-deck-live></p>
   </section>
-  <div id="dopo-offerte" tabindex="-1" data-deck-after></div>
+  <section class="page-content" id="dopo-offerte" tabindex="-1" aria-labelledby="page-content-title" data-page-content hidden>
+    <h2 id="page-content-title">Scopri il mondo Enel</h2>
+    <p>Contenuto segnaposto della pagina. Qui proseguono le sezioni che seguono l’hero: servizi, vantaggi per i clienti, assistenza e domande frequenti.</p>
+    <div class="page-content__cards" aria-hidden="true">
+      <div class="ph-card"><span class="ph-line ph-line--title"></span><span class="ph-line"></span><span class="ph-line"></span><span class="ph-line ph-line--short"></span></div>
+      <div class="ph-card"><span class="ph-line ph-line--title"></span><span class="ph-line"></span><span class="ph-line"></span><span class="ph-line ph-line--short"></span></div>
+      <div class="ph-card"><span class="ph-line ph-line--title"></span><span class="ph-line"></span><span class="ph-line"></span><span class="ph-line ph-line--short"></span></div>
+    </div>
+  </section>
   <div class="expand-skipped" data-expand-skipped hidden>
     <p>Offerte saltate.</p>
     <button class="expand-skip" type="button" data-expand-restore>Mostra le offerte</button>
@@ -1396,10 +1472,11 @@ const REDUCED_MOTION_DURATION = 300; // ms
 const CAMERA_SAMPLES = 120; // keyframes used to draw the camera path
 const EXPAND_DURATION = 500;
 
-// Versione 3 · deck of cards
+// Versione 3 · deck of static cards (photo on top, content below)
 const DECK = {
-  minHeight: 520, // px — shorter offers grow to this, so heights stay close to each other
-  duration: 560, // ms — cards moving in the deck + deck height
+  minHeight: 560, // px — shorter offers grow to this, so heights stay close to each other
+  mediaHeight: 182, // px — photo band on top of the card (16:9 on the 323px card)
+  duration: 560, // ms — cards moving in the deck + deck height (page content below follows it)
   easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
   swipe: { threshold: 60, velocity: 0.4, rotate: 0.04, resistance: 0.25 }, // px, px/ms, deg per px
 };
@@ -2236,27 +2313,49 @@ class Carousel {
   }
 }
 
+function deckCardTemplate(card, i, total) {
+  const hasCard = card.offer || card.bonus;
+  return `
+    <article class="slide" aria-roledescription="slide" aria-label="${i + 1} di ${total}" data-slide>
+      <div class="dc ic--${card.theme}" data-deck-card>
+        <div class="ic__bg"></div>
+        <div class="dc__ring" aria-hidden="true"><div class="ic__ring"><img src="${card.theme === 'lilac' ? ASSETS.ringBlue : ASSETS.ring}" alt=""></div></div>
+        <div class="dc__media"><img src="${ASSETS.photo}" alt=""></div>
+        <div class="dc__content">
+          <div class="ic__heading">
+            <h2 class="ic__title">${esc(card.title)}</h2>
+            ${card.description ? `<p class="ic__desc">${esc(card.description)}</p>` : ''}
+          </div>
+          <div class="ic__body">
+            ${hasCard ? `<div class="ic__card">${card.offer ? offerTemplate(card.offer) : ''}${card.bonus ? bonusTemplate(card.bonus) : ''}</div>` : ''}
+            <div class="cta-group">
+              <a class="cta" href="${esc(card.cta.href)}"><span class="cta__container"><span class="cta__label">${esc(card.cta.label)}</span></span></a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>`;
+}
+
 class Deck {
-  constructor(root, cards) {
+  constructor(root) {
     this.root = root;
-    this.cards = cards;
     this.stage = root.querySelector('[data-deck-stage]');
     this.slides = [...this.stage.querySelectorAll('[data-slide]')];
+    this.cards = this.slides.map((s) => s.querySelector('[data-deck-card]'));
     this.prevBtn = root.querySelector('[data-deck-prev]');
     this.nextBtn = root.querySelector('[data-deck-next]');
     this.live = root.querySelector('[data-deck-live]');
     this.index = 0;
     this.heights = [];
-    this.inViewport = false;
-    this.playTimer = 0;
-    this.movedAt = 0;
     this.drag = null;
     this.suppressClick = false;
 
-    root.style.setProperty('--deck-duration', `${reducedMotion.matches ? 0 : DECK.duration}ms`);
-    root.style.setProperty('--deck-easing', DECK.easing);
-    root.style.setProperty('--deck-min', `${DECK.minHeight}px`);
-    root.style.setProperty('--curtain-edge', `${CURTAIN.edge}px`);
+    const page = document.documentElement.style;
+    page.setProperty('--deck-duration', `${reducedMotion.matches ? 0 : DECK.duration}ms`);
+    page.setProperty('--deck-easing', DECK.easing);
+    page.setProperty('--deck-min', `${DECK.minHeight}px`);
+    page.setProperty('--deck-media-h', `${DECK.mediaHeight}px`);
 
     this.prevBtn.addEventListener('click', () => this.go(-1));
     this.nextBtn.addEventListener('click', () => this.go(1));
@@ -2270,32 +2369,20 @@ class Deck {
 
     // each card is as tall as its own content (never below DECK.minHeight)
     const measure = () => {
-      this.heights = this.cards.map((c) => Math.ceil(c.content.offsetHeight));
+      this.heights = this.cards.map((c) => Math.ceil(c.offsetHeight));
       this.applyHeight();
     };
-    new ResizeObserver(measure).observe(this.stage);
     const sizer = new ResizeObserver(measure);
-    this.cards.forEach((c) => sizer.observe(c.content));
+    this.cards.forEach((c) => sizer.observe(c));
     measure();
 
-    new IntersectionObserver(
-      ([entry]) => {
-        const seen = entry.intersectionRect.height;
-        this.inViewport = entry.intersectionRatio >= TRIGGER_THRESHOLD || seen >= window.innerHeight * TRIGGER_THRESHOLD;
-        if (this.inViewport) this.schedulePlay();
-      },
-      { threshold: [0, 0.2, 0.4, TRIGGER_THRESHOLD, 0.8, 1] },
-    ).observe(this.stage);
-
     this.render(false);
-    requestAnimationFrame(() => requestAnimationFrame(() => root.setAttribute('data-animated', '')));
+    requestAnimationFrame(() => requestAnimationFrame(() => document.body.setAttribute('data-deck-animated', '')));
   }
 
   applyHeight() {
     const h = this.heights[this.index];
-    if (!h) return;
-    this.root.style.setProperty('--deck-h', `${h}px`);
-    this.root.style.setProperty('--card-h', `${h}px`);
+    if (h) this.root.style.setProperty('--deck-h', `${h}px`);
   }
 
   go(step) {
@@ -2308,41 +2395,20 @@ class Deck {
     this.render(true);
   }
 
-  // Positions in the deck: past (thrown to the left), 0 (top card), 1–2 (stacked behind), hidden.
+  // Positions: past (thrown to the left), 0 (top card), 1–2 (stacked behind, peeking above), hidden.
   render(announce) {
     const last = this.slides.length - 1;
     this.slides.forEach((slide, i) => {
       const d = i - this.index;
       const active = d === 0;
       slide.dataset.pos = d < 0 ? 'past' : d > 2 ? 'hidden' : String(d);
-      slide.toggleAttribute('data-focused', active);
       slide.inert = !active;
       slide.setAttribute('aria-hidden', String(!active));
-    });
-    this.cards.forEach((c, i) => {
-      if (i !== this.index) c.leave();
     });
     this.prevBtn.setAttribute('aria-disabled', String(this.index === 0));
     this.nextBtn.setAttribute('aria-disabled', String(this.index === last));
     this.applyHeight();
-    if (announce) {
-      this.live.textContent = `Offerta ${this.index + 1} di ${this.slides.length}: ${CARDS[this.index].title}`;
-      this.movedAt = performance.now();
-    }
-    this.schedulePlay();
-  }
-
-  // The top card plays once it has settled in the deck and the deck is on screen.
-  schedulePlay() {
-    window.clearTimeout(this.playTimer);
-    if (!this.inViewport) return;
-    const card = this.cards[this.index];
-    if (!card || card.phase !== 'idle') return;
-    const move = reducedMotion.matches ? 0 : DECK.duration;
-    const wait = Math.max(0, this.movedAt + move - performance.now());
-    this.playTimer = window.setTimeout(() => {
-      if (this.cards[this.index] === card && this.inViewport && !this.drag?.locked) card.play();
-    }, wait);
+    if (announce) this.live.textContent = `Offerta ${this.index + 1} di ${this.slides.length}: ${CARDS[this.index].title}`;
   }
 
   // Horizontal swipe on the top card (vertical page scroll stays native: touch-action: pan-y).
@@ -2404,17 +2470,13 @@ class Deck {
 
 async function initDeck() {
   document.querySelector('[data-site-header]').hidden = false;
+  document.querySelector('[data-page-content]').hidden = false;
   const root = document.querySelector('[data-deck]');
   root.hidden = false;
   const stage = root.querySelector('[data-deck-stage]');
-  stage.innerHTML = CARDS.map((c, i) => cardTemplate(c, i, CARDS.length)).join('');
-  await Promise.all([
-    stage.querySelector('[data-photo]').decode().catch(() => {}),
-    document.fonts ? document.fonts.ready : Promise.resolve(),
-  ]);
-  const cards = [...stage.querySelectorAll('[data-immersive]')].map((el) => new ImmersiveCard(el));
-  cards.forEach((c) => c.card.setAttribute('data-ready', ''));
-  new Deck(root, cards);
+  stage.innerHTML = CARDS.map((c, i) => deckCardTemplate(c, i, CARDS.length)).join('');
+  await (document.fonts ? document.fonts.ready : Promise.resolve());
+  new Deck(root);
 }
 
 async function init() {
