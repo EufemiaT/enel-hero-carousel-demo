@@ -1063,33 +1063,237 @@ h2.ic__title {
   .expand-panel, .expand-preview, .expand-panel__inner > .slide { transition: none; }
 }
 
-/* Version 3: carousel of Version 1 with content-sized cards.
-   Per-slide --card-h / --card-side-inset / --side-image-scale and the track height are set in JS. */
-.hero--fluid .ic__content { bottom: auto; }
-.hero--fluid .ic__body,
-.hero--fluid .ic__card { flex: none; }
-.hero--fluid .ic__card:not(:has(*)) { display: none; }
-.hero--fluid .carousel__track { height: var(--track-h, auto); }
-.hero--fluid[data-animated] .carousel__track { transition: height var(--grow-duration) var(--grow-easing); }
-.hero--fluid .cta { min-height: 44px; }
+/* ==========================================================================
+   Versione 3 · full page (Figma 3643:263061) with a deck of hero cards.
+   Header values from Header+platform_menu 3.1.2 / Header-simple 3.1.2.
+   ========================================================================== */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.skip-link { display: none; }
+body[data-version="3"] .skip-link {
+  display: block;
+  position: absolute;
+  left: 16px;
+  top: 8px;
+  z-index: 100;
+  padding: 12px 16px;
+  background: #fff;
+  color: var(--pink);
+  font-weight: 700;
+  border-radius: 4px;
+  transform: translateY(-200%);
+}
+body[data-version="3"] .skip-link:focus { transform: none; outline: 3px solid #0047cc; outline-offset: 2px; }
+#dopo-offerte { outline: none; }
+body:not([data-version="3"]) #dopo-offerte { display: none; }
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  width: 100%;
+  max-width: 390px;
+  margin: 0 auto;
+}
+.platform-menu {
+  height: 40px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #131416;
+}
+.platform-menu__tab {
+  height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 12.8px;
+  padding: 0 0 0 12.8px;
+  margin: 0;
+  border: 0;
+  border-radius: 2px;
+  background: #131416;
+  font-family: var(--font);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 16px;
+  color: #c2cddd;
+  cursor: pointer;
+}
+.platform-menu__tab img { width: 12.8px; height: 12.8px; display: block; }
+.header-simple {
+  height: 54px;
+  padding: 0 19.2px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #f7f8fb;
+  border-bottom: 1px solid #c2cddd;
+}
+.header-simple__logo { display: flex; border-radius: 2px; }
+.header-simple__logo img { width: 32px; height: 32px; display: block; }
+.header-simple__actions { display: flex; align-items: center; gap: 6.4px; margin-right: -12.8px; }
+.header-simple__icon {
+  width: 48px;
+  height: 48px;
+  padding: 6.4px;
+  margin: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.header-simple__icon img { width: 25.6px; height: 25.6px; display: block; }
+.platform-menu__tab:focus-visible { outline: none; box-shadow: 0 0 0 2px #131416, 0 0 0 4px #7ea4e9; }
+.header-simple__logo:focus-visible,
+.header-simple__icon:focus-visible { outline: none; box-shadow: 0 0 0 2px #f7f8fb, 0 0 0 4px #1f6cf9; }
+
+/* Deck: the top card is centred with the next two stacked behind it, peeking on the right. */
+.deck {
+  --deck-peek: 26px;
+  --deck-h: 634px;
+  --card-side-inset: 0px;
+  --side-image-scale: 1;
+  --deck-duration: 0ms;
+  --deck-easing: ease;
+  position: relative;
+  width: 100%;
+  max-width: 390px;
+  margin: 0 auto;
+  padding: 0 0 32px;
+  overflow-x: clip;
+  background: var(--surface);
+}
+.deck__stage {
+  position: relative;
+  width: var(--card-w);
+  height: var(--deck-h);
+  margin-left: calc((100% - var(--card-w) - var(--deck-peek)) / 2);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.deck__stage img { -webkit-user-drag: none; }
+.deck[data-animated] .deck__stage { transition: height var(--deck-duration) var(--deck-easing); }
+
+.deck .slide {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--card-w);
+  height: var(--deck-h);
+  transform-origin: 100% 50%;
+  will-change: transform, opacity;
+}
+.deck[data-animated] .slide {
+  transition:
+    transform var(--deck-duration) var(--deck-easing),
+    opacity calc(var(--deck-duration) * 0.7) var(--deck-easing),
+    height var(--deck-duration) var(--deck-easing),
+    visibility 0s linear 0s;
+}
+.deck[data-animated] .slide[data-pos="past"],
+.deck[data-animated] .slide[data-pos="hidden"] {
+  transition:
+    transform var(--deck-duration) var(--deck-easing),
+    opacity calc(var(--deck-duration) * 0.7) var(--deck-easing),
+    height var(--deck-duration) var(--deck-easing),
+    visibility 0s linear var(--deck-duration);
+}
+.deck .slide[data-dragging] { transition: none; }
+.deck .slide[data-pos="past"] { z-index: 4; transform: translateX(calc(-100% - 40px)) rotate(-6deg); opacity: 0; visibility: hidden; }
+.deck .slide[data-pos="0"] { z-index: 3; transform: none; }
+.deck .slide[data-pos="1"] { z-index: 2; transform: translateX(14px) scale(0.94); }
+.deck .slide[data-pos="2"] { z-index: 1; transform: translateX(var(--deck-peek)) scale(0.88); }
+.deck .slide[data-pos="hidden"] { z-index: 0; transform: translateX(var(--deck-peek)) scale(0.88); opacity: 0; visibility: hidden; }
+
+/* content-sized card with a minimum height: the CTA stays at the bottom */
+.deck .ic__content { bottom: auto; min-height: var(--deck-min, 520px); }
+.deck .ic__body { flex: 1 0 auto; justify-content: flex-end; }
+.deck .ic__card { flex: 1 0 auto; }
+.deck .ic__card:not(:has(*)) { display: none; }
+.deck .cta { min-height: 44px; }
+
+/* Side arrows: 44px touch target, 32px visual (Aura icon button) */
+.deck__arrow {
+  position: absolute;
+  top: calc(var(--deck-h) / 2 - 22px);
+  z-index: 10;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.deck[data-animated] .deck__arrow { transition: top var(--deck-duration) var(--deck-easing), opacity 200ms linear; }
+.deck__arrow--prev { left: -6px; }
+.deck__arrow--next { right: -6px; }
+.deck__arrow span {
+  width: 32px;
+  height: 32px;
+  border-radius: 320px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(19, 20, 22, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.deck__arrow img { width: 16px; height: 16px; display: block; }
+.deck__arrow:focus-visible { outline: none; }
+.deck__arrow:focus-visible span { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #1f6cf9; }
+.deck__arrow[aria-disabled="true"] { opacity: 0; pointer-events: none; }
+.deck__arrow[aria-disabled="true"]:focus-visible { opacity: 0.4; }
 
 </style>
+  
 </head>
 <body>
+  <div class="version-bar" data-version-bar hidden>
+    <span data-version-name></span>
+    <a href="?">Cambia versione</a>
+  </div>
+  <a class="skip-link" href="#dopo-offerte" data-site-skip>Salta le offerte</a>
+  <header class="site-header" data-site-header hidden>
+    <div class="platform-menu">
+      <button class="platform-menu__tab" type="button" aria-expanded="false">Privati <img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjEyLjgiIGhlaWdodD0iMTIuOCIgdmlld0JveD0iMCAwIDEyLjggMTIuOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9ImV4cGFuZF9tb3JlIj4KPG1hc2sgaWQ9Im1hc2swXzBfNjY4IiBzdHlsZT0ibWFzay10eXBlOmFscGhhIiBtYXNrVW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4PSIwIiB5PSIwIiB3aWR0aD0iMTMiIGhlaWdodD0iMTMiPgo8cmVjdCBpZD0iQm91bmRpbmcgYm94IiB3aWR0aD0iMTIuOCIgaGVpZ2h0PSIxMi44IiBmaWxsPSIjRDlEOUQ5Ii8+CjwvbWFzaz4KPGcgbWFzaz0idXJsKCNtYXNrMF8wXzY2OCkiPgo8cGF0aCBpZD0idmVjdG9yIiBkPSJNNi40IDguNzczNDVDNi4zMjg4OSA4Ljc3MzQ1IDYuMjYgOC43NjAxMiA2LjE5MzM0IDguNzMzNDVDNi4xMjY2NyA4LjcwNjc4IDYuMDYyMjIgOC42NjIzNCA2IDguNjAwMTJMMy41ODY2NyA2LjE4Njc4QzMuNDggNi4wODAxMiAzLjQzMTExIDUuOTQ2NzggMy40NCA1Ljc4Njc4QzMuNDQ4ODkgNS42MjY3OCAzLjUwMjIyIDUuNDk3ODkgMy42IDUuNDAwMTJDMy43MTU1NiA1LjI4NDU2IDMuODQ4ODkgNS4yMjkwMSA0IDUuMjMzNDVDNC4xNTExMSA1LjIzNzg5IDQuMjggNS4yOTM0NSA0LjM4NjY3IDUuNDAwMTJMNi40IDcuNDI2NzhMOC40MjY2NyA1LjQwMDEyQzguNTMzMzQgNS4yOTM0NSA4LjY2IDUuMjQwMTIgOC44MDY2NyA1LjI0MDEyQzguOTUzMzQgNS4yNDAxMiA5LjA4NDQ1IDUuMjk3ODkgOS4yIDUuNDEzNDVDOS4zMDY2NyA1LjUyMDEyIDkuMzYgNS42NTEyMyA5LjM2IDUuODA2NzhDOS4zNiA1Ljk2MjM0IDkuMzA2NjcgNi4wOTM0NSA5LjIgNi4yMDAxMkw2LjggOC42MDAxMkM2LjczNzc4IDguNjYyMzQgNi42NzMzNCA4LjcwNjc4IDYuNjA2NjcgOC43MzM0NUM2LjU0IDguNzYwMTIgNi40NzExMSA4Ljc3MzQ1IDYuNCA4Ljc3MzQ1WiIgZmlsbD0iIzFDMUIxRiIvPgo8L2c+CjwvZz4KPC9zdmc+Cg==" alt=""></button>
+      <button class="platform-menu__tab" type="button" aria-expanded="false">IT <img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjEyLjgiIGhlaWdodD0iMTIuOCIgdmlld0JveD0iMCAwIDEyLjggMTIuOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9ImV4cGFuZF9tb3JlIj4KPG1hc2sgaWQ9Im1hc2swXzBfNjY4IiBzdHlsZT0ibWFzay10eXBlOmFscGhhIiBtYXNrVW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4PSIwIiB5PSIwIiB3aWR0aD0iMTMiIGhlaWdodD0iMTMiPgo8cmVjdCBpZD0iQm91bmRpbmcgYm94IiB3aWR0aD0iMTIuOCIgaGVpZ2h0PSIxMi44IiBmaWxsPSIjRDlEOUQ5Ii8+CjwvbWFzaz4KPGcgbWFzaz0idXJsKCNtYXNrMF8wXzY2OCkiPgo8cGF0aCBpZD0idmVjdG9yIiBkPSJNNi40IDguNzczNDVDNi4zMjg4OSA4Ljc3MzQ1IDYuMjYgOC43NjAxMiA2LjE5MzM0IDguNzMzNDVDNi4xMjY2NyA4LjcwNjc4IDYuMDYyMjIgOC42NjIzNCA2IDguNjAwMTJMMy41ODY2NyA2LjE4Njc4QzMuNDggNi4wODAxMiAzLjQzMTExIDUuOTQ2NzggMy40NCA1Ljc4Njc4QzMuNDQ4ODkgNS42MjY3OCAzLjUwMjIyIDUuNDk3ODkgMy42IDUuNDAwMTJDMy43MTU1NiA1LjI4NDU2IDMuODQ4ODkgNS4yMjkwMSA0IDUuMjMzNDVDNC4xNTExMSA1LjIzNzg5IDQuMjggNS4yOTM0NSA0LjM4NjY3IDUuNDAwMTJMNi40IDcuNDI2NzhMOC40MjY2NyA1LjQwMDEyQzguNTMzMzQgNS4yOTM0NSA4LjY2IDUuMjQwMTIgOC44MDY2NyA1LjI0MDEyQzguOTUzMzQgNS4yNDAxMiA5LjA4NDQ1IDUuMjk3ODkgOS4yIDUuNDEzNDVDOS4zMDY2NyA1LjUyMDEyIDkuMzYgNS42NTEyMyA5LjM2IDUuODA2NzhDOS4zNiA1Ljk2MjM0IDkuMzA2NjcgNi4wOTM0NSA5LjIgNi4yMDAxMkw2LjggOC42MDAxMkM2LjczNzc4IDguNjYyMzQgNi42NzMzNCA4LjcwNjc4IDYuNjA2NjcgOC43MzM0NUM2LjU0IDguNzYwMTIgNi40NzExMSA4Ljc3MzQ1IDYuNCA4Ljc3MzQ1WiIgZmlsbD0iIzFDMUIxRiIvPgo8L2c+CjwvZz4KPC9zdmc+Cg==" alt=""></button>
+    </div>
+    <div class="header-simple">
+      <a class="header-simple__logo" href="#"><img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiB2aWV3Qm94PSIwIDAgMzIgMzIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJFbmVsX0xvZ29fUHJpbWFyeV9TbWFsbF9SR0IgMSIgY2xpcC1wYXRoPSJ1cmwoI2NsaXAwXzBfNzY4KSI+CjxwYXRoIGlkPSJWZWN0b3IiIGQ9Ik0yNi42MTI4IDEzLjM5MDdIMzEuNDM3NkMzMC44NTkyIDEwLjA1MjYgMjkuMjM1IDcuMDcyNTQgMjYuOTE3NSA0Ljc5ODEyTDIzLjYwOSA4LjE3NTk4QzI1LjA0NzEgOS41ODQxMyAyNi4xMDU4IDExLjM3ODMgMjYuNjEyOCAxMy4zOTA3WiIgZmlsbD0idXJsKCNwYWludDBfbGluZWFyXzBfNzY4KSIvPgo8cGF0aCBpZD0iVmVjdG9yXzIiIGQ9Ik0xNS44MjAyIDQuOTkyODNDMTguODc5OCA0Ljk5MjgzIDIxLjY2MTMgNi4yMzUxMiAyMy42NzgxIDguMjQ0MjRMMjcuMDE1OCA0Ljg5NTUxQzI0LjE0NSAyLjAyODcyIDIwLjE4NCAwLjI1NTg1OCAxNS44MjAyIDAuMjU1ODU4QzE1Ljc3NDEgMC4yNTU4NTggMTUuNzI4MSAwLjI1NjM0IDE1LjY4MjEgMC4yNTY3MzNMMTUuNzIzMyA0Ljk5MzQ0QzE1Ljc1NTYgNC45OTMxNiAxNS43ODc4IDQuOTkyODMgMTUuODIwMiA0Ljk5MjgzWiIgZmlsbD0idXJsKCNwYWludDFfbGluZWFyXzBfNzY4KSIvPgo8cGF0aCBpZD0iVmVjdG9yXzMiIGQ9Ik0xNS44MjAxIDQuOTkyODNWMC4yNTU4NThDMTEuNDAxOCAwLjI1NTg1OCA3LjQwNjc1IDIuMDczMTcgNC41MzY1MyA1LjAwMzJMNy45MDQwNyA4LjMyMzM0QzkuOTE3NjkgNi4yNjc3NyAxMi43MjA0IDQuOTkyODMgMTUuODIwMSA0Ljk5MjgzWiIgZmlsbD0idXJsKCNwYWludDJfbGluZWFyXzBfNzY4KSIvPgo8cGF0aCBpZD0iVmVjdG9yXzQiIGQ9Ik00LjcyMTQ3IDE2LjEyNzlDNC43MjE0NyAxMy4wNTMgNS45NjM4OSAxMC4yNjk0IDcuOTcyMzggOC4yNTQ0MUw0LjYzMzg4IDQuOTA0OTRDMS43NzA5NSA3Ljc3NzE2IDAgMTEuNzQ0OSAwIDE2LjEyNzlDMCAxNi4xNzQyIDAuMDAwNDgwNzMzIDE2LjIyMDMgMC4wMDA4NzM2MzkgMTYuMjY2NEw0LjcyMjA4IDE2LjIyNTFDNC43MjE4MSAxNi4xOTI3IDQuNzIxNDcgMTYuMTYwNCA0LjcyMTQ3IDE2LjEyNzlaIiBmaWxsPSJ1cmwoI3BhaW50M19saW5lYXJfMF83NjgpIi8+CjxwYXRoIGlkPSJWZWN0b3JfNSIgZD0iTTQuNzIxNDcgMTYuMTI3OUgwQzAgMjAuNTYwNyAxLjgxMTM3IDI0LjU2ODkgNC43MzE4MSAyNy40NDg1TDguMDQxMDkgMjQuMDY5OUM1Ljk5MjI0IDIyLjA0OTcgNC43MjE0NyAxOS4yMzc4IDQuNzIxNDcgMTYuMTI3OVoiIGZpbGw9InVybCgjcGFpbnQ0X2xpbmVhcl8wXzc2OCkiLz4KPHBhdGggaWQ9IlZlY3Rvcl82IiBkPSJNMTUuODIwMSAyNy4yNjNDMTIuNzU1MyAyNy4yNjMgOS45ODA3OSAyNi4wMTY1IDcuOTcyMzcgMjQuMDAxNEw0LjYzMzg3IDI3LjM1MDlDNy40OTY2OCAzMC4yMjMyIDExLjQ1MTUgMzIgMTUuODIwMSAzMkMxNS44NjYyIDMyIDE1LjkxMjIgMzEuOTk5NyAxNS45NTgyIDMxLjk5OTNMMTUuOTE3IDI3LjI2MjNDMTUuODg0NyAyNy4yNjI2IDE1Ljg1MjUgMjcuMjYzIDE1LjgyMDEgMjcuMjYzWiIgZmlsbD0idXJsKCNwYWludDVfbGluZWFyXzBfNzY4KSIvPgo8cGF0aCBpZD0iVmVjdG9yXzciIGQ9Ik0yNC42MjU1IDIyLjkwNzFDMjIuNTk2NSAyNS41NTU4IDE5LjQwNzEgMjcuMjYzIDE1LjgyMDEgMjcuMjYzVjMyQzIwLjkzMyAzMiAyNS40NzkzIDI5LjU2NjUgMjguMzcxMyAyNS43OTFMMjQuNjI1NSAyMi45MDcxWiIgZmlsbD0idXJsKCNwYWludDZfbGluZWFyXzBfNzY4KSIvPgo8cGF0aCBpZD0iVmVjdG9yXzgiIGQ9Ik0zMS40Mzc2IDEzLjM5MDdIMTQuOTEyNVYxOC4xMjc2SDMxLjQzNzZWMTMuMzkwN1oiIGZpbGw9IiNCMkIyQjIiLz4KPC9nPgo8ZGVmcz4KPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDBfbGluZWFyXzBfNzY4IiB4MT0iMjUuNjY0OCIgeTE9IjYuNDE1NTUiIHgyPSIyOS4xODIxIiB5Mj0iMTMuMTA4NCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjRUMyNjAzIi8+CjxzdG9wIG9mZnNldD0iMC45OTg3NDIiIHN0b3AtY29sb3I9IiNFNjE0MDAiLz4KPC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDFfbGluZWFyXzBfNzY4IiB4MT0iMTYuMDAyNiIgeTE9IjIuMDE4MzEiIHgyPSIyNS40MTkzIiB5Mj0iNi4wNTM3OSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjRUUyQzA0Ii8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0VDMjYwMyIvPgo8L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9InBhaW50Ml9saW5lYXJfMF83NjgiIHgxPSIxNS42MTkiIHkxPSIxLjkxMjA5IiB4Mj0iNi4yNDY2MyIgeTI9IjYuMjIwMTciIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KPHN0b3Agc3RvcC1jb2xvcj0iI0VFMkMwNCIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNGMzM5MDciLz4KPC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDNfbGluZWFyXzBfNzY4IiB4MT0iNS43NzYwMSIgeTE9IjYuNDcyMzciIHgyPSIxLjg0NTk5IiB5Mj0iMTUuNzE4NyIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjRjMzOTA3Ii8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0Y3NDUwOSIvPgo8L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9InBhaW50NF9saW5lYXJfMF83NjgiIHgxPSIxLjc5NTI3IiB5MT0iMTYuMzg1IiB4Mj0iNS45MDgxMyIgeTI9IjI2LjEzMjUiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KPHN0b3Agc3RvcC1jb2xvcj0iI0Y3NDUwOSIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNGQzUzMEQiLz4KPC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDVfbGluZWFyXzBfNzY4IiB4MT0iNi4xMTc2IiB5MT0iMjYuMzExOCIgeDI9IjE1LjU3ODQiIHkyPSIzMC4wMjkzIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CjxzdG9wIHN0b3AtY29sb3I9IiNGQzUzMEQiLz4KPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRkY1OTBFIi8+CjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0icGFpbnQ2X2xpbmVhcl8wXzc2OCIgeDE9IjE2LjM5MDQiIHkxPSIzMi4zODQyIiB4Mj0iMjUuMDE5MSIgeTI9IjIzLjcxOTUiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KPHN0b3Agb2Zmc2V0PSIwLjI3IiBzdG9wLWNvbG9yPSIjRkY1OTBFIi8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0ZGNTkwRSIvPgo8L2xpbmVhckdyYWRpZW50Pgo8Y2xpcFBhdGggaWQ9ImNsaXAwXzBfNzY4Ij4KPHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiBmaWxsPSJ3aGl0ZSIvPgo8L2NsaXBQYXRoPgo8L2RlZnM+Cjwvc3ZnPgo=" alt="Enel – Home page"></a>
+      <div class="header-simple__actions">
+        <button class="header-simple__icon" type="button" aria-label="Cerca"><img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjI1LjYiIGhlaWdodD0iMjUuNiIgdmlld0JveD0iMCAwIDI1LjYgMjUuNiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9InNlYXJjaCI+CjxtYXNrIGlkPSJtYXNrMF8wXzY0NiIgc3R5bGU9Im1hc2stdHlwZTphbHBoYSIgbWFza1VuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeD0iMCIgeT0iMCIgd2lkdGg9IjI2IiBoZWlnaHQ9IjI2Ij4KPHJlY3QgaWQ9IkJvdW5kaW5nIGJveCIgd2lkdGg9IjI1LjYiIGhlaWdodD0iMjUuNiIgZmlsbD0iI0Q5RDlEOSIvPgo8L21hc2s+CjxnIG1hc2s9InVybCgjbWFzazBfMF82NDYpIj4KPHBhdGggaWQ9InZlY3RvciIgZD0iTTIwLjA4IDIxLjYyNjdMMTQuMjQgMTUuNzg2N0MxMy42NTMzIDE2LjIzMTEgMTMuMDE3OCAxNi41NjQ0IDEyLjMzMzMgMTYuNzg2N0MxMS42NDg5IDE3LjAwODkgMTAuOTMzMyAxNy4xMiAxMC4xODY3IDE3LjEyQzguMjQ4ODkgMTcuMTIgNi42IDE2LjQ0ODkgNS4yNCAxNS4xMDY3QzMuODggMTMuNzY0NCAzLjIgMTIuMTI0NCAzLjIgMTAuMTg2N0MzLjIgOC4yNDg4OSAzLjg4IDYuNiA1LjI0IDUuMjRDNi42IDMuODggOC4yNDg4OSAzLjIgMTAuMTg2NyAzLjJDMTIuMTI0NCAzLjIgMTMuNzY0NCAzLjg4IDE1LjEwNjcgNS4yNEMxNi40NDg5IDYuNiAxNy4xMiA4LjI0ODg5IDE3LjEyIDEwLjE4NjdDMTcuMTIgMTAuOTMzMyAxNy4wMTMzIDExLjY0ODkgMTYuOCAxMi4zMzMzQzE2LjU4NjcgMTMuMDE3OCAxNi4yNDg5IDEzLjY0NDQgMTUuNzg2NyAxNC4yMTMzTDIxLjY1MzMgMjAuMTA2N0MyMS44NjY3IDIwLjMyIDIxLjk2ODkgMjAuNTczMyAyMS45NiAyMC44NjY3QzIxLjk1MTEgMjEuMTYgMjEuODQgMjEuNDEzMyAyMS42MjY3IDIxLjYyNjdDMjEuNDEzMyAyMS44NCAyMS4xNTU2IDIxLjk0NjcgMjAuODUzMyAyMS45NDY3QzIwLjU1MTEgMjEuOTQ2NyAyMC4yOTMzIDIxLjg0IDIwLjA4IDIxLjYyNjdaTTEwLjE4NjcgMTQuODhDMTEuNDg0NCAxNC44OCAxMi41OTExIDE0LjQyMjIgMTMuNTA2NyAxMy41MDY3QzE0LjQyMjIgMTIuNTkxMSAxNC44OCAxMS40ODQ0IDE0Ljg4IDEwLjE4NjdDMTQuODggOC44NzExMSAxNC40MjY3IDcuNzUxMTEgMTMuNTIgNi44MjY2N0MxMi42MTMzIDUuOTAyMjIgMTEuNTAyMiA1LjQ0IDEwLjE4NjcgNS40NEM4Ljg3MTExIDUuNDQgNy43NTExMSA1LjkwMjIyIDYuODI2NjcgNi44MjY2N0M1LjkwMjIyIDcuNzUxMTEgNS40NCA4Ljg3MTExIDUuNDQgMTAuMTg2N0M1LjQ0IDExLjUwMjIgNS45MDIyMiAxMi42MTMzIDYuODI2NjcgMTMuNTJDNy43NTExMSAxNC40MjY3IDguODcxMTEgMTQuODggMTAuMTg2NyAxNC44OFoiIGZpbGw9IiMyNzJDMzQiLz4KPC9nPgo8L2c+Cjwvc3ZnPgo=" alt=""></button>
+        <button class="header-simple__icon" type="button" aria-label="Menu" aria-expanded="false"><img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjI1LjYiIGhlaWdodD0iMjUuNiIgdmlld0JveD0iMCAwIDI1LjYgMjUuNiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9Im1lbnUiPgo8bWFzayBpZD0ibWFzazBfMF81OTEiIHN0eWxlPSJtYXNrLXR5cGU6YWxwaGEiIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIyNiIgaGVpZ2h0PSIyNiI+CjxyZWN0IGlkPSJCb3VuZGluZyBib3giIHdpZHRoPSIyNS42IiBoZWlnaHQ9IjI1LjYiIGZpbGw9IiNEOUQ5RDkiLz4KPC9tYXNrPgo8ZyBtYXNrPSJ1cmwoI21hc2swXzBfNTkxKSI+CjxwYXRoIGlkPSJ2ZWN0b3IiIGQ9Ik00LjcyOTg2IDE4Ljg3MjVDNC40MTk1OCAxOC44NzI1IDQuMTU3NTYgMTguNzY2MSAzLjk0MzggMTguNTUzNEMzLjczMDA0IDE4LjM0MDcgMy42MjMxNiAxOC4wODAxIDMuNjIzMTYgMTcuNzcxNEMzLjYyMzE2IDE3LjQ2MjcgMy43MzAwNCAxNy4yMDAyIDMuOTQzOCAxNi45ODM3QzQuMTU3NTYgMTYuNzY3MyA0LjQxOTU4IDE2LjY1OTEgNC43Mjk4NiAxNi42NTkxSDIwLjg3MDFDMjEuMTgwNCAxNi42NTkxIDIxLjQ0MjQgMTYuNzY1NCAyMS42NTYyIDE2Ljk3ODFDMjEuODY5OSAxNy4xOTA4IDIxLjk3NjggMTcuNDUxNSAyMS45NzY4IDE3Ljc2MDJDMjEuOTc2OCAxOC4wNjg4IDIxLjg2OTkgMTguMzMxNCAyMS42NTYyIDE4LjU0NzhDMjEuNDQyNCAxOC43NjQyIDIxLjE4MDQgMTguODcyNSAyMC44NzAxIDE4Ljg3MjVINC43Mjk4NlpNNC43Mjk4NiAxMy45MDY2QzQuNDE5NTggMTMuOTA2NiA0LjE1NzU2IDEzLjgwMDMgMy45NDM4IDEzLjU4NzZDMy43MzAwNCAxMy4zNzQ5IDMuNjIzMTYgMTMuMTE0MyAzLjYyMzE2IDEyLjgwNTZDMy42MjMxNiAxMi40OTY5IDMuNzMwMDQgMTIuMjM0NCAzLjk0MzggMTIuMDE4QzQuMTU3NTYgMTEuODAxNSA0LjQxOTU4IDExLjY5MzMgNC43Mjk4NiAxMS42OTMzSDIwLjg3MDFDMjEuMTgwNCAxMS42OTMzIDIxLjQ0MjQgMTEuNzk5NyAyMS42NTYyIDEyLjAxMjNDMjEuODY5OSAxMi4yMjUgMjEuOTc2OCAxMi40ODU3IDIxLjk3NjggMTIuNzk0NEMyMS45NzY4IDEzLjEwMyAyMS44Njk5IDEzLjM2NTYgMjEuNjU2MiAxMy41ODJDMjEuNDQyNCAxMy43OTg0IDIxLjE4MDQgMTMuOTA2NiAyMC44NzAxIDEzLjkwNjZINC43Mjk4NlpNNC43Mjk4NiA4Ljk0MDg2QzQuNDE5NTggOC45NDA4NiA0LjE1NzU2IDguODM0NTEgMy45NDM4IDguNjIxODJDMy43MzAwNCA4LjQwOTE0IDMuNjIzMTYgOC4xNDg0NyAzLjYyMzE2IDcuODM5NzlDMy42MjMxNiA3LjUzMTEyIDMuNzMwMDQgNy4yNjg1NyAzLjk0MzggNy4wNTIxNEM0LjE1NzU2IDYuODM1NzEgNC40MTk1OCA2LjcyNzUgNC43Mjk4NiA2LjcyNzVIMjAuODcwMUMyMS4xODA0IDYuNzI3NSAyMS40NDI0IDYuODMzODUgMjEuNjU2MiA3LjA0NjU0QzIxLjg2OTkgNy4yNTkyMiAyMS45NzY4IDcuNTE5ODkgMjEuOTc2OCA3LjgyODU3QzIxLjk3NjggOC4xMzcyNCAyMS44Njk5IDguMzk5NzkgMjEuNjU2MiA4LjYxNjIyQzIxLjQ0MjQgOC44MzI2NSAyMS4xODA0IDguOTQwODYgMjAuODcwMSA4Ljk0MDg2SDQuNzI5ODZaIiBmaWxsPSIjMjcyQzM0Ii8+CjwvZz4KPC9nPgo8L3N2Zz4K" alt=""></button>
+      </div>
+    </div>
+  </header>
   <main>
   <section class="version-picker" data-picker aria-labelledby="picker-title">
     <h1 id="picker-title">Scegli una versione</h1>
-    <p>Confronta le tre esperienze del carosello.</p>
+    <p>Confronta le tre esperienze delle hero.</p>
     <div class="version-picker__buttons">
       <a href="?versione=originale">Versione originale</a>
       <a href="?versione=mobile">Versione 2</a>
       <a href="?versione=3">Versione 3</a>
     </div>
   </section>
-  <div class="version-bar" data-version-bar hidden>
-    <span data-version-name></span>
-    <a href="?">Cambia versione</a>
-  </div>
   <section class="hero" aria-roledescription="carousel" aria-label="Offerte Enel" hidden>
     <div class="carousel">
       <!-- Slides are rendered from the CARDS data in carousel.js -->
@@ -1118,6 +1322,14 @@ h2.ic__title {
     </div>
     <div class="expand-list" data-expand-list></div>
   </section>
+  <section class="deck" aria-roledescription="carousel" aria-label="Offerte Enel" data-deck hidden>
+    <h1 class="sr-only">Offerte Enel</h1>
+    <div class="deck__stage" data-deck-stage></div>
+    <button class="deck__arrow deck__arrow--prev" type="button" aria-label="Offerta precedente" data-deck-prev><span><img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjEyLjgiIGhlaWdodD0iMTIuOCIgdmlld0JveD0iMCAwIDEyLjggMTIuOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9ImFycm93X2JhY2tfaW9zX25ldyI+CjxtYXNrIGlkPSJtYXNrMF8wXzE0OSIgc3R5bGU9Im1hc2stdHlwZTphbHBoYSIgbWFza1VuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeD0iMCIgeT0iMCIgd2lkdGg9IjEzIiBoZWlnaHQ9IjEzIj4KPHJlY3QgaWQ9IkJvdW5kaW5nIGJveCIgd2lkdGg9IjEyLjgiIGhlaWdodD0iMTIuOCIgZmlsbD0iI0Q5RDlEOSIvPgo8L21hc2s+CjxnIG1hc2s9InVybCgjbWFzazBfMF8xNDkpIj4KPHBhdGggaWQ9InZlY3RvciIgZD0iTTguMDEzMzMgMTEuMjRMMy41NzMzMyA2LjhDMy41MTExMSA2LjczNzc4IDMuNDY2NjcgNi42NzMzMyAzLjQ0IDYuNjA2NjdDMy40MTMzMyA2LjU0IDMuNCA2LjQ3MTExIDMuNCA2LjRDMy40IDYuMzI4ODkgMy40MTMzMyA2LjI2IDMuNDQgNi4xOTMzM0MzLjQ2NjY3IDYuMTI2NjcgMy41MTExMSA2LjA2MjIyIDMuNTczMzMgNkw4LjAyNjY3IDEuNTQ2NjdDOC4xNiAxLjQxMzMzIDguMzIyMjIgMS4zNDY2NyA4LjUxMzMzIDEuMzQ2NjdDOC43MDQ0NCAxLjM0NjY3IDguODY2NjcgMS40MTc3OCA5IDEuNTZDOS4xNDIyMiAxLjY5MzMzIDkuMjA4ODkgMS44NTc3OCA5LjIgMi4wNTMzM0M5LjE5MTExIDIuMjQ4ODkgOS4xMiAyLjQxMzMzIDguOTg2NjcgMi41NDY2N0w1LjEzMzMzIDYuNEw5IDEwLjI2NjdDOS4xMjQ0NCAxMC4zOTExIDkuMTg2NjcgMTAuNTUzMyA5LjE4NjY3IDEwLjc1MzNDOS4xODY2NyAxMC45NTMzIDkuMTI0NDQgMTEuMTE1NiA5IDExLjI0QzguODY2NjcgMTEuMzczMyA4LjcwMjIyIDExLjQ0IDguNTA2NjcgMTEuNDRDOC4zMTExMSAxMS40NCA4LjE0NjY3IDExLjM3MzMgOC4wMTMzMyAxMS4yNFoiIGZpbGw9IiMyNzJDMzQiLz4KPC9nPgo8L2c+Cjwvc3ZnPgo=" alt=""></span></button>
+    <button class="deck__arrow deck__arrow--next" type="button" aria-label="Offerta successiva" data-deck-next><span><img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjEyLjgiIGhlaWdodD0iMTIuOCIgdmlld0JveD0iMCAwIDEyLjggMTIuOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9ImFycm93X2ZvcndhcmRfaW9zIj4KPG1hc2sgaWQ9Im1hc2swXzBfMTY3IiBzdHlsZT0ibWFzay10eXBlOmFscGhhIiBtYXNrVW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4PSIwIiB5PSIwIiB3aWR0aD0iMTMiIGhlaWdodD0iMTMiPgo8cmVjdCBpZD0iQm91bmRpbmcgYm94IiB3aWR0aD0iMTIuOCIgaGVpZ2h0PSIxMi44IiBmaWxsPSIjRDlEOUQ5Ii8+CjwvbWFzaz4KPGcgbWFzaz0idXJsKCNtYXNrMF8wXzE2NykiPgo8cGF0aCBpZD0idmVjdG9yIiBkPSJNMy44MjY2NyAxMS4yNEMzLjY4NDQ0IDExLjA5NzggMy42MTMzMyAxMC45MzMzIDMuNjEzMzMgMTAuNzQ2N0MzLjYxMzMzIDEwLjU2IDMuNjg0NDQgMTAuMzk1NiAzLjgyNjY3IDEwLjI1MzNMNy42OCA2LjRMMy44MTMzMyAyLjUzMzMzQzMuNjggMi40IDMuNjEzMzMgMi4yNCAzLjYxMzMzIDIuMDUzMzNDMy42MTMzMyAxLjg2NjY3IDMuNjg0NDQgMS43MDIyMiAzLjgyNjY3IDEuNTZDMy45NiAxLjQyNjY3IDQuMTIyMjIgMS4zNiA0LjMxMzMzIDEuMzZDNC41MDQ0NCAxLjM2IDQuNjY2NjcgMS40MjY2NyA0LjggMS41Nkw5LjI0IDZDOS4zMDIyMiA2LjA2MjIyIDkuMzQ2NjcgNi4xMjY2NyA5LjM3MzMzIDYuMTkzMzNDOS40IDYuMjYgOS40MTMzMyA2LjMyODg5IDkuNDEzMzMgNi40QzkuNDEzMzMgNi40NzExMSA5LjQgNi41NCA5LjM3MzMzIDYuNjA2NjdDOS4zNDY2NyA2LjY3MzMzIDkuMzAyMjIgNi43Mzc3OCA5LjI0IDYuOEw0Ljc4NjY3IDExLjI1MzNDNC42NDQ0NCAxMS4zOTU2IDQuNDgyMjIgMTEuNDYyMiA0LjMgMTEuNDUzM0M0LjExNzc4IDExLjQ0NDQgMy45NiAxMS4zNzMzIDMuODI2NjcgMTEuMjRaIiBmaWxsPSIjMjcyQzM0Ii8+CjwvZz4KPC9nPgo8L3N2Zz4K" alt=""></span></button>
+    <p class="sr-only" aria-live="polite" aria-atomic="true" data-deck-live></p>
+  </section>
+  <div id="dopo-offerte" tabindex="-1" data-deck-after></div>
   <div class="expand-skipped" data-expand-skipped hidden>
     <p>Offerte saltate.</p>
     <button class="expand-skip" type="button" data-expand-restore>Mostra le offerte</button>
@@ -1135,8 +1347,6 @@ const GROW_DURATION = 520; // ms
 const EASE_GROW = 'cubic-bezier(0.22, 1, 0.36, 1)';
 const SETTLE_DELAY = 140; // ms without scroll = swipe finished (fallback for scrollend)
 const SIDE_IMAGE_SCALE = 420 / 584; // side card photo box 420px vs 584px on the focused card
-const SIDE_HEIGHT_RATIO = 470 / 634; // Versione 3: side card height vs the focused card
-const PHOTO_GAP = 50; // State A photo box ends 50px above the card bottom (styles.css)
 
 // Phase 1 · ring tour: the camera glides along the ring of the creative in one direction
 // at a constant scale (no zoom, no return): from the bottom of the ring towards its right end.
@@ -1185,6 +1395,14 @@ const TRIGGER_THRESHOLD = 0.6; // carousel visible ratio needed to play
 const REDUCED_MOTION_DURATION = 300; // ms
 const CAMERA_SAMPLES = 120; // keyframes used to draw the camera path
 const EXPAND_DURATION = 500;
+
+// Versione 3 · deck of cards
+const DECK = {
+  minHeight: 520, // px — shorter offers grow to this, so heights stay close to each other
+  duration: 560, // ms — cards moving in the deck + deck height
+  easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+  swipe: { threshold: 60, velocity: 0.4, rotate: 0.04, resistance: 0.25 }, // px, px/ms, deg per px
+};
 
 // ---- Assets ---------------------------------------------------------------
 const ASSETS = {
@@ -1829,10 +2047,8 @@ class ImmersiveCard {
 }
 
 class Carousel {
-  constructor(root, cards, { fluid = false } = {}) {
+  constructor(root, cards) {
     this.root = root;
-    this.fluid = fluid;
-    this.heights = [];
     this.cards = cards;
     this.track = root.querySelector('[data-track]');
     this.slides = [...root.querySelectorAll('[data-slide]')];
@@ -1866,16 +2082,6 @@ class Carousel {
       { threshold: [0, TRIGGER_THRESHOLD, 1] },
     ).observe(this.track);
 
-    if (fluid) {
-      // Versione 3: each card is as tall as its own content
-      const contents = this.cards.map((c) => c.content);
-      const sizer = new ResizeObserver(() => {
-        this.heights = contents.map((el) => Math.ceil(el.offsetHeight));
-        this.layoutHeights();
-      });
-      contents.forEach((el) => sizer.observe(el));
-      this.heights = contents.map((el) => Math.ceil(el.offsetHeight));
-    }
 
     this.updateIndex();
     // enable the grow/shrink transition only after the first layout
@@ -1994,26 +2200,10 @@ class Carousel {
     this.index = best;
     this.focusedAt = performance.now();
     this.slides.forEach((s, i) => s.toggleAttribute('data-focused', i === best));
-    this.layoutHeights();
     this.cards.forEach((c, i) => {
       if (i !== best) c.leave();
     });
     this.renderBullets();
-  }
-
-  // Versione 3: the track takes the focused card height; side cards are a window shorter than it,
-  // with the same State A composition as Version 1 (photo box + title at the bottom of the window).
-  layoutHeights() {
-    if (!this.fluid || this.index < 0 || !this.heights.length) return;
-    const focusH = this.heights[this.index];
-    this.slides.forEach((slide, i) => {
-      const h = this.heights[i];
-      const sideH = Math.round(Math.min(h, focusH) * SIDE_HEIGHT_RATIO);
-      slide.style.setProperty('--card-h', `${h}px`);
-      slide.style.setProperty('--card-side-inset', `${(h - sideH) / 2}px`);
-      slide.style.setProperty('--side-image-scale', ((sideH - PHOTO_GAP) / (h - PHOTO_GAP)).toFixed(5));
-    });
-    this.root.style.setProperty('--track-h', `${focusH}px`);
   }
 
   // Play once the swipe has settled, the card has finished growing and the carousel is on screen.
@@ -2046,6 +2236,187 @@ class Carousel {
   }
 }
 
+class Deck {
+  constructor(root, cards) {
+    this.root = root;
+    this.cards = cards;
+    this.stage = root.querySelector('[data-deck-stage]');
+    this.slides = [...this.stage.querySelectorAll('[data-slide]')];
+    this.prevBtn = root.querySelector('[data-deck-prev]');
+    this.nextBtn = root.querySelector('[data-deck-next]');
+    this.live = root.querySelector('[data-deck-live]');
+    this.index = 0;
+    this.heights = [];
+    this.inViewport = false;
+    this.playTimer = 0;
+    this.movedAt = 0;
+    this.drag = null;
+    this.suppressClick = false;
+
+    root.style.setProperty('--deck-duration', `${reducedMotion.matches ? 0 : DECK.duration}ms`);
+    root.style.setProperty('--deck-easing', DECK.easing);
+    root.style.setProperty('--deck-min', `${DECK.minHeight}px`);
+    root.style.setProperty('--curtain-edge', `${CURTAIN.edge}px`);
+
+    this.prevBtn.addEventListener('click', () => this.go(-1));
+    this.nextBtn.addEventListener('click', () => this.go(1));
+    root.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') this.go(-1);
+      else if (e.key === 'ArrowRight') this.go(1);
+      else return;
+      e.preventDefault();
+    });
+    this.bindSwipe();
+
+    // each card is as tall as its own content (never below DECK.minHeight)
+    const measure = () => {
+      this.heights = this.cards.map((c) => Math.ceil(c.content.offsetHeight));
+      this.applyHeight();
+    };
+    new ResizeObserver(measure).observe(this.stage);
+    const sizer = new ResizeObserver(measure);
+    this.cards.forEach((c) => sizer.observe(c.content));
+    measure();
+
+    new IntersectionObserver(
+      ([entry]) => {
+        const seen = entry.intersectionRect.height;
+        this.inViewport = entry.intersectionRatio >= TRIGGER_THRESHOLD || seen >= window.innerHeight * TRIGGER_THRESHOLD;
+        if (this.inViewport) this.schedulePlay();
+      },
+      { threshold: [0, 0.2, 0.4, TRIGGER_THRESHOLD, 0.8, 1] },
+    ).observe(this.stage);
+
+    this.render(false);
+    requestAnimationFrame(() => requestAnimationFrame(() => root.setAttribute('data-animated', '')));
+  }
+
+  applyHeight() {
+    const h = this.heights[this.index];
+    if (!h) return;
+    this.root.style.setProperty('--deck-h', `${h}px`);
+    this.root.style.setProperty('--card-h', `${h}px`);
+  }
+
+  go(step) {
+    const target = Math.max(0, Math.min(this.slides.length - 1, this.index + step));
+    if (target === this.index) {
+      this.render(false); // snap back after a swipe at the ends
+      return;
+    }
+    this.index = target;
+    this.render(true);
+  }
+
+  // Positions in the deck: past (thrown to the left), 0 (top card), 1–2 (stacked behind), hidden.
+  render(announce) {
+    const last = this.slides.length - 1;
+    this.slides.forEach((slide, i) => {
+      const d = i - this.index;
+      const active = d === 0;
+      slide.dataset.pos = d < 0 ? 'past' : d > 2 ? 'hidden' : String(d);
+      slide.toggleAttribute('data-focused', active);
+      slide.inert = !active;
+      slide.setAttribute('aria-hidden', String(!active));
+    });
+    this.cards.forEach((c, i) => {
+      if (i !== this.index) c.leave();
+    });
+    this.prevBtn.setAttribute('aria-disabled', String(this.index === 0));
+    this.nextBtn.setAttribute('aria-disabled', String(this.index === last));
+    this.applyHeight();
+    if (announce) {
+      this.live.textContent = `Offerta ${this.index + 1} di ${this.slides.length}: ${CARDS[this.index].title}`;
+      this.movedAt = performance.now();
+    }
+    this.schedulePlay();
+  }
+
+  // The top card plays once it has settled in the deck and the deck is on screen.
+  schedulePlay() {
+    window.clearTimeout(this.playTimer);
+    if (!this.inViewport) return;
+    const card = this.cards[this.index];
+    if (!card || card.phase !== 'idle') return;
+    const move = reducedMotion.matches ? 0 : DECK.duration;
+    const wait = Math.max(0, this.movedAt + move - performance.now());
+    this.playTimer = window.setTimeout(() => {
+      if (this.cards[this.index] === card && this.inViewport && !this.drag?.locked) card.play();
+    }, wait);
+  }
+
+  // Horizontal swipe on the top card (vertical page scroll stays native: touch-action: pan-y).
+  bindSwipe() {
+    const st = this.stage;
+    const { threshold, velocity, rotate, resistance } = DECK.swipe;
+    st.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      this.drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, t0: performance.now(), dx: 0, locked: null };
+    });
+    st.addEventListener('pointermove', (e) => {
+      const d = this.drag;
+      if (!d || e.pointerId !== d.id) return;
+      const dx = e.clientX - d.x0;
+      const dy = e.clientY - d.y0;
+      if (d.locked === null) {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        d.locked = Math.abs(dx) > Math.abs(dy);
+        if (!d.locked) {
+          this.drag = null;
+          return;
+        }
+        st.setPointerCapture(d.id);
+        this.slides[this.index].setAttribute('data-dragging', '');
+      }
+      const atEnd = (dx > 0 && this.index === 0) || (dx < 0 && this.index === this.slides.length - 1);
+      const x = atEnd ? dx * resistance : dx;
+      d.dx = dx;
+      this.slides[this.index].style.transform = `translateX(${x}px) rotate(${x * rotate}deg)`;
+      e.preventDefault();
+    });
+    const end = (e) => {
+      const d = this.drag;
+      if (!d || e.pointerId !== d.id) return;
+      this.drag = null;
+      if (!d.locked) return;
+      const slide = this.slides[this.index];
+      slide.removeAttribute('data-dragging');
+      slide.style.transform = '';
+      this.suppressClick = true;
+      window.setTimeout(() => { this.suppressClick = false; }, 0);
+      const v = d.dx / Math.max(1, performance.now() - d.t0);
+      if (e.type === 'pointercancel') this.render(false);
+      else if (d.dx < -threshold || v < -velocity) this.go(1);
+      else if (d.dx > threshold || v > velocity) this.go(-1);
+      else this.render(false);
+    };
+    st.addEventListener('pointerup', end);
+    st.addEventListener('pointercancel', end);
+    st.addEventListener('click', (e) => {
+      if (this.suppressClick) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }, true);
+    st.addEventListener('dragstart', (e) => e.preventDefault());
+  }
+}
+
+async function initDeck() {
+  document.querySelector('[data-site-header]').hidden = false;
+  const root = document.querySelector('[data-deck]');
+  root.hidden = false;
+  const stage = root.querySelector('[data-deck-stage]');
+  stage.innerHTML = CARDS.map((c, i) => cardTemplate(c, i, CARDS.length)).join('');
+  await Promise.all([
+    stage.querySelector('[data-photo]').decode().catch(() => {}),
+    document.fonts ? document.fonts.ready : Promise.resolve(),
+  ]);
+  const cards = [...stage.querySelectorAll('[data-immersive]')].map((el) => new ImmersiveCard(el));
+  cards.forEach((c) => c.card.setAttribute('data-ready', ''));
+  new Deck(root, cards);
+}
+
 async function init() {
   const version = new URLSearchParams(location.search).get('versione');
   if (!['originale', 'mobile', '3'].includes(version)) return;
@@ -2057,8 +2428,11 @@ async function init() {
     await initExpandList();
     return;
   }
+  if (version === '3') {
+    await initDeck();
+    return;
+  }
   const root = document.querySelector('.hero');
-  root.classList.toggle('hero--fluid', version === '3');
   root.hidden = false;
   const track = root.querySelector('[data-track]');
   track.innerHTML = CARDS.map((c, i) => cardTemplate(c, i, CARDS.length)).join('');
@@ -2071,7 +2445,7 @@ async function init() {
 
   const cards = [...track.querySelectorAll('[data-immersive]')].map((el) => new ImmersiveCard(el));
   cards.forEach((c) => c.card.setAttribute('data-ready', ''));
-  new Carousel(root, cards, { fluid: version === '3' });
+  new Carousel(root, cards);
 }
 
 init();
