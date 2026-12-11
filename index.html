@@ -1197,14 +1197,14 @@ body[data-deck-animated] .deck__stage { transition: height var(--deck-duration) 
 }
 body[data-deck-animated] .deck .slide {
   transition:
-    transform var(--deck-duration) var(--deck-easing),
+    transform var(--deck-duration) var(--deck-spring),
     opacity calc(var(--deck-duration) * 0.7) var(--deck-easing),
     height var(--deck-duration) var(--deck-easing),
     visibility 0s linear 0s;
 }
 body[data-deck-animated] .deck .slide[data-pos="hidden"] {
   transition:
-    transform var(--deck-duration) var(--deck-easing),
+    transform var(--deck-duration) var(--deck-spring),
     opacity calc(var(--deck-duration) * 0.7) var(--deck-easing),
     height var(--deck-duration) var(--deck-easing),
     visibility 0s linear var(--deck-duration);
@@ -1473,11 +1473,15 @@ const EXPAND_DURATION = 500;
 const DECK = {
   minHeight: 560, // px — shorter offers grow to this, so heights stay close to each other
   mediaHeight: 182, // px — photo band on top of the card (16:9 on the 323px card)
-  duration: 560, // ms — cards moving in the deck + deck height (page content below follows it)
-  easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-  shuffle: 760, // ms — top card lifts and tucks to the back of the deck (or comes back to the top)
-  lift: 56, // px — how far the shuffled card rises above the deck before tucking behind
-  swipe: { threshold: 60, velocity: 0.4, rotate: 0.04, follow: 0.5 }, // px, px/ms, deg per px, finger ratio
+  // motion inspired by <etp-novita>: one spring for every card, an arc for the card that changes end of the deck
+  duration: 800, // ms — cards moving up/down the deck + deck height (page content below follows it)
+  easing: 'cubic-bezier(0.22, 1, 0.36, 1)', // deck height
+  spring: 'linear(0, .006, .025 2.8%, .101 6.1%, .539 18.9%, .721 25.3%, .849 31.5%, .937 38.1%, .968 41.8%, .991 45.7%, 1.006 50.1%, 1.015 55%, 1.017 63.9%, 1.001 85.9%, 1)',
+  shuffle: 720, // ms — top card arcs up and tucks to the back of the deck (or comes back to the top)
+  shuffleEasing: 'cubic-bezier(.45, 0, .2, 1)',
+  lift: 64, // px — height of the arc above the deck
+  text: { delay: 140, stagger: 70, duration: 650, rise: 10, blur: 4 }, // new top card: lines rise in one after the other
+  swipe: { threshold: 60, velocity: 0.4, tilt: 0.035, limit: 0.5, free: 0.4, pull: 0.5 }, // px, px/ms, deg per px, rubber band, next card pull
 };
 
 // ---- Assets ---------------------------------------------------------------
@@ -2353,6 +2357,7 @@ class Deck {
     const page = document.documentElement.style;
     page.setProperty('--deck-duration', `${reducedMotion.matches ? 0 : DECK.duration}ms`);
     page.setProperty('--deck-easing', DECK.easing);
+    page.setProperty('--deck-spring', DECK.spring);
     page.setProperty('--deck-min', `${DECK.minHeight}px`);
     page.setProperty('--deck-media-h', `${DECK.mediaHeight}px`);
 
@@ -2385,7 +2390,7 @@ class Deck {
   }
 
   // Infinite deck: "next" sends the top card to the back, "prev" brings the last card back on top.
-  go(step, from = 'none') {
+  go(step, from = { x: 0, r: 0 }) {
     const n = this.slides.length;
     const prev = this.index;
     if (this.shuffle) this.shuffle.finish();
@@ -2393,18 +2398,43 @@ class Deck {
     const mover = step > 0 ? this.slides[prev] : this.slides[this.index];
     this.render(true);
     if (reducedMotion.matches) return;
-
-    const peek = parseFloat(getComputedStyle(this.root).getPropertyValue('--deck-peek')) || 12;
-    const back = `translateY(${-2 * peek}px) scale(0.88)`;
-    const lifted = `translateY(${-DECK.lift}px) scale(0.96)`;
-    const up = 'cubic-bezier(0.33, 1, 0.68, 1)';
-    const down = 'cubic-bezier(0.65, 0, 0.35, 1)';
-    const k = (transform, zIndex, offset, easing = 'linear') => ({ transform, zIndex, offset, easing, opacity: 1, visibility: 'visible' });
-    const frames = step > 0
-      ? [k(from, 5, 0, up), k(lifted, 5, 0.42), k(lifted, 0, 0.43, down), k(back, 0, 1)]
-      : [k(back, 0, 0, up), k(lifted, 0, 0.57), k(lifted, 5, 0.58, down), k('none', 5, 1)];
-    this.shuffle = mover.animate(frames, { duration: DECK.shuffle });
+    this.shuffle = mover.animate(this.arc(step > 0, from), { duration: DECK.shuffle, easing: DECK.shuffleEasing });
     this.shuffle.onfinish = () => { this.shuffle = null; };
+    this.revealText(this.slides[this.index]);
+  }
+
+  // Sampled arc between the top of the deck and its back: the card fades while it crosses the others,
+  // so swapping its stacking order mid-air never pops.
+  arc(toBack, from) {
+    const peek = parseFloat(getComputedStyle(this.root).getPropertyValue('--deck-peek')) || 12;
+    const frames = [];
+    const steps = 24;
+    for (let i = 0; i <= steps; i += 1) {
+      const t = i / steps;
+      const p = toBack ? t : 1 - t; // 0 = top card, 1 = back of the deck
+      const bump = Math.sin(Math.PI * p);
+      const y = -2 * peek * p - DECK.lift * bump;
+      const x = toBack ? from.x * (1 - t) : 0;
+      const r = (toBack ? from.r * (1 - t) : 0) - 2 * bump;
+      const transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) rotate(${r.toFixed(2)}deg) scale(${(1 - 0.12 * p).toFixed(4)})`;
+      const opacity = 1 - 0.9 * bump ** 2;
+      const front = toBack ? t < 0.5 : t >= 0.5;
+      if (i === steps / 2) frames.push({ offset: t, transform, opacity, zIndex: toBack ? 5 : 0 });
+      frames.push({ offset: t, transform, opacity, zIndex: front ? 5 : 0, visibility: 'visible' });
+    }
+    return frames;
+  }
+
+  revealText(slide) {
+    const { delay, stagger, duration, rise, blur } = DECK.text;
+    const lines = slide.querySelectorAll('.ic__title, .ic__desc, .ic__card, .cta-group');
+    lines.forEach((el, i) => {
+      el.getAnimations().forEach((a) => a.cancel());
+      el.animate(
+        { opacity: [0, 1], transform: [`translateY(${rise}px)`, 'none'], filter: [`blur(${blur}px)`, 'blur(0)'] },
+        { duration, delay: delay + i * stagger, easing: DECK.easing, fill: 'backwards' },
+      );
+    });
   }
 
   // Positions: 0 (top card), 1–2 (stacked behind, peeking above), hidden (rest of the deck).
@@ -2422,12 +2452,28 @@ class Deck {
   }
 
   // Horizontal swipe on the top card (vertical page scroll stays native: touch-action: pan-y).
+  // Like <etp-novita>: elastic rubber band, tilt with the drag, and the next card pulls forward.
   bindSwipe() {
     const st = this.stage;
-    const { threshold, velocity, rotate, follow } = DECK.swipe;
+    const { threshold, velocity, tilt, limit, free, pull } = DECK.swipe;
+    const band = (dx, max) => {
+      const zone = max * free;
+      const a = Math.abs(dx);
+      if (a <= zone) return dx;
+      const rest = max - zone;
+      return Math.sign(dx) * (zone + rest * (1 - Math.exp(-(a - zone) / rest)));
+    };
+    const peek = () => parseFloat(getComputedStyle(this.root).getPropertyValue('--deck-peek')) || 12;
+    const release = () => {
+      [this.slides[this.index], this.nextSlide()].forEach((s) => {
+        s.removeAttribute('data-dragging');
+        s.style.transform = '';
+      });
+    };
     st.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
-      this.drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, t0: performance.now(), dx: 0, locked: null };
+      if (this.shuffle) this.shuffle.finish();
+      this.drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, lastX: e.clientX, lastT: e.timeStamp, v: 0, dx: 0, x: 0, locked: null };
     });
     st.addEventListener('pointermove', (e) => {
       const d = this.drag;
@@ -2443,10 +2489,18 @@ class Deck {
         }
         st.setPointerCapture(d.id);
         this.slides[this.index].setAttribute('data-dragging', '');
+        this.nextSlide().setAttribute('data-dragging', '');
       }
-      const x = dx * follow;
+      const dt = e.timeStamp - d.lastT;
+      if (dt > 0) d.v = 0.8 * ((e.clientX - d.lastX) / dt) + 0.2 * d.v;
+      d.lastX = e.clientX;
+      d.lastT = e.timeStamp;
       d.dx = dx;
-      this.slides[this.index].style.transform = `translateX(${x}px) rotate(${x * rotate}deg)`;
+      const max = this.stage.offsetWidth * limit;
+      d.x = band(dx, max);
+      this.slides[this.index].style.transform = `translateX(${d.x}px) rotate(${d.x * tilt}deg)`;
+      const k = Math.min(Math.abs(d.x) / max, 1) * pull;
+      this.nextSlide().style.transform = `translateY(${-peek() * (1 - k)}px) scale(${0.94 + 0.06 * k})`;
       e.preventDefault();
     });
     const end = (e) => {
@@ -2454,16 +2508,13 @@ class Deck {
       if (!d || e.pointerId !== d.id) return;
       this.drag = null;
       if (!d.locked) return;
-      const slide = this.slides[this.index];
-      const from = slide.style.transform || 'none';
-      slide.removeAttribute('data-dragging');
-      slide.style.transform = '';
+      release();
       this.suppressClick = true;
       window.setTimeout(() => { this.suppressClick = false; }, 0);
-      const v = d.dx / Math.max(1, performance.now() - d.t0);
+      const v = e.timeStamp - d.lastT > 120 ? 0 : d.v;
       if (e.type === 'pointercancel') this.render(false);
-      else if (d.dx < -threshold || v < -velocity) this.go(1, from);
-      else if (d.dx > threshold || v > velocity) this.go(-1);
+      else if (d.dx < -threshold || (v < -velocity && d.dx < -12)) this.go(1, { x: d.x, r: d.x * tilt });
+      else if (d.dx > threshold || (v > velocity && d.dx > 12)) this.go(-1);
       else this.render(false);
     };
     st.addEventListener('pointerup', end);
@@ -2475,6 +2526,10 @@ class Deck {
       }
     }, true);
     st.addEventListener('dragstart', (e) => e.preventDefault());
+  }
+
+  nextSlide() {
+    return this.slides[(this.index + 1) % this.slides.length];
   }
 }
 
