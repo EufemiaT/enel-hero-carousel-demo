@@ -1265,6 +1265,7 @@ body[data-deck-animated] .deck .slide[data-dragging] { transition: none; }
 /* Side arrows: 44px touch target, 32px visual (Aura icon button), centred on the photo band */
 .deck__navigation { display: contents; }
 .deck__counter { display: none; }
+.deck__bullets { display: none; }
 .deck__arrow {
   position: absolute;
   top: calc(16px + 2 * var(--deck-peek) + var(--deck-min, 560px) / 2 - 22px);
@@ -1298,60 +1299,55 @@ body[data-deck-animated] .deck__arrow { transition: opacity 200ms linear; }
 .deck__arrow:focus-visible { outline: none; }
 .deck__arrow:focus-visible span { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #1f6cf9; }
 
-/* Version 2: navigation over the image without pushing the deck down. */
+/* Version 2: Aura navigation above the stack. */
 body[data-version="mobile"] .deck {
   --card-w: min(358px, calc(100vw - 32px));
+  padding-top: 0;
 }
 body[data-version="mobile"] .deck .slot {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
 body[data-version="mobile"] .deck__navigation {
-  position: absolute;
-  top: calc(20px + 2 * var(--deck-peek));
-  right: calc((100% - var(--card-w)) / 2 + 8px);
+  position: relative;
   z-index: 10;
   display: flex;
   align-items: center;
-  height: 44px;
-}
-body[data-version="mobile"] .deck__navigation::before {
-  content: "";
-  position: absolute;
-  inset: 8px 0;
-  border-radius: 320px;
-  background: #fff;
-  box-shadow: 0 2px 8px rgba(19, 20, 22, 0.16);
-  pointer-events: none;
+  justify-content: center;
+  gap: 4px;
+  height: 48px;
+  margin-bottom: calc(16px + 2 * var(--deck-peek));
 }
 body[data-version="mobile"] .deck__arrow {
   position: static;
   flex: 0 0 44px;
 }
-body[data-version="mobile"] .deck__arrow--prev { justify-content: flex-start; }
-body[data-version="mobile"] .deck__arrow--next { justify-content: flex-end; }
 body[data-version="mobile"] .deck__arrow span {
-  width: 22px;
-  height: 28px;
-  background: transparent;
+  width: 40px;
+  height: 40px;
+  background: #fff;
   box-shadow: none;
 }
-body[data-version="mobile"] .deck__arrow img { width: 14px; height: 14px; }
-body[data-version="mobile"] .deck__arrow:focus-visible span {
-  box-shadow: 0 0 0 2px #fff, 0 0 0 4px #1f6cf9;
+body[data-version="mobile"] .deck__bullets {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 320px;
+  background: #fff;
 }
-body[data-version="mobile"] .deck__counter {
-  position: absolute;
-  z-index: 11;
-  left: 50%;
-  display: block;
-  transform: translateX(-50%);
-  color: #131416;
-  font-size: 11px;
-  line-height: 16px;
-  font-weight: 700;
-  white-space: nowrap;
-  pointer-events: none;
+body[data-version="mobile"] .deck__bullet {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 320px;
+  background: #667790;
+}
+body[data-version="mobile"] .deck__bullet--active {
+  width: 40px;
+  background: #272c34;
 }
 
 /* Placeholder page content below the hero: it rises/falls with the deck height */
@@ -1451,6 +1447,7 @@ body[data-version="mobile"] .deck__counter {
     <nav class="deck__navigation" aria-label="Navigazione offerte">
       <button class="deck__arrow deck__arrow--prev" type="button" aria-label="Offerta precedente" data-deck-prev><span><img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjEyLjgiIGhlaWdodD0iMTIuOCIgdmlld0JveD0iMCAwIDEyLjggMTIuOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9ImFycm93X2JhY2tfaW9zX25ldyI+CjxtYXNrIGlkPSJtYXNrMF8wXzE0OSIgc3R5bGU9Im1hc2stdHlwZTphbHBoYSIgbWFza1VuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeD0iMCIgeT0iMCIgd2lkdGg9IjEzIiBoZWlnaHQ9IjEzIj4KPHJlY3QgaWQ9IkJvdW5kaW5nIGJveCIgd2lkdGg9IjEyLjgiIGhlaWdodD0iMTIuOCIgZmlsbD0iI0Q5RDlEOSIvPgo8L21hc2s+CjxnIG1hc2s9InVybCgjbWFzazBfMF8xNDkpIj4KPHBhdGggaWQ9InZlY3RvciIgZD0iTTguMDEzMzMgMTEuMjRMMy41NzMzMyA2LjhDMy41MTExMSA2LjczNzc4IDMuNDY2NjcgNi42NzMzMyAzLjQ0IDYuNjA2NjdDMy40MTMzMyA2LjU0IDMuNCA2LjQ3MTExIDMuNCA2LjRDMy40IDYuMzI4ODkgMy40MTMzMyA2LjI2IDMuNDQgNi4xOTMzM0MzLjQ2NjY3IDYuMTI2NjcgMy41MTExMSA2LjA2MjIyIDMuNTczMzMgNkw4LjAyNjY3IDEuNTQ2NjdDOC4xNiAxLjQxMzMzIDguMzIyMjIgMS4zNDY2NyA4LjUxMzMzIDEuMzQ2NjdDOC43MDQ0NCAxLjM0NjY3IDguODY2NjcgMS40MTc3OCA5IDEuNTZDOS4xNDIyMiAxLjY5MzMzIDkuMjA4ODkgMS44NTc3OCA5LjIgMi4wNTMzM0M5LjE5MTExIDIuMjQ4ODkgOS4xMiAyLjQxMzMzIDguOTg2NjcgMi41NDY2N0w1LjEzMzMzIDYuNEw5IDEwLjI2NjdDOS4xMjQ0NCAxMC4zOTExIDkuMTg2NjcgMTAuNTUzMyA5LjE4NjY3IDEwLjc1MzNDOS4xODY2NyAxMC45NTMzIDkuMTI0NDQgMTEuMTE1NiA5IDExLjI0QzguODY2NjcgMTEuMzczMyA4LjcwMjIyIDExLjQ0IDguNTA2NjcgMTEuNDRDOC4zMTExMSAxMS40NCA4LjE0NjY3IDExLjM3MzMgOC4wMTMzMyAxMS4yNFoiIGZpbGw9IiMyNzJDMzQiLz4KPC9nPgo8L2c+Cjwvc3ZnPgo=" alt=""></span></button>
       <span class="deck__counter" aria-hidden="true" data-deck-counter></span>
+      <span class="deck__bullets" aria-hidden="true" data-deck-bullets></span>
       <button class="deck__arrow deck__arrow--next" type="button" aria-label="Offerta successiva" data-deck-next><span><img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjEyLjgiIGhlaWdodD0iMTIuOCIgdmlld0JveD0iMCAwIDEyLjggMTIuOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9ImFycm93X2ZvcndhcmRfaW9zIj4KPG1hc2sgaWQ9Im1hc2swXzBfMTY3IiBzdHlsZT0ibWFzay10eXBlOmFscGhhIiBtYXNrVW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4PSIwIiB5PSIwIiB3aWR0aD0iMTMiIGhlaWdodD0iMTMiPgo8cmVjdCBpZD0iQm91bmRpbmcgYm94IiB3aWR0aD0iMTIuOCIgaGVpZ2h0PSIxMi44IiBmaWxsPSIjRDlEOUQ5Ii8+CjwvbWFzaz4KPGcgbWFzaz0idXJsKCNtYXNrMF8wXzE2NykiPgo8cGF0aCBpZD0idmVjdG9yIiBkPSJNMy44MjY2NyAxMS4yNEMzLjY4NDQ0IDExLjA5NzggMy42MTMzMyAxMC45MzMzIDMuNjEzMzMgMTAuNzQ2N0MzLjYxMzMzIDEwLjU2IDMuNjg0NDQgMTAuMzk1NiAzLjgyNjY3IDEwLjI1MzNMNy42OCA2LjRMMy44MTMzMyAyLjUzMzMzQzMuNjggMi40IDMuNjEzMzMgMi4yNCAzLjYxMzMzIDIuMDUzMzNDMy42MTMzMyAxLjg2NjY3IDMuNjg0NDQgMS43MDIyMiAzLjgyNjY3IDEuNTZDMy45NiAxLjQyNjY3IDQuMTIyMjIgMS4zNiA0LjMxMzMzIDEuMzZDNC41MDQ0NCAxLjM2IDQuNjY2NjcgMS40MjY2NyA0LjggMS41Nkw5LjI0IDZDOS4zMDIyMiA2LjA2MjIyIDkuMzQ2NjcgNi4xMjY2NyA5LjM3MzMzIDYuMTkzMzNDOS40IDYuMjYgOS40MTMzMyA2LjMyODg5IDkuNDEzMzMgNi40QzkuNDEzMzMgNi40NzExMSA5LjQgNi41NCA5LjM3MzMzIDYuNjA2NjdDOS4zNDY2NyA2LjY3MzMzIDkuMzAyMjIgNi43Mzc3OCA5LjI0IDYuOEw0Ljc4NjY3IDExLjI1MzNDNC42NDQ0NCAxMS4zOTU2IDQuNDgyMjIgMTEuNDYyMiA0LjMgMTEuNDUzM0M0LjExNzc4IDExLjQ0NDQgMy45NiAxMS4zNzMzIDMuODI2NjcgMTEuMjRaIiBmaWxsPSIjMjcyQzM0Ii8+CjwvZz4KPC9nPgo8L3N2Zz4K" alt=""></span></button>
     </nav>
     <div class="deck__stage" data-deck-stage></div>
@@ -2425,6 +2422,7 @@ class Deck {
     this.nextBtn = root.querySelector('[data-deck-next]');
     this.live = root.querySelector('[data-deck-live]');
     this.counter = root.querySelector('[data-deck-counter]');
+    this.bullets = root.querySelector('[data-deck-bullets]');
     this.index = 0;
     this.heights = [];
     this.drag = null;
@@ -2557,6 +2555,11 @@ class Deck {
     });
     this.applyHeight();
     this.counter.textContent = `${String(this.index + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`;
+    this.bullets.replaceChildren(...this.slides.map((_, i) => {
+      const bullet = document.createElement('span');
+      bullet.className = i === this.index ? 'deck__bullet deck__bullet--active' : 'deck__bullet';
+      return bullet;
+    }));
     if (announce) this.live.textContent = `Offerta ${this.index + 1} di ${n}: ${CARDS[this.index].title}`;
   }
 
