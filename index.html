@@ -1476,19 +1476,17 @@ const DECK = {
   // one curve and one duration for the whole deck: cards advance, the top card recedes to the back
   duration: 600, // ms — cards moving in the deck + deck height (page content below follows it)
   easing: 'cubic-bezier(0.32, 0.72, 0, 1)', // iOS-like: quick start, long soft landing
-  // card swap: the top card slides out to the left with a tilt, tucks under the deck and goes to the back
+  // card swap, one continuous arc: the top card swings out to the left with a tilt and, without stopping,
+  // swings back under the deck to the back; it passes under the other cards at the widest point
   swap: {
-    duration: 760, // ms
-    split: 0.42, // share of the duration spent sliding out; at that point the card goes under the deck
-    x: -0.5, // × card width
-    y: 10, // px
-    rotate: -6, // deg
-    scale: 0.96,
-    out: 'cubic-bezier(0.25, 0.1, 0.25, 1)', // slide out
-    tuck: 'cubic-bezier(0.55, 0, 0.25, 1)', // tuck behind the deck
+    duration: 640, // ms
+    easing: [0.45, 0, 0.2, 1], // progress along the arc: soft start, long glide into the back
+    x: -0.56, // × card width at the widest point
+    dip: 12, // px down at the widest point
+    rotate: -6, // deg at the widest point
+    fade: 0.3, // last share of the arc in which the card fades into the hidden part of the deck
+    samples: 48, // keyframes used to draw the arc
   },
-  fade: { duration: 260, easing: 'cubic-bezier(0.4, 0, 0.6, 1)' }, // card leaving / joining the hidden part of the deck
-  text: { delay: 260, stagger: 40, duration: 420, rise: 6 }, // new top card: lines settle in one after the other
   swipe: { threshold: 60, velocity: 0.4, tilt: 0.02, limit: 0.5, free: 0.4, pull: 0.5 }, // px, px/ms, deg per px, rubber band, next card pull
 };
 
@@ -2397,8 +2395,8 @@ class Deck {
   }
 
   // Infinite deck: "next" sends the top card to the back, "prev" brings the last card back on top.
-  // Like a hand of cards: the top card slides out to the left with a tilt, passes under the deck
-  // at its widest point and tucks in at the back; the cards behind advance meanwhile. "prev" is the mirror.
+  // Like a hand of cards: the top card swings out to the left with a tilt and, in the same motion, swings
+  // back under the deck into the back while the cards behind advance. "prev" plays the same arc backwards.
   go(step, from = { x: 0, r: 0 }) {
     const n = this.slides.length;
     const prev = this.index;
@@ -2408,39 +2406,34 @@ class Deck {
     const mover = toBack ? this.slides[prev] : this.slides[this.index];
     this.render(true);
     if (reducedMotion.matches) return;
-    const { duration, split, x, y, rotate, scale, out, tuck } = DECK.swap;
+    const { duration, easing, x, dip, rotate, fade, samples } = DECK.swap;
     const peek = parseFloat(getComputedStyle(this.root).getPropertyValue('--deck-peek')) || 12;
-    // the deck positions are scaled from the top edge; the swap tilts around the centre
-    const back = `translate(0px, ${-3 * peek - 0.09 * mover.offsetHeight}px) rotate(0deg) scale(0.82)`;
-    const top = `translate(${from.x}px, 0px) rotate(${from.r}deg) scale(1)`;
-    const wide = `translate(${x * mover.offsetWidth}px, ${y}px) rotate(${rotate}deg) scale(${scale})`;
-    const key = (offset, transform, zIndex, easing) => ({ offset, transform, zIndex, easing, transformOrigin: '50% 50%', visibility: 'visible' });
-    const at = toBack ? split : 1 - split;
-    const frames = toBack
-      ? [key(0, top, 5, out), key(at, wide, 5, tuck), key(at + 0.001, wide, 0, tuck), key(1, back, 0)]
-      : [key(0, back, 0, out), key(at, wide, 0, tuck), key(at + 0.001, wide, 5, tuck), key(1, top, 5)];
-    this.shuffle = mover.animate(frames, { duration, easing: 'linear' });
-    const fade = mover.animate(
-      { opacity: toBack ? [1, 0] : [0, 1] },
-      { ...DECK.fade, delay: toBack ? duration - DECK.fade.duration - 60 : 0, fill: 'both' },
-    );
-    this.shuffle.onfinish = () => {
-      fade.cancel();
-      this.shuffle = null;
+    // deck positions scale from the top edge, the swap tilts around the centre: compensate the back offset
+    const backY = -3 * peek - 0.09 * mover.offsetHeight;
+    const wideX = x * mover.offsetWidth;
+    const ease = cubicBezier(easing);
+    // p = 0 top of the deck, 1 back of the deck; the arc is the same both ways
+    const at = (p) => {
+      const swing = Math.sin(Math.PI * p);
+      const out = p < 0.5;
+      const tx = out ? lerp(from.x, wideX, swing) : wideX * swing;
+      const r = out ? lerp(from.r, rotate, swing) : rotate * swing;
+      const ty = dip * swing + backY * p * p;
+      const sc = lerp(1, 0.82, p * p);
+      return {
+        transform: `translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px) rotate(${r.toFixed(3)}deg) scale(${sc.toFixed(4)})`,
+        opacity: clamp01((1 - p) / fade),
+        zIndex: p < 0.5 ? 5 : 0,
+      };
     };
-    this.revealText(this.slides[this.index]);
-  }
-
-  revealText(slide) {
-    const { delay, stagger, duration, rise } = DECK.text;
-    const lines = slide.querySelectorAll('.ic__title, .ic__desc, .ic__card, .cta-group');
-    lines.forEach((el, i) => {
-      el.getAnimations().forEach((a) => a.cancel());
-      el.animate(
-        { opacity: [0, 1], transform: [`translateY(${rise}px)`, 'none'] },
-        { duration, delay: delay + i * stagger, easing: DECK.easing, fill: 'backwards' },
-      );
-    });
+    const frames = [];
+    for (let i = 0; i <= samples; i += 1) {
+      const t = i / samples;
+      const e = ease(t);
+      frames.push({ offset: t, transformOrigin: '50% 50%', visibility: 'visible', ...at(toBack ? e : 1 - e) });
+    }
+    this.shuffle = mover.animate(frames, { duration, easing: 'linear' });
+    this.shuffle.onfinish = () => { this.shuffle = null; };
   }
 
   // Positions: 0 (top card), 1–2 (stacked behind, peeking above), hidden (rest of the deck).
