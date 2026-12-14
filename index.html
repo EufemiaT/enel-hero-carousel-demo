@@ -1079,7 +1079,7 @@ h2.ic__title {
   border: 0;
 }
 .skip-link { display: none; }
-body[data-version="3"] .skip-link {
+body:is([data-version="3"], [data-version="mobile"]) .skip-link {
   display: block;
   position: absolute;
   left: 16px;
@@ -1092,9 +1092,9 @@ body[data-version="3"] .skip-link {
   border-radius: 4px;
   transform: translateY(-200%);
 }
-body[data-version="3"] .skip-link:focus { transform: none; outline: 3px solid #0047cc; outline-offset: 2px; }
+body:is([data-version="3"], [data-version="mobile"]) .skip-link:focus { transform: none; outline: 3px solid #0047cc; outline-offset: 2px; }
 #dopo-offerte { outline: none; }
-body:not([data-version="3"]) #dopo-offerte { display: none; }
+body:not([data-version="3"]):not([data-version="mobile"]) #dopo-offerte { display: none; }
 
 .site-header {
   position: sticky;
@@ -1263,6 +1263,8 @@ body[data-deck-animated] .deck .slide[data-dragging] { transition: none; }
 .dc .cta { min-height: 44px; }
 
 /* Side arrows: 44px touch target, 32px visual (Aura icon button), centred on the photo band */
+.deck__navigation { display: contents; }
+.deck__counter { display: none; }
 .deck__arrow {
   position: absolute;
   top: calc(16px + 2 * var(--deck-peek) + var(--deck-min, 560px) / 2 - 22px);
@@ -1295,6 +1297,35 @@ body[data-deck-animated] .deck__arrow { transition: opacity 200ms linear; }
 .deck__arrow img { width: 16px; height: 16px; display: block; }
 .deck__arrow:focus-visible { outline: none; }
 .deck__arrow:focus-visible span { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #1f6cf9; }
+
+/* Version 2: compact navigation above the stack, clear of the card and its content. */
+body[data-version="mobile"] .deck { padding-top: 12px; }
+body[data-version="mobile"] .deck__navigation {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  width: var(--card-w);
+  margin: 0 auto 32px;
+}
+body[data-version="mobile"] .deck__arrow {
+  position: static;
+  flex: 0 0 44px;
+}
+body[data-version="mobile"] .deck__arrow span {
+  background: transparent;
+  box-shadow: none;
+}
+body[data-version="mobile"] .deck__arrow:focus-visible span {
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px #1f6cf9;
+}
+body[data-version="mobile"] .deck__counter {
+  display: block;
+  color: #131416;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 700;
+  white-space: nowrap;
+}
 
 /* Placeholder page content below the hero: it rises/falls with the deck height */
 .page-content {
@@ -1390,9 +1421,12 @@ body[data-deck-animated] .deck__arrow { transition: opacity 200ms linear; }
   </section>
   <section class="deck" aria-roledescription="carousel" aria-label="Offerte Enel" data-deck hidden>
     <h1 class="sr-only">Offerte Enel</h1>
+    <nav class="deck__navigation" aria-label="Navigazione offerte">
+      <button class="deck__arrow deck__arrow--prev" type="button" aria-label="Offerta precedente" data-deck-prev><span><img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjEyLjgiIGhlaWdodD0iMTIuOCIgdmlld0JveD0iMCAwIDEyLjggMTIuOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9ImFycm93X2JhY2tfaW9zX25ldyI+CjxtYXNrIGlkPSJtYXNrMF8wXzE0OSIgc3R5bGU9Im1hc2stdHlwZTphbHBoYSIgbWFza1VuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeD0iMCIgeT0iMCIgd2lkdGg9IjEzIiBoZWlnaHQ9IjEzIj4KPHJlY3QgaWQ9IkJvdW5kaW5nIGJveCIgd2lkdGg9IjEyLjgiIGhlaWdodD0iMTIuOCIgZmlsbD0iI0Q5RDlEOSIvPgo8L21hc2s+CjxnIG1hc2s9InVybCgjbWFzazBfMF8xNDkpIj4KPHBhdGggaWQ9InZlY3RvciIgZD0iTTguMDEzMzMgMTEuMjRMMy41NzMzMyA2LjhDMy41MTExMSA2LjczNzc4IDMuNDY2NjcgNi42NzMzMyAzLjQ0IDYuNjA2NjdDMy40MTMzMyA2LjU0IDMuNCA2LjQ3MTExIDMuNCA2LjRDMy40IDYuMzI4ODkgMy40MTMzMyA2LjI2IDMuNDQgNi4xOTMzM0MzLjQ2NjY3IDYuMTI2NjcgMy41MTExMSA2LjA2MjIyIDMuNTczMzMgNkw4LjAyNjY3IDEuNTQ2NjdDOC4xNiAxLjQxMzMzIDguMzIyMjIgMS4zNDY2NyA4LjUxMzMzIDEuMzQ2NjdDOC43MDQ0NCAxLjM0NjY3IDguODY2NjcgMS40MTc3OCA5IDEuNTZDOS4xNDIyMiAxLjY5MzMzIDkuMjA4ODkgMS44NTc3OCA5LjIgMi4wNTMzM0M5LjE5MTExIDIuMjQ4ODkgOS4xMiAyLjQxMzMzIDguOTg2NjcgMi41NDY2N0w1LjEzMzMzIDYuNEw5IDEwLjI2NjdDOS4xMjQ0NCAxMC4zOTExIDkuMTg2NjcgMTAuNTUzMyA5LjE4NjY3IDEwLjc1MzNDOS4xODY2NyAxMC45NTMzIDkuMTI0NDQgMTEuMTE1NiA5IDExLjI0QzguODY2NjcgMTEuMzczMyA4LjcwMjIyIDExLjQ0IDguNTA2NjcgMTEuNDRDOC4zMTExMSAxMS40NCA4LjE0NjY3IDExLjM3MzMgOC4wMTMzMyAxMS4yNFoiIGZpbGw9IiMyNzJDMzQiLz4KPC9nPgo8L2c+Cjwvc3ZnPgo=" alt=""></span></button>
+      <span class="deck__counter" aria-hidden="true" data-deck-counter></span>
+      <button class="deck__arrow deck__arrow--next" type="button" aria-label="Offerta successiva" data-deck-next><span><img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjEyLjgiIGhlaWdodD0iMTIuOCIgdmlld0JveD0iMCAwIDEyLjggMTIuOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9ImFycm93X2ZvcndhcmRfaW9zIj4KPG1hc2sgaWQ9Im1hc2swXzBfMTY3IiBzdHlsZT0ibWFzay10eXBlOmFscGhhIiBtYXNrVW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4PSIwIiB5PSIwIiB3aWR0aD0iMTMiIGhlaWdodD0iMTMiPgo8cmVjdCBpZD0iQm91bmRpbmcgYm94IiB3aWR0aD0iMTIuOCIgaGVpZ2h0PSIxMi44IiBmaWxsPSIjRDlEOUQ5Ii8+CjwvbWFzaz4KPGcgbWFzaz0idXJsKCNtYXNrMF8wXzE2NykiPgo8cGF0aCBpZD0idmVjdG9yIiBkPSJNMy44MjY2NyAxMS4yNEMzLjY4NDQ0IDExLjA5NzggMy42MTMzMyAxMC45MzMzIDMuNjEzMzMgMTAuNzQ2N0MzLjYxMzMzIDEwLjU2IDMuNjg0NDQgMTAuMzk1NiAzLjgyNjY3IDEwLjI1MzNMNy42OCA2LjRMMy44MTMzMyAyLjUzMzMzQzMuNjggMi40IDMuNjEzMzMgMi4yNCAzLjYxMzMzIDIuMDUzMzNDMy42MTMzMyAxLjg2NjY3IDMuNjg0NDQgMS43MDIyMiAzLjgyNjY3IDEuNTZDMy45NiAxLjQyNjY3IDQuMTIyMjIgMS4zNiA0LjMxMzMzIDEuMzZDNC41MDQ0NCAxLjM2IDQuNjY2NjcgMS40MjY2NyA0LjggMS41Nkw5LjI0IDZDOS4zMDIyMiA2LjA2MjIyIDkuMzQ2NjcgNi4xMjY2NyA5LjM3MzMzIDYuMTkzMzNDOS40IDYuMjYgOS40MTMzMyA2LjMyODg5IDkuNDEzMzMgNi40QzkuNDEzMzMgNi40NzExMSA5LjQgNi41NCA5LjM3MzMzIDYuNjA2NjdDOS4zNDY2NyA2LjY3MzMzIDkuMzAyMjIgNi43Mzc3OCA5LjI0IDYuOEw0Ljc4NjY3IDExLjI1MzNDNC42NDQ0NCAxMS4zOTU2IDQuNDgyMjIgMTEuNDYyMiA0LjMgMTEuNDUzM0M0LjExNzc4IDExLjQ0NDQgMy45NiAxMS4zNzMzIDMuODI2NjcgMTEuMjRaIiBmaWxsPSIjMjcyQzM0Ii8+CjwvZz4KPC9nPgo8L3N2Zz4K" alt=""></span></button>
+    </nav>
     <div class="deck__stage" data-deck-stage></div>
-    <button class="deck__arrow deck__arrow--prev" type="button" aria-label="Offerta precedente" data-deck-prev><span><img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjEyLjgiIGhlaWdodD0iMTIuOCIgdmlld0JveD0iMCAwIDEyLjggMTIuOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9ImFycm93X2JhY2tfaW9zX25ldyI+CjxtYXNrIGlkPSJtYXNrMF8wXzE0OSIgc3R5bGU9Im1hc2stdHlwZTphbHBoYSIgbWFza1VuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeD0iMCIgeT0iMCIgd2lkdGg9IjEzIiBoZWlnaHQ9IjEzIj4KPHJlY3QgaWQ9IkJvdW5kaW5nIGJveCIgd2lkdGg9IjEyLjgiIGhlaWdodD0iMTIuOCIgZmlsbD0iI0Q5RDlEOSIvPgo8L21hc2s+CjxnIG1hc2s9InVybCgjbWFzazBfMF8xNDkpIj4KPHBhdGggaWQ9InZlY3RvciIgZD0iTTguMDEzMzMgMTEuMjRMMy41NzMzMyA2LjhDMy41MTExMSA2LjczNzc4IDMuNDY2NjcgNi42NzMzMyAzLjQ0IDYuNjA2NjdDMy40MTMzMyA2LjU0IDMuNCA2LjQ3MTExIDMuNCA2LjRDMy40IDYuMzI4ODkgMy40MTMzMyA2LjI2IDMuNDQgNi4xOTMzM0MzLjQ2NjY3IDYuMTI2NjcgMy41MTExMSA2LjA2MjIyIDMuNTczMzMgNkw4LjAyNjY3IDEuNTQ2NjdDOC4xNiAxLjQxMzMzIDguMzIyMjIgMS4zNDY2NyA4LjUxMzMzIDEuMzQ2NjdDOC43MDQ0NCAxLjM0NjY3IDguODY2NjcgMS40MTc3OCA5IDEuNTZDOS4xNDIyMiAxLjY5MzMzIDkuMjA4ODkgMS44NTc3OCA5LjIgMi4wNTMzM0M5LjE5MTExIDIuMjQ4ODkgOS4xMiAyLjQxMzMzIDguOTg2NjcgMi41NDY2N0w1LjEzMzMzIDYuNEw5IDEwLjI2NjdDOS4xMjQ0NCAxMC4zOTExIDkuMTg2NjcgMTAuNTUzMyA5LjE4NjY3IDEwLjc1MzNDOS4xODY2NyAxMC45NTMzIDkuMTI0NDQgMTEuMTE1NiA5IDExLjI0QzguODY2NjcgMTEuMzczMyA4LjcwMjIyIDExLjQ0IDguNTA2NjcgMTEuNDRDOC4zMTExMSAxMS40NCA4LjE0NjY3IDExLjM3MzMgOC4wMTMzMyAxMS4yNFoiIGZpbGw9IiMyNzJDMzQiLz4KPC9nPgo8L2c+Cjwvc3ZnPgo=" alt=""></span></button>
-    <button class="deck__arrow deck__arrow--next" type="button" aria-label="Offerta successiva" data-deck-next><span><img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjEyLjgiIGhlaWdodD0iMTIuOCIgdmlld0JveD0iMCAwIDEyLjggMTIuOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9ImFycm93X2ZvcndhcmRfaW9zIj4KPG1hc2sgaWQ9Im1hc2swXzBfMTY3IiBzdHlsZT0ibWFzay10eXBlOmFscGhhIiBtYXNrVW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4PSIwIiB5PSIwIiB3aWR0aD0iMTMiIGhlaWdodD0iMTMiPgo8cmVjdCBpZD0iQm91bmRpbmcgYm94IiB3aWR0aD0iMTIuOCIgaGVpZ2h0PSIxMi44IiBmaWxsPSIjRDlEOUQ5Ii8+CjwvbWFzaz4KPGcgbWFzaz0idXJsKCNtYXNrMF8wXzE2NykiPgo8cGF0aCBpZD0idmVjdG9yIiBkPSJNMy44MjY2NyAxMS4yNEMzLjY4NDQ0IDExLjA5NzggMy42MTMzMyAxMC45MzMzIDMuNjEzMzMgMTAuNzQ2N0MzLjYxMzMzIDEwLjU2IDMuNjg0NDQgMTAuMzk1NiAzLjgyNjY3IDEwLjI1MzNMNy42OCA2LjRMMy44MTMzMyAyLjUzMzMzQzMuNjggMi40IDMuNjEzMzMgMi4yNCAzLjYxMzMzIDIuMDUzMzNDMy42MTMzMyAxLjg2NjY3IDMuNjg0NDQgMS43MDIyMiAzLjgyNjY3IDEuNTZDMy45NiAxLjQyNjY3IDQuMTIyMjIgMS4zNiA0LjMxMzMzIDEuMzZDNC41MDQ0NCAxLjM2IDQuNjY2NjcgMS40MjY2NyA0LjggMS41Nkw5LjI0IDZDOS4zMDIyMiA2LjA2MjIyIDkuMzQ2NjcgNi4xMjY2NyA5LjM3MzMzIDYuMTkzMzNDOS40IDYuMjYgOS40MTMzMyA2LjMyODg5IDkuNDEzMzMgNi40QzkuNDEzMzMgNi40NzExMSA5LjQgNi41NCA5LjM3MzMzIDYuNjA2NjdDOS4zNDY2NyA2LjY3MzMzIDkuMzAyMjIgNi43Mzc3OCA5LjI0IDYuOEw0Ljc4NjY3IDExLjI1MzNDNC42NDQ0NCAxMS4zOTU2IDQuNDgyMjIgMTEuNDYyMiA0LjMgMTEuNDUzM0M0LjExNzc4IDExLjQ0NDQgMy45NiAxMS4zNzMzIDMuODI2NjcgMTEuMjRaIiBmaWxsPSIjMjcyQzM0Ii8+CjwvZz4KPC9nPgo8L3N2Zz4K" alt=""></span></button>
     <p class="sr-only" aria-live="polite" aria-atomic="true" data-deck-live></p>
   </section>
   <section class="page-content" id="dopo-offerte" tabindex="-1" aria-labelledby="page-content-title" data-page-content hidden>
@@ -2363,6 +2397,7 @@ class Deck {
     this.prevBtn = root.querySelector('[data-deck-prev]');
     this.nextBtn = root.querySelector('[data-deck-next]');
     this.live = root.querySelector('[data-deck-live]');
+    this.counter = root.querySelector('[data-deck-counter]');
     this.index = 0;
     this.heights = [];
     this.drag = null;
@@ -2494,6 +2529,7 @@ class Deck {
       slide.setAttribute('aria-hidden', String(!active));
     });
     this.applyHeight();
+    this.counter.textContent = `${String(this.index + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`;
     if (announce) this.live.textContent = `Offerta ${this.index + 1} di ${n}: ${CARDS[this.index].title}`;
   }
 
@@ -2600,11 +2636,7 @@ async function init() {
   document.querySelector('[data-picker]').hidden = true;
   document.querySelector('[data-version-bar]').hidden = false;
   document.querySelector('[data-version-name]').textContent = { originale: 'Versione originale', mobile: 'Versione 2', 3: 'Versione 3' }[version];
-  if (version === 'mobile') {
-    await initExpandList();
-    return;
-  }
-  if (version === '3') {
+  if (version === 'mobile' || version === '3') {
     await initDeck();
     return;
   }
