@@ -1378,7 +1378,6 @@ body[data-version="mobile"] .deck__bullet--active {
 .ph-line--short { width: 40%; }
 
 </style>
-
 </head>
 <body data-version="mobile">
   <a class="skip-link" href="#dopo-offerte" data-site-skip>Salta le offerte</a>
@@ -1417,7 +1416,7 @@ body[data-version="mobile"] .deck__bullet--active {
     </div>
   </section>
   </main>
-<script>
+<script type="module">
 /* ==========================================================================
    Enel hero carousel · every card plays "photo → content" when it is focused
    Motion parameters only — every visual value lives in styles.css (Figma).
@@ -1509,9 +1508,8 @@ const DECK = {
     firstDelay: 700, // ms after the hero is on screen
     idleDelay: 6000, // ms without interaction before it repeats
     maxPlays: 3, // first landing included; stops for good once the deck is used
-    duration: 1250, // ms
+    duration: 850, // ms
     x: -42, // px, furthest point of the pull
-    overshoot: 7, // px, spring back past the rest position
   },
 };
 
@@ -2466,8 +2464,7 @@ class Deck {
     };
     const steps = [
       { offset: 0, x: 0, easing: 'cubic-bezier(0.45, 0, 0.2, 1)' },
-      { offset: 0.4, x: H.x, easing: 'cubic-bezier(0.34, 0, 0.18, 1)' },
-      { offset: 0.74, x: H.overshoot, easing: 'cubic-bezier(0.33, 0, 0.25, 1)' },
+      { offset: 0.42, x: H.x, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
       { offset: 1, x: 0 },
     ];
     const options = { duration: H.duration, easing: 'linear' };
