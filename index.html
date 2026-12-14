@@ -1486,13 +1486,13 @@ const DECK = {
     lift: -14, // px, tossed position
     rotate: -9, // deg, tossed position
     scale: 0.95,
-    tossEasing: 'cubic-bezier(0.2, 0.8, 0.3, 1)', // quick toss, soft stop
-    tuckEasing: 'cubic-bezier(0.5, 0, 0.2, 1)', // lingers on the side, then glides into the back
-    // cards left in the deck: fan pose (x px, deg) per new slot, then a light overshoot before settling
+    tossEasing: [0.2, 0.8, 0.3, 1], // quick toss, soft stop
+    tuckEasing: [0.5, 0, 0.2, 1], // lingers on the side, then glides into the back
+    // back to the front: slides out from under the deck, then comes over it with a long soft landing
+    back: { out: 0.42, outEasing: [0.4, 0, 0.3, 1], inEasing: [0.3, 0, 0.1, 1] },
+    // cards left in the deck: fan pose (x px, deg) per new slot, a damped wave (light opposite overshoot)
     fan: [{ x: 10, r: 2.5 }, { x: 4, r: -2 }, { x: 0, r: 1.5 }],
-    fanAt: 0.4, // when the fan is widest
-    settleAt: 0.78, // overshoot (opposite tilt, 20 %) before settling
-    fanEasing: 'cubic-bezier(0.3, 0, 0.2, 1)',
+    frames: 48, // sampled keyframes: one continuous motion, no stops between segments
   },
   swipe: { threshold: 60, velocity: 0.4, tilt: 0.02, limit: 0.5, free: 0.4, pull: 0.5 }, // px, px/ms, deg per px, rubber band, next card pull
 };
@@ -2418,46 +2418,55 @@ class Deck {
     if (reducedMotion.matches) return;
     const S = DECK.swap;
     const peek = parseFloat(getComputedStyle(this.root).getPropertyValue('--deck-peek')) || 12;
-    const scaleOf = (d) => 1 - 0.06 * Math.min(d, 2);
-    const pose = (d, h, x = 0, r = 0, extra = {}) => {
-      const sc = extra.s ?? scaleOf(d);
-      const y = (extra.y ?? -Math.min(d, 2) * peek) - ((1 - sc) / 2) * h;
-      return `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) rotate(${r.toFixed(3)}deg) scale(${sc.toFixed(4)})`;
-    };
+    const slot = (d) => ({ y: -Math.min(d, 2) * peek, s: 1 - 0.06 * Math.min(d, 2) });
+    // slots scale from the top edge; the swap rotates around the centre, so compensate the scale on y
+    const css = ({ x = 0, y, r = 0, s: sc }, h) =>
+      `translate(${x.toFixed(2)}px, ${(y - ((1 - sc) / 2) * h).toFixed(2)}px) rotate(${r.toFixed(3)}deg) scale(${sc.toFixed(4)})`;
+    const mix = (p, q, t) => ({ x: lerp(p.x ?? 0, q.x ?? 0, t), y: lerp(p.y, q.y, t), r: lerp(p.r ?? 0, q.r ?? 0, t), s: lerp(p.s, q.s, t) });
     const base = { transformOrigin: '50% 50%', visibility: 'visible' };
+    const N = S.frames;
     const anims = [];
 
-    // the tossed card
-    const tossed = { ...base, transform: pose(0, h0, S.x * mover.offsetWidth, S.rotate, { y: S.lift, s: S.scale }) };
-    const onTop = { ...base, transform: pose(0, toBack ? h0 : h1, from.x, from.r) };
-    const atBack = { ...base, transform: pose(2, toBack ? h1 : h0) };
-    const swapAt = toBack ? S.toss : 1 - S.toss;
-    const frames = toBack
-      ? [{ ...onTop, zIndex: 5, offset: 0, easing: S.tossEasing }, { ...tossed, zIndex: 5, offset: swapAt, easing: S.tuckEasing },
-        { ...tossed, zIndex: 0, offset: swapAt + 0.001, easing: S.tuckEasing }, { ...atBack, zIndex: 0, offset: 1 }]
-      : [{ ...atBack, zIndex: 0, offset: 0, easing: S.tuckEasing }, { ...tossed, zIndex: 0, offset: swapAt, easing: S.tossEasing },
-        { ...tossed, zIndex: 5, offset: swapAt + 0.001, easing: S.tossEasing }, { ...onTop, zIndex: 5, offset: 1 }];
-    anims.push(mover.animate(frames, { duration: S.duration, easing: 'linear' }));
+    // the moving card: top ⇄ tossed on the side ⇄ back of the deck, two eased legs that meet at rest on the side
+    const top = { ...slot(0), x: from.x, r: from.r };
+    const side = { x: S.x * mover.offsetWidth, y: S.lift, r: S.rotate, s: S.scale };
+    const back = slot(2);
+    const split = toBack ? S.toss : S.back.out;
+    const legA = cubicBezier(toBack ? S.tossEasing : S.back.outEasing);
+    const legB = cubicBezier(toBack ? S.tuckEasing : S.back.inEasing);
+    const [startP, endP] = toBack ? [top, back] : [back, top];
+    const moverFrames = [];
+    for (let i = 0; i <= N; i += 1) {
+      const t = i / N;
+      const first = t < split;
+      const pos = first ? mix(startP, side, legA(t / split)) : mix(side, endP, legB((t - split) / (1 - split)));
+      const onTop = toBack ? first : !first;
+      moverFrames.push({ ...base, zIndex: onTop ? 5 : 0, offset: t, transform: css(pos, lerp(h0, h1, t)) });
+    }
+    anims.push(mover.animate(moverFrames, { duration: S.duration, easing: 'linear' }));
 
-    // the rest of the deck makes room: fan out, overshoot lightly, settle in the new slot
+    // the rest of the deck makes room: one continuous slide to the new slot plus a damped fan wave
+    const slide01 = cubicBezier([0.32, 0.72, 0, 1]);
+    const wave = (t) => Math.sin((2 * Math.PI * t) / 1.1) * (1 - t) ** 1.2;
+    let peak = 0;
+    for (let i = 0; i <= N; i += 1) peak = Math.max(peak, wave(i / N));
     this.slides.forEach((slide, i) => {
       if (slide === mover) return;
       const was = (i - old + n) % n;
       const now = (i - this.index + n) % n;
       if (was > 2 && now > 2) return;
-      const a = Math.min(was, 2);
-      const b = Math.min(now, 2);
-      const f = S.fan[b];
-      const mid = (a + b) / 2;
-      const hm = (h0 + h1) / 2;
-      const pulled = toBack && was === 1 && from.k ? { y: -peek * (1 - from.k), s: 0.94 + 0.06 * from.k } : {};
+      const f = S.fan[Math.min(now, 2)];
+      const pa = toBack && was === 1 && from.k ? { y: -peek * (1 - from.k), s: 0.94 + 0.06 * from.k } : slot(was);
+      const pb = slot(now);
       const z = getComputedStyle(slide).zIndex;
-      anims.push(slide.animate([
-        { ...base, zIndex: z, offset: 0, easing: S.fanEasing, transform: pose(a, h0, 0, 0, pulled) },
-        { ...base, zIndex: z, offset: S.fanAt, easing: S.fanEasing, transform: pose(mid, hm, f.x, f.r, { y: -mid * peek, s: 1 - 0.06 * mid }) },
-        { ...base, zIndex: z, offset: S.settleAt, easing: S.fanEasing, transform: pose(b, h1, -0.2 * f.x, -0.2 * f.r) },
-        { ...base, zIndex: z, offset: 1, transform: pose(b, h1) },
-      ], { duration: S.duration, easing: 'linear' }));
+      const frames = [];
+      for (let k = 0; k <= N; k += 1) {
+        const t = k / N;
+        const w = wave(t) / peak;
+        const pos = mix(pa, pb, slide01(t));
+        frames.push({ ...base, zIndex: z, offset: t, transform: css({ ...pos, x: f.x * w, r: f.r * w }, lerp(h0, h1, slide01(t))) });
+      }
+      anims.push(slide.animate(frames, { duration: S.duration, easing: 'linear' }));
     });
     this.shuffle = anims;
     anims[0].onfinish = () => { if (this.shuffle === anims) this.shuffle = null; };
