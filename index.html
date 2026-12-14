@@ -1302,7 +1302,7 @@ body[data-deck-animated] .deck__arrow { transition: opacity 200ms linear; }
 /* Version 2: Aura navigation above the stack. */
 body[data-version="mobile"] .deck {
   --card-w: min(358px, calc(100vw - 32px));
-  padding-top: 0;
+  padding-top: 12px;
 }
 body[data-version="mobile"] .deck .slot {
   -webkit-backdrop-filter: none;
@@ -1313,10 +1313,10 @@ body[data-version="mobile"] .deck__navigation {
   z-index: 10;
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 4px;
+  justify-content: space-between;
+  width: var(--card-w);
   height: 48px;
-  margin-bottom: calc(16px + 2 * var(--deck-peek));
+  margin: 0 auto calc(8px + 2 * var(--deck-peek));
 }
 body[data-version="mobile"] .deck__arrow {
   position: static;
