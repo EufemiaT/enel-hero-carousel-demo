@@ -2491,7 +2491,7 @@ class Deck {
 
     // the moving card. To the back: toss to the side (passing under the deck), linger, tuck into the back.
     // To the front: one continuous arc out from under the deck and over it, then a soft landing.
-    const top = { ...slot(0), x: from.x, r: from.r };
+    const top = { ...slot(0), x: toBack ? from.x : 0, r: toBack ? from.r : 0 };
     const side = { x: S.x * mover.offsetWidth, y: S.lift, r: S.rotate, s: S.scale };
     const back = slot(2);
     const duration = toBack ? S.duration : S.back.duration;
@@ -2528,7 +2528,9 @@ class Deck {
       const now = (i - this.index + n) % n;
       if (was > 2 && now > 2) return;
       const f = S.fan[Math.min(now, 2)];
-      const pa = toBack && was === 1 && from.k ? { y: -peek * (1 - from.k), s: 0.94 + 0.06 * from.k } : slot(was);
+      let pa = slot(was);
+      if (!toBack && was === 0) pa = { ...pa, x: from.x, r: from.r };
+      if (was === 1 && from.k) pa = { y: -peek * (1 - from.k), s: 0.94 + 0.06 * from.k };
       const pb = slot(now);
       const z = getComputedStyle(slide).zIndex;
       const frames = [];
@@ -2536,7 +2538,7 @@ class Deck {
         const t = k / N;
         const w = wave(t) / peak;
         const pos = mix(pa, pb, slide01(t));
-        frames.push({ ...base, zIndex: z, offset: t, transform: css({ ...pos, x: f.x * w, r: f.r * w }, lerp(h0, h1, slide01(t))) });
+        frames.push({ ...base, zIndex: z, offset: t, transform: css({ ...pos, x: pos.x + f.x * w, r: pos.r + f.r * w }, lerp(h0, h1, slide01(t))) });
       }
       anims.push(slide.animate(frames, { duration, easing: 'linear' }));
     });
@@ -2584,6 +2586,27 @@ class Deck {
         s.style.transformOrigin = '';
       });
     };
+    const restore = () => {
+      const current = this.slides[this.index];
+      const next = this.nextSlide();
+      const currentTransform = current.style.transform;
+      const nextTransform = next.style.transform;
+      release();
+      if (reducedMotion.matches) return;
+      const options = { duration: 280, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' };
+      const anims = [
+        current.animate([
+          { transformOrigin: '50% 50%', transform: currentTransform },
+          { transformOrigin: '50% 50%', transform: 'none' },
+        ], options),
+        next.animate([
+          { transformOrigin: '50% 0', transform: nextTransform },
+          { transformOrigin: '50% 0', transform: `translateY(${-peek()}px) scale(0.94)` },
+        ], options),
+      ];
+      this.shuffle = anims;
+      anims[0].onfinish = () => { if (this.shuffle === anims) this.shuffle = null; };
+    };
     st.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       if (this.shuffle) this.shuffle.forEach((a) => a.finish());
@@ -2624,14 +2647,18 @@ class Deck {
       if (!d || e.pointerId !== d.id) return;
       this.drag = null;
       if (!d.locked) return;
-      release();
       this.suppressClick = true;
       window.setTimeout(() => { this.suppressClick = false; }, 0);
       const v = e.timeStamp - d.lastT > 120 ? 0 : d.v;
-      if (e.type === 'pointercancel') this.render(false);
-      else if (d.dx < -threshold || (v < -velocity && d.dx < -12)) this.go(1, { x: d.x, r: d.x * tilt, k: d.k || 0 });
-      else if (d.dx > threshold || (v > velocity && d.dx > 12)) this.go(-1);
-      else this.render(false);
+      const step = e.type === 'pointercancel' ? 0
+        : d.dx < -threshold || (v < -velocity && d.dx < -12) ? 1
+          : d.dx > threshold || (v > velocity && d.dx > 12) ? -1 : 0;
+      if (step) {
+        release();
+        this.go(step, { x: d.x, r: d.x * tilt, k: d.k || 0 });
+      } else {
+        restore();
+      }
     };
     st.addEventListener('pointerup', end);
     st.addEventListener('pointercancel', end);
