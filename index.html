@@ -1480,16 +1480,17 @@ const DECK = {
   // card swap: the top card is lifted and tossed to the side, already under the deck, lingers there and
   // slides into the back; meanwhile the cards left in the deck fan out a little to make room and settle
   swap: {
-    duration: 780, // ms
-    toss: 0.28, // share of the duration for the toss; the card passes under the deck at that point
+    duration: 660, // ms
+    toss: 0.3, // share of the duration for the toss; the card passes under the deck at that point
     x: -0.6, // × card width, tossed position
     lift: -14, // px, tossed position
     rotate: -9, // deg, tossed position
     scale: 0.95,
     tossEasing: [0.2, 0.8, 0.3, 1], // quick toss, soft stop
-    tuckEasing: [0.5, 0, 0.2, 1], // lingers on the side, then glides into the back
-    // back to the front: slides out from under the deck, then comes over it with a long soft landing
-    back: { out: 0.42, outEasing: [0.4, 0, 0.3, 1], inEasing: [0.3, 0, 0.1, 1] },
+    tuckEasing: [0.6, 0, 0.2, 1], // lingers on the side, then glides into the back
+    // back to the front: one continuous arc, out from under the deck and over it (it crosses on top
+    // early, ~120 ms in), then a soft landing while its tilt straightens
+    back: { duration: 560, easing: [0.3, 0.7, 0.2, 1] },
     // cards left in the deck: fan pose (x px, deg) per new slot, a damped wave (light opposite overshoot)
     fan: [{ x: 10, r: 2.5 }, { x: 4, r: -2 }, { x: 0, r: 1.5 }],
     frames: 48, // sampled keyframes: one continuous motion, no stops between segments
@@ -2427,23 +2428,33 @@ class Deck {
     const N = S.frames;
     const anims = [];
 
-    // the moving card: top ⇄ tossed on the side ⇄ back of the deck, two eased legs that meet at rest on the side
+    // the moving card. To the back: toss to the side (passing under the deck), linger, tuck into the back.
+    // To the front: one continuous arc out from under the deck and over it, then a soft landing.
     const top = { ...slot(0), x: from.x, r: from.r };
     const side = { x: S.x * mover.offsetWidth, y: S.lift, r: S.rotate, s: S.scale };
     const back = slot(2);
-    const split = toBack ? S.toss : S.back.out;
-    const legA = cubicBezier(toBack ? S.tossEasing : S.back.outEasing);
-    const legB = cubicBezier(toBack ? S.tuckEasing : S.back.inEasing);
-    const [startP, endP] = toBack ? [top, back] : [back, top];
+    const duration = toBack ? S.duration : S.back.duration;
+    const legA = cubicBezier(S.tossEasing);
+    const legB = cubicBezier(S.tuckEasing);
+    const arc = cubicBezier(S.back.easing);
     const moverFrames = [];
     for (let i = 0; i <= N; i += 1) {
       const t = i / N;
-      const first = t < split;
-      const pos = first ? mix(startP, side, legA(t / split)) : mix(side, endP, legB((t - split) / (1 - split)));
-      const onTop = toBack ? first : !first;
+      let pos;
+      let onTop;
+      if (toBack) {
+        onTop = t < S.toss;
+        pos = onTop ? mix(top, side, legA(t / S.toss)) : mix(side, back, legB((t - S.toss) / (1 - S.toss)));
+      } else {
+        const e = arc(t);
+        const bump = Math.sin(Math.PI * e);
+        const path = mix(back, top, e);
+        onTop = e >= 0.5;
+        pos = { x: side.x * bump, y: path.y + S.lift * bump, r: side.r * bump, s: path.s - (1 - S.scale) * bump };
+      }
       moverFrames.push({ ...base, zIndex: onTop ? 5 : 0, offset: t, transform: css(pos, lerp(h0, h1, t)) });
     }
-    anims.push(mover.animate(moverFrames, { duration: S.duration, easing: 'linear' }));
+    anims.push(mover.animate(moverFrames, { duration, easing: 'linear' }));
 
     // the rest of the deck makes room: one continuous slide to the new slot plus a damped fan wave
     const slide01 = cubicBezier([0.32, 0.72, 0, 1]);
@@ -2466,7 +2477,7 @@ class Deck {
         const pos = mix(pa, pb, slide01(t));
         frames.push({ ...base, zIndex: z, offset: t, transform: css({ ...pos, x: f.x * w, r: f.r * w }, lerp(h0, h1, slide01(t))) });
       }
-      anims.push(slide.animate(frames, { duration: S.duration, easing: 'linear' }));
+      anims.push(slide.animate(frames, { duration, easing: 'linear' }));
     });
     this.shuffle = anims;
     anims[0].onfinish = () => { if (this.shuffle === anims) this.shuffle = null; };
