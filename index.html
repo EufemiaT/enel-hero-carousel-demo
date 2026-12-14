@@ -1299,35 +1299,55 @@ body[data-deck-animated] .deck__arrow { transition: opacity 200ms linear; }
 .deck__arrow:focus-visible span { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #1f6cf9; }
 
 /* Version 2: navigation over the image without pushing the deck down. */
+body[data-version="mobile"] .deck {
+  --card-w: min(358px, calc(100vw - 32px));
+}
 body[data-version="mobile"] .deck__navigation {
   position: absolute;
-  top: calc(28px + 2 * var(--deck-peek));
-  right: calc((100% - var(--card-w)) / 2 + 12px);
+  top: calc(20px + 2 * var(--deck-peek));
+  right: calc((100% - var(--card-w)) / 2 + 8px);
   z-index: 10;
   display: flex;
   align-items: center;
+  height: 44px;
+}
+body[data-version="mobile"] .deck__navigation::before {
+  content: "";
+  position: absolute;
+  inset: 8px 0;
   border-radius: 320px;
   background: #fff;
   box-shadow: 0 2px 8px rgba(19, 20, 22, 0.16);
+  pointer-events: none;
 }
 body[data-version="mobile"] .deck__arrow {
   position: static;
   flex: 0 0 44px;
 }
+body[data-version="mobile"] .deck__arrow--prev { justify-content: flex-start; }
+body[data-version="mobile"] .deck__arrow--next { justify-content: flex-end; }
 body[data-version="mobile"] .deck__arrow span {
+  width: 22px;
+  height: 28px;
   background: transparent;
   box-shadow: none;
 }
+body[data-version="mobile"] .deck__arrow img { width: 14px; height: 14px; }
 body[data-version="mobile"] .deck__arrow:focus-visible span {
   box-shadow: 0 0 0 2px #fff, 0 0 0 4px #1f6cf9;
 }
 body[data-version="mobile"] .deck__counter {
+  position: absolute;
+  z-index: 11;
+  left: 50%;
   display: block;
+  transform: translateX(-50%);
   color: #131416;
-  font-size: 14px;
-  line-height: 20px;
+  font-size: 11px;
+  line-height: 16px;
   font-weight: 700;
   white-space: nowrap;
+  pointer-events: none;
 }
 
 /* Placeholder page content below the hero: it rises/falls with the deck height */
