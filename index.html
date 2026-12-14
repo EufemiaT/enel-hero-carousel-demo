@@ -1302,7 +1302,7 @@ body[data-deck-animated] .deck__arrow { transition: opacity 200ms linear; }
 /* Version 2: Aura navigation above the stack. */
 body[data-version="mobile"] .deck {
   --card-w: min(358px, calc(100vw - 32px));
-  padding-top: 12px;
+  padding-top: 10px;
 }
 body[data-version="mobile"] .deck .slot {
   -webkit-backdrop-filter: none;
@@ -1313,9 +1313,9 @@ body[data-version="mobile"] .deck__navigation {
   z-index: 10;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 6px;
   width: var(--card-w);
-  height: 48px;
+  height: 44px;
   margin: 0 auto calc(8px + 2 * var(--deck-peek));
 }
 body[data-version="mobile"] .deck__arrow {
@@ -1323,18 +1323,20 @@ body[data-version="mobile"] .deck__arrow {
   flex: 0 0 44px;
 }
 body[data-version="mobile"] .deck__arrow span {
-  width: 40px;
-  height: 40px;
+  width: 32px;
+  height: 32px;
   background: #fff;
   box-shadow: none;
 }
 body[data-version="mobile"] .deck__bullets {
   display: flex;
+  flex: 1 1 0;
+  min-width: 0;
   align-items: center;
   justify-content: center;
-  gap: 16px;
-  height: 40px;
-  padding: 0 16px;
+  gap: 12px;
+  height: 28px;
+  padding: 0 8px;
   border-radius: 320px;
   background: #fff;
 }
@@ -1343,11 +1345,10 @@ body[data-version="mobile"] .deck__bullet {
   height: 8px;
   flex: none;
   border-radius: 320px;
-  background: #667790;
+  background: #272c34;
 }
 body[data-version="mobile"] .deck__bullet--active {
-  width: 40px;
-  background: #272c34;
+  width: 26px;
 }
 
 /* Placeholder page content below the hero: it rises/falls with the deck height */
