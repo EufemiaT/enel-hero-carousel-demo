@@ -1228,14 +1228,6 @@ body[data-deck-animated] .deck .slide[data-dragging] { transition: none; }
   isolation: isolate;
 }
 .dc .ic__bg { z-index: -1; }
-.dc__ring {
-  position: absolute;
-  inset: var(--deck-media-h, 182px) 0 0 0;
-  overflow: hidden;
-  z-index: -1;
-  pointer-events: none;
-}
-.dc .ic__ring { opacity: 1; will-change: auto; }
 .dc__media {
   flex: none;
   height: var(--deck-media-h, 182px);
@@ -2352,7 +2344,6 @@ function deckCardTemplate(card, i, total) {
     <article class="slide" aria-roledescription="slide" aria-label="${i + 1} di ${total}" data-slide>
       <div class="dc ic--${card.theme}" data-deck-card>
         <div class="ic__bg"></div>
-        <div class="dc__ring" aria-hidden="true"><div class="ic__ring"><img src="${card.theme === 'lilac' ? ASSETS.ringBlue : ASSETS.ring}" alt=""></div></div>
         <div class="dc__media"><img src="${ASSETS.photo}" alt=""></div>
         <div class="dc__content">
           <div class="ic__heading">
