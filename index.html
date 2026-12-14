@@ -1298,14 +1298,17 @@ body[data-deck-animated] .deck__arrow { transition: opacity 200ms linear; }
 .deck__arrow:focus-visible { outline: none; }
 .deck__arrow:focus-visible span { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #1f6cf9; }
 
-/* Version 2: compact navigation above the stack, clear of the card and its content. */
-body[data-version="mobile"] .deck { padding-top: 12px; }
+/* Version 2: navigation over the image without pushing the deck down. */
 body[data-version="mobile"] .deck__navigation {
+  position: absolute;
+  top: calc(28px + 2 * var(--deck-peek));
+  right: calc((100% - var(--card-w)) / 2 + 12px);
+  z-index: 10;
   display: flex;
-  justify-content: flex-end;
   align-items: center;
-  width: var(--card-w);
-  margin: 0 auto 32px;
+  border-radius: 320px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(19, 20, 22, 0.16);
 }
 body[data-version="mobile"] .deck__arrow {
   position: static;
