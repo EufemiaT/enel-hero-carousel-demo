@@ -1079,7 +1079,7 @@ h2.ic__title {
   border: 0;
 }
 .skip-link { display: none; }
-body:is([data-version="3"], [data-version="mobile"]) .skip-link {
+body:is([data-version="originale"], [data-version="mobile"]) .skip-link {
   display: block;
   position: absolute;
   left: 16px;
@@ -1092,9 +1092,9 @@ body:is([data-version="3"], [data-version="mobile"]) .skip-link {
   border-radius: 4px;
   transform: translateY(-200%);
 }
-body:is([data-version="3"], [data-version="mobile"]) .skip-link:focus { transform: none; outline: 3px solid #0047cc; outline-offset: 2px; }
+body:is([data-version="originale"], [data-version="mobile"]) .skip-link:focus { transform: none; outline: 3px solid #0047cc; outline-offset: 2px; }
 #dopo-offerte { outline: none; }
-body:not([data-version="3"]):not([data-version="mobile"]) #dopo-offerte { display: none; }
+body:not([data-version="originale"]):not([data-version="mobile"]) #dopo-offerte { display: none; }
 
 .site-header {
   position: sticky;
@@ -1351,6 +1351,19 @@ body[data-version="mobile"] .deck__bullet--active {
   width: 26px;
 }
 
+/* Version 1: a loose stack, with the two following cards visible at the sides. */
+body[data-version="originale"] .deck {
+  --card-w: min(320px, calc(100vw - 72px));
+}
+body[data-version="originale"] .deck .slot {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+body[data-version="originale"] .deck .slide { transform-origin: 50% 50%; }
+body[data-version="originale"] .deck .slide[data-pos="1"] { transform: translate(6%, 8px) rotate(2deg) scale(.96); }
+body[data-version="originale"] .deck .slide[data-pos="2"],
+body[data-version="originale"] .deck .slide[data-pos="hidden"] { transform: translate(-6%, 12px) rotate(-2deg) scale(.93); }
+
 /* Placeholder page content below the hero: it rises/falls with the deck height */
 .page-content {
   max-width: 390px;
@@ -1384,7 +1397,7 @@ body[data-version="mobile"] .deck__bullet--active {
 .ph-line--short { width: 40%; }
 
 </style>
-  
+
 </head>
 <body>
   <div class="version-bar" data-version-bar hidden>
@@ -1408,11 +1421,10 @@ body[data-version="mobile"] .deck__bullet--active {
   <main>
   <section class="version-picker" data-picker aria-labelledby="picker-title">
     <h1 id="picker-title">Scegli una versione</h1>
-    <p>Confronta le tre esperienze delle hero.</p>
+    <p>Confronta le due esperienze delle hero.</p>
     <div class="version-picker__buttons">
-      <a href="?versione=originale">Versione originale</a>
+      <a href="?versione=originale">Versione 1</a>
       <a href="?versione=mobile">Versione 2</a>
-      <a href="?versione=3">Versione 3</a>
     </div>
   </section>
   <section class="hero" aria-roledescription="carousel" aria-label="Offerte Enel" hidden>
@@ -2676,7 +2688,160 @@ class Deck {
   }
 }
 
-async function initDeck() {
+class FanDeck extends Deck {
+  slot(d) {
+    const w = this.stage.offsetWidth;
+    if (d === 0) return { x: 0, y: 0, r: 0, s: 1 };
+    if (d === 1) return { x: w * .06, y: 8, r: 2, s: .96 };
+    return { x: -w * .06, y: 12, r: -2, s: .93 };
+  }
+
+  transform(p) {
+    return `translate(${p.x}px, ${p.y}px) rotate(${p.r}deg) scale(${p.s})`;
+  }
+
+  go(step, from = { x: 0, r: 0, k: 0 }) {
+    if (this.shuffle) this.shuffle.forEach((a) => a.finish());
+    const n = this.slides.length;
+    const old = this.index;
+    this.index = (old + step + n) % n;
+    const forward = step > 0;
+    const mover = forward ? this.slides[old] : this.slides[this.index];
+    this.render(true);
+    if (reducedMotion.matches) return;
+
+    const mix = (a, b, t) => ({
+      x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t),
+      r: lerp(a.r, b.r, t), s: lerp(a.s, b.s, t),
+    });
+    const ease = cubicBezier([.22, 1, .36, 1]);
+    const w = this.stage.offsetWidth;
+    const start = forward ? { ...this.slot(0), x: from.x, r: from.r } : this.slot(2);
+    const end = forward ? this.slot(2) : this.slot(0);
+    const side = { x: (forward ? -1 : 1) * w * .72, y: 5, r: forward ? -7 : 7, s: .98 };
+    const duration = 800;
+    const frames = 48;
+    const anims = [];
+    const moverFrames = [];
+    for (let i = 0; i <= frames; i += 1) {
+      const t = i / frames;
+      const split = .48;
+      const pos = t < split ? mix(start, side, ease(t / split)) : mix(side, end, ease((t - split) / (1 - split)));
+      moverFrames.push({ offset: t, visibility: 'visible', zIndex: forward ? (t < split ? 5 : 0) : (t < split ? 0 : 5), transform: this.transform(pos) });
+    }
+    anims.push(mover.animate(moverFrames, { duration, easing: 'linear' }));
+
+    this.slides.forEach((slide, i) => {
+      if (slide === mover) return;
+      const was = (i - old + n) % n;
+      const now = (i - this.index + n) % n;
+      if (was > 2 && now > 2) return;
+      let a = this.slot(was);
+      if (!forward && was === 0) a = { ...a, x: from.x, r: from.r };
+      if (forward && was === 1 && from.k) {
+        a = { ...a, x: a.x + w * .08 * from.k, r: a.r - 3 * from.k };
+      }
+      const b = this.slot(now);
+      const z = now === 0 ? 3 : now === 1 ? 2 : 1;
+      const keyframes = [];
+      for (let j = 0; j <= frames; j += 1) {
+        const t = j / frames;
+        const p = mix(a, b, ease(t));
+        const wave = Math.sin(Math.PI * t) * (1 - t);
+        if (forward && was === 1) {
+          p.x += w * .14 * wave;
+          p.r -= 6 * wave;
+        } else {
+          p.x += (now === 1 ? w * .035 : -w * .035) * wave;
+          p.r += (now === 1 ? 2 : -2) * wave;
+        }
+        keyframes.push({ offset: t, visibility: 'visible', zIndex: z, transform: this.transform(p) });
+      }
+      anims.push(slide.animate(keyframes, { duration, easing: 'linear' }));
+    });
+    this.shuffle = anims;
+    anims[0].onfinish = () => { if (this.shuffle === anims) this.shuffle = null; };
+  }
+
+  bindSwipe() {
+    const st = this.stage;
+    const { threshold, velocity, tilt, limit, free } = DECK.swipe;
+    const release = () => {
+      [this.slides[this.index], this.nextSlide()].forEach((slide) => {
+        slide.removeAttribute('data-dragging');
+        slide.style.transform = '';
+      });
+    };
+    st.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (this.shuffle) this.shuffle.forEach((a) => a.finish());
+      this.drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, lastX: e.clientX, lastT: e.timeStamp, v: 0, locked: null };
+    });
+    st.addEventListener('pointermove', (e) => {
+      const d = this.drag;
+      if (!d || e.pointerId !== d.id) return;
+      const dx = e.clientX - d.x0;
+      const dy = e.clientY - d.y0;
+      if (d.locked === null) {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        d.locked = Math.abs(dx) > Math.abs(dy);
+        if (!d.locked) { this.drag = null; return; }
+        st.setPointerCapture(d.id);
+        this.slides[this.index].setAttribute('data-dragging', '');
+        this.nextSlide().setAttribute('data-dragging', '');
+      }
+      const dt = e.timeStamp - d.lastT;
+      if (dt > 0) d.v = .8 * ((e.clientX - d.lastX) / dt) + .2 * d.v;
+      d.lastX = e.clientX;
+      d.lastT = e.timeStamp;
+      d.dx = dx;
+      const max = st.offsetWidth * limit;
+      const zone = max * free;
+      d.x = Math.abs(dx) <= zone ? dx : Math.sign(dx) * (zone + (max - zone) * (1 - Math.exp(-(Math.abs(dx) - zone) / (max - zone))));
+      d.k = dx < 0 ? Math.min(Math.abs(d.x) / max, 1) : 0;
+      this.slides[this.index].style.transform = this.transform({ ...this.slot(0), x: d.x, r: d.x * tilt });
+      const next = this.slot(1);
+      this.nextSlide().style.transform = this.transform({ ...next, x: next.x + st.offsetWidth * .08 * d.k, r: next.r - 3 * d.k });
+      e.preventDefault();
+    });
+    const end = (e) => {
+      const d = this.drag;
+      if (!d || e.pointerId !== d.id) return;
+      this.drag = null;
+      if (!d.locked) return;
+      this.suppressClick = true;
+      window.setTimeout(() => { this.suppressClick = false; }, 0);
+      const v = e.timeStamp - d.lastT > 120 ? 0 : d.v;
+      const step = e.type === 'pointercancel' ? 0
+        : d.dx < -threshold || (v < -velocity && d.dx < -12) ? 1
+          : d.dx > threshold || (v > velocity && d.dx > 12) ? -1 : 0;
+      const current = this.slides[this.index];
+      const next = this.nextSlide();
+      const currentTransform = current.style.transform;
+      const nextTransform = next.style.transform;
+      release();
+      if (step) {
+        this.go(step, { x: d.x, r: d.x * tilt, k: d.k });
+      } else if (!reducedMotion.matches) {
+        const options = { duration: 280, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' };
+        const anims = [
+          current.animate([{ transform: currentTransform }, { transform: this.transform(this.slot(0)) }], options),
+          next.animate([{ transform: nextTransform }, { transform: this.transform(this.slot(1)) }], options),
+        ];
+        this.shuffle = anims;
+        anims[0].onfinish = () => { if (this.shuffle === anims) this.shuffle = null; };
+      }
+    };
+    st.addEventListener('pointerup', end);
+    st.addEventListener('pointercancel', end);
+    st.addEventListener('click', (e) => {
+      if (this.suppressClick) { e.preventDefault(); e.stopPropagation(); }
+    }, true);
+    st.addEventListener('dragstart', (e) => e.preventDefault());
+  }
+}
+
+async function initDeck(version) {
   document.querySelector('[data-site-header]').hidden = false;
   document.querySelector('[data-page-content]').hidden = false;
   const root = document.querySelector('[data-deck]');
@@ -2684,34 +2849,18 @@ async function initDeck() {
   const stage = root.querySelector('[data-deck-stage]');
   stage.innerHTML = CARDS.map((c, i) => deckCardTemplate(c, i, CARDS.length)).join('');
   await (document.fonts ? document.fonts.ready : Promise.resolve());
-  new Deck(root);
+  if (version === 'originale') new FanDeck(root);
+  else new Deck(root);
 }
 
 async function init() {
   const version = new URLSearchParams(location.search).get('versione');
-  if (!['originale', 'mobile', '3'].includes(version)) return;
+  if (!['originale', 'mobile'].includes(version)) return;
   document.body.dataset.version = version;
   document.querySelector('[data-picker]').hidden = true;
   document.querySelector('[data-version-bar]').hidden = false;
-  document.querySelector('[data-version-name]').textContent = { originale: 'Versione originale', mobile: 'Versione 2', 3: 'Versione 3' }[version];
-  if (version === 'mobile' || version === '3') {
-    await initDeck();
-    return;
-  }
-  const root = document.querySelector('.hero');
-  root.hidden = false;
-  const track = root.querySelector('[data-track]');
-  track.innerHTML = CARDS.map((c, i) => cardTemplate(c, i, CARDS.length)).join('');
-
-  const photo = track.querySelector('[data-photo]');
-  await Promise.all([
-    photo.decode().catch(() => {}),
-    document.fonts ? document.fonts.ready : Promise.resolve(),
-  ]);
-
-  const cards = [...track.querySelectorAll('[data-immersive]')].map((el) => new ImmersiveCard(el));
-  cards.forEach((c) => c.card.setAttribute('data-ready', ''));
-  new Carousel(root, cards);
+  document.querySelector('[data-version-name]').textContent = { originale: 'Versione 1', mobile: 'Versione 2' }[version];
+  await initDeck(version);
 }
 
 init();
