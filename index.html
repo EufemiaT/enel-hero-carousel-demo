@@ -1079,7 +1079,7 @@ h2.ic__title {
   border: 0;
 }
 .skip-link { display: none; }
-body:is([data-version="originale"], [data-version="mobile"]) .skip-link {
+body[data-version="mobile"] .skip-link {
   display: block;
   position: absolute;
   left: 16px;
@@ -1092,9 +1092,9 @@ body:is([data-version="originale"], [data-version="mobile"]) .skip-link {
   border-radius: 4px;
   transform: translateY(-200%);
 }
-body:is([data-version="originale"], [data-version="mobile"]) .skip-link:focus { transform: none; outline: 3px solid #0047cc; outline-offset: 2px; }
+body[data-version="mobile"] .skip-link:focus { transform: none; outline: 3px solid #0047cc; outline-offset: 2px; }
 #dopo-offerte { outline: none; }
-body:not([data-version="originale"]):not([data-version="mobile"]) #dopo-offerte { display: none; }
+body:not([data-version="mobile"]) #dopo-offerte { display: none; }
 
 .site-header {
   position: sticky;
@@ -1351,19 +1351,6 @@ body[data-version="mobile"] .deck__bullet--active {
   width: 26px;
 }
 
-/* Version 1: a loose stack, with the two following cards visible at the sides. */
-body[data-version="originale"] .deck {
-  --card-w: min(320px, calc(100vw - 72px));
-}
-body[data-version="originale"] .deck .slot {
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-body[data-version="originale"] .deck .slide { transform-origin: 50% 50%; }
-body[data-version="originale"] .deck .slide[data-pos="1"] { transform: translate(6%, 8px) rotate(2deg) scale(.96); }
-body[data-version="originale"] .deck .slide[data-pos="2"],
-body[data-version="originale"] .deck .slide[data-pos="hidden"] { transform: translate(-6%, 12px) rotate(-2deg) scale(.93); }
-
 /* Placeholder page content below the hero: it rises/falls with the deck height */
 .page-content {
   max-width: 390px;
@@ -1399,11 +1386,7 @@ body[data-version="originale"] .deck .slide[data-pos="hidden"] { transform: tran
 </style>
 
 </head>
-<body>
-  <div class="version-bar" data-version-bar hidden>
-    <span data-version-name></span>
-    <a href="?">Cambia versione</a>
-  </div>
+<body data-version="mobile">
   <a class="skip-link" href="#dopo-offerte" data-site-skip>Salta le offerte</a>
   <header class="site-header" data-site-header hidden>
     <div class="platform-menu">
@@ -1419,42 +1402,6 @@ body[data-version="originale"] .deck .slide[data-pos="hidden"] { transform: tran
     </div>
   </header>
   <main>
-  <section class="version-picker" data-picker aria-labelledby="picker-title">
-    <h1 id="picker-title">Scegli una versione</h1>
-    <p>Confronta le due esperienze delle hero.</p>
-    <div class="version-picker__buttons">
-      <a href="?versione=originale">Versione 1</a>
-      <a href="?versione=mobile">Versione 2</a>
-    </div>
-  </section>
-  <section class="hero" aria-roledescription="carousel" aria-label="Offerte Enel" hidden>
-    <div class="carousel">
-      <!-- Slides are rendered from the CARDS data in carousel.js -->
-      <div class="carousel__track" data-track></div>
-    </div>
-
-    <!-- Pagination / Navigation Bullets -->
-    <nav class="pager" aria-label="Navigazione carosello">
-      <button class="pager__arrow" type="button" aria-label="Slide precedente" data-prev>
-        <img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjEyLjgiIGhlaWdodD0iMTIuOCIgdmlld0JveD0iMCAwIDEyLjggMTIuOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9ImFycm93X2JhY2tfaW9zX25ldyI+CjxtYXNrIGlkPSJtYXNrMF8wXzE0OSIgc3R5bGU9Im1hc2stdHlwZTphbHBoYSIgbWFza1VuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeD0iMCIgeT0iMCIgd2lkdGg9IjEzIiBoZWlnaHQ9IjEzIj4KPHJlY3QgaWQ9IkJvdW5kaW5nIGJveCIgd2lkdGg9IjEyLjgiIGhlaWdodD0iMTIuOCIgZmlsbD0iI0Q5RDlEOSIvPgo8L21hc2s+CjxnIG1hc2s9InVybCgjbWFzazBfMF8xNDkpIj4KPHBhdGggaWQ9InZlY3RvciIgZD0iTTguMDEzMzMgMTEuMjRMMy41NzMzMyA2LjhDMy41MTExMSA2LjczNzc4IDMuNDY2NjcgNi42NzMzMyAzLjQ0IDYuNjA2NjdDMy40MTMzMyA2LjU0IDMuNCA2LjQ3MTExIDMuNCA2LjRDMy40IDYuMzI4ODkgMy40MTMzMyA2LjI2IDMuNDQgNi4xOTMzM0MzLjQ2NjY3IDYuMTI2NjcgMy41MTExMSA2LjA2MjIyIDMuNTczMzMgNkw4LjAyNjY3IDEuNTQ2NjdDOC4xNiAxLjQxMzMzIDguMzIyMjIgMS4zNDY2NyA4LjUxMzMzIDEuMzQ2NjdDOC43MDQ0NCAxLjM0NjY3IDguODY2NjcgMS40MTc3OCA5IDEuNTZDOS4xNDIyMiAxLjY5MzMzIDkuMjA4ODkgMS44NTc3OCA5LjIgMi4wNTMzM0M5LjE5MTExIDIuMjQ4ODkgOS4xMiAyLjQxMzMzIDguOTg2NjcgMi41NDY2N0w1LjEzMzMzIDYuNEw5IDEwLjI2NjdDOS4xMjQ0NCAxMC4zOTExIDkuMTg2NjcgMTAuNTUzMyA5LjE4NjY3IDEwLjc1MzNDOS4xODY2NyAxMC45NTMzIDkuMTI0NDQgMTEuMTE1NiA5IDExLjI0QzguODY2NjcgMTEuMzczMyA4LjcwMjIyIDExLjQ0IDguNTA2NjcgMTEuNDRDOC4zMTExMSAxMS40NCA4LjE0NjY3IDExLjM3MzMgOC4wMTMzMyAxMS4yNFoiIGZpbGw9IiMyNzJDMzQiLz4KPC9nPgo8L2c+Cjwvc3ZnPgo=" alt="">
-      </button>
-      <div class="pager__bullets" aria-hidden="true" data-bullets></div>
-      <button class="pager__arrow" type="button" aria-label="Slide successiva" data-next>
-        <img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjEyLjgiIGhlaWdodD0iMTIuOCIgdmlld0JveD0iMCAwIDEyLjggMTIuOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9ImFycm93X2ZvcndhcmRfaW9zIj4KPG1hc2sgaWQ9Im1hc2swXzBfMTY3IiBzdHlsZT0ibWFzay10eXBlOmFscGhhIiBtYXNrVW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4PSIwIiB5PSIwIiB3aWR0aD0iMTMiIGhlaWdodD0iMTMiPgo8cmVjdCBpZD0iQm91bmRpbmcgYm94IiB3aWR0aD0iMTIuOCIgaGVpZ2h0PSIxMi44IiBmaWxsPSIjRDlEOUQ5Ii8+CjwvbWFzaz4KPGcgbWFzaz0idXJsKCNtYXNrMF8wXzE2NykiPgo8cGF0aCBpZD0idmVjdG9yIiBkPSJNMy44MjY2NyAxMS4yNEMzLjY4NDQ0IDExLjA5NzggMy42MTMzMyAxMC45MzMzIDMuNjEzMzMgMTAuNzQ2N0MzLjYxMzMzIDEwLjU2IDMuNjg0NDQgMTAuMzk1NiAzLjgyNjY3IDEwLjI1MzNMNy42OCA2LjRMMy44MTMzMyAyLjUzMzMzQzMuNjggMi40IDMuNjEzMzMgMi4yNCAzLjYxMzMzIDIuMDUzMzNDMy42MTMzMyAxLjg2NjY3IDMuNjg0NDQgMS43MDIyMiAzLjgyNjY3IDEuNTZDMy45NiAxLjQyNjY3IDQuMTIyMjIgMS4zNiA0LjMxMzMzIDEuMzZDNC41MDQ0NCAxLjM2IDQuNjY2NjcgMS40MjY2NyA0LjggMS41Nkw5LjI0IDZDOS4zMDIyMiA2LjA2MjIyIDkuMzQ2NjcgNi4xMjY2NyA5LjM3MzMzIDYuMTkzMzNDOS40IDYuMjYgOS40MTMzMyA2LjMyODg5IDkuNDEzMzMgNi40QzkuNDEzMzMgNi40NzExMSA5LjQgNi41NCA5LjM3MzMzIDYuNjA2NjdDOS4zNDY2NyA2LjY3MzMzIDkuMzAyMjIgNi43Mzc3OCA5LjI0IDYuOEw0Ljc4NjY3IDExLjI1MzNDNC42NDQ0NCAxMS4zOTU2IDQuNDgyMjIgMTEuNDYyMiA0LjMgMTEuNDUzM0M0LjExNzc4IDExLjQ0NDQgMy45NiAxMS4zNzMzIDMuODI2NjcgMTEuMjRaIiBmaWxsPSIjMjcyQzM0Ii8+CjwvZz4KPC9nPgo8L3N2Zz4K" alt="">
-      </button>
-    </nav>
-  </section>
-  <section class="expand-shell" aria-label="Offerte Enel" data-expand-shell hidden>
-    <div class="expand-toolbar">
-      <nav class="expand-navigation" aria-label="Navigazione offerte">
-        <button class="pager__arrow" type="button" aria-label="Offerta precedente" data-expand-prev><img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjEyLjgiIGhlaWdodD0iMTIuOCIgdmlld0JveD0iMCAwIDEyLjggMTIuOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9ImFycm93X2JhY2tfaW9zX25ldyI+CjxtYXNrIGlkPSJtYXNrMF8wXzE0OSIgc3R5bGU9Im1hc2stdHlwZTphbHBoYSIgbWFza1VuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeD0iMCIgeT0iMCIgd2lkdGg9IjEzIiBoZWlnaHQ9IjEzIj4KPHJlY3QgaWQ9IkJvdW5kaW5nIGJveCIgd2lkdGg9IjEyLjgiIGhlaWdodD0iMTIuOCIgZmlsbD0iI0Q5RDlEOSIvPgo8L21hc2s+CjxnIG1hc2s9InVybCgjbWFzazBfMF8xNDkpIj4KPHBhdGggaWQ9InZlY3RvciIgZD0iTTguMDEzMzMgMTEuMjRMMy41NzMzMyA2LjhDMy41MTExMSA2LjczNzc4IDMuNDY2NjcgNi42NzMzMyAzLjQ0IDYuNjA2NjdDMy40MTMzMyA2LjU0IDMuNCA2LjQ3MTExIDMuNCA2LjRDMy40IDYuMzI4ODkgMy40MTMzMyA2LjI2IDMuNDQgNi4xOTMzM0MzLjQ2NjY3IDYuMTI2NjcgMy41MTExMSA2LjA2MjIyIDMuNTczMzMgNkw4LjAyNjY3IDEuNTQ2NjdDOC4xNiAxLjQxMzMzIDguMzIyMjIgMS4zNDY2NyA4LjUxMzMzIDEuMzQ2NjdDOC43MDQ0NCAxLjM0NjY3IDguODY2NjcgMS40MTc3OCA5IDEuNTZDOS4xNDIyMiAxLjY5MzMzIDkuMjA4ODkgMS44NTc3OCA5LjIgMi4wNTMzM0M5LjE5MTExIDIuMjQ4ODkgOS4xMiAyLjQxMzMzIDguOTg2NjcgMi41NDY2N0w1LjEzMzMzIDYuNEw5IDEwLjI2NjdDOS4xMjQ0NCAxMC4zOTExIDkuMTg2NjcgMTAuNTUzMyA5LjE4NjY3IDEwLjc1MzNDOS4xODY2NyAxMC45NTMzIDkuMTI0NDQgMTEuMTE1NiA5IDExLjI0QzguODY2NjcgMTEuMzczMyA4LjcwMjIyIDExLjQ0IDguNTA2NjcgMTEuNDRDOC4zMTExMSAxMS40NCA4LjE0NjY3IDExLjM3MzMgOC4wMTMzMyAxMS4yNFoiIGZpbGw9IiMyNzJDMzQiLz4KPC9nPgo8L2c+Cjwvc3ZnPgo=" alt=""></button>
-        <span class="expand-status" aria-live="polite" aria-atomic="true" data-expand-status></span>
-        <button class="pager__arrow" type="button" aria-label="Offerta successiva" data-expand-next><img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjEyLjgiIGhlaWdodD0iMTIuOCIgdmlld0JveD0iMCAwIDEyLjggMTIuOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9ImFycm93X2ZvcndhcmRfaW9zIj4KPG1hc2sgaWQ9Im1hc2swXzBfMTY3IiBzdHlsZT0ibWFzay10eXBlOmFscGhhIiBtYXNrVW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4PSIwIiB5PSIwIiB3aWR0aD0iMTMiIGhlaWdodD0iMTMiPgo8cmVjdCBpZD0iQm91bmRpbmcgYm94IiB3aWR0aD0iMTIuOCIgaGVpZ2h0PSIxMi44IiBmaWxsPSIjRDlEOUQ5Ii8+CjwvbWFzaz4KPGcgbWFzaz0idXJsKCNtYXNrMF8wXzE2NykiPgo8cGF0aCBpZD0idmVjdG9yIiBkPSJNMy44MjY2NyAxMS4yNEMzLjY4NDQ0IDExLjA5NzggMy42MTMzMyAxMC45MzMzIDMuNjEzMzMgMTAuNzQ2N0MzLjYxMzMzIDEwLjU2IDMuNjg0NDQgMTAuMzk1NiAzLjgyNjY3IDEwLjI1MzNMNy42OCA2LjRMMy44MTMzMyAyLjUzMzMzQzMuNjggMi40IDMuNjEzMzMgMi4yNCAzLjYxMzMzIDIuMDUzMzNDMy42MTMzMyAxLjg2NjY3IDMuNjg0NDQgMS43MDIyMiAzLjgyNjY3IDEuNTZDMy45NiAxLjQyNjY3IDQuMTIyMjIgMS4zNiA0LjMxMzMzIDEuMzZDNC41MDQ0NCAxLjM2IDQuNjY2NjcgMS40MjY2NyA0LjggMS41Nkw5LjI0IDZDOS4zMDIyMiA2LjA2MjIyIDkuMzQ2NjcgNi4xMjY2NyA5LjM3MzMzIDYuMTkzMzNDOS40IDYuMjYgOS40MTMzMyA2LjMyODg5IDkuNDEzMzMgNi40QzkuNDEzMzMgNi40NzExMSA5LjQgNi41NCA5LjM3MzMzIDYuNjA2NjdDOS4zNDY2NyA2LjY3MzMzIDkuMzAyMjIgNi43Mzc3OCA5LjI0IDYuOEw0Ljc4NjY3IDExLjI1MzNDNC42NDQ0NCAxMS4zOTU2IDQuNDgyMjIgMTEuNDYyMiA0LjMgMTEuNDUzM0M0LjExNzc4IDExLjQ0NDQgMy45NiAxMS4zNzMzIDMuODI2NjcgMTEuMjRaIiBmaWxsPSIjMjcyQzM0Ii8+CjwvZz4KPC9nPgo8L3N2Zz4K" alt=""></button>
-      </nav>
-      <button class="expand-skip" type="button" data-expand-skip>Salta le offerte</button>
-    </div>
-    <div class="expand-list" data-expand-list></div>
-  </section>
   <section class="deck" aria-roledescription="carousel" aria-label="Offerte Enel" data-deck hidden>
     <h1 class="sr-only">Offerte Enel</h1>
     <nav class="deck__navigation" aria-label="Navigazione offerte">
@@ -1475,10 +1422,6 @@ body[data-version="originale"] .deck .slide[data-pos="hidden"] { transform: tran
       <div class="ph-card"><span class="ph-line ph-line--title"></span><span class="ph-line"></span><span class="ph-line"></span><span class="ph-line ph-line--short"></span></div>
     </div>
   </section>
-  <div class="expand-skipped" data-expand-skipped hidden>
-    <p>Offerte saltate.</p>
-    <button class="expand-skip" type="button" data-expand-restore>Mostra le offerte</button>
-  </div>
   </main>
 <script>
 /* ==========================================================================
@@ -2688,160 +2631,7 @@ class Deck {
   }
 }
 
-class FanDeck extends Deck {
-  slot(d) {
-    const w = this.stage.offsetWidth;
-    if (d === 0) return { x: 0, y: 0, r: 0, s: 1 };
-    if (d === 1) return { x: w * .06, y: 8, r: 2, s: .96 };
-    return { x: -w * .06, y: 12, r: -2, s: .93 };
-  }
-
-  transform(p) {
-    return `translate(${p.x}px, ${p.y}px) rotate(${p.r}deg) scale(${p.s})`;
-  }
-
-  go(step, from = { x: 0, r: 0, k: 0 }) {
-    if (this.shuffle) this.shuffle.forEach((a) => a.finish());
-    const n = this.slides.length;
-    const old = this.index;
-    this.index = (old + step + n) % n;
-    const forward = step > 0;
-    const mover = forward ? this.slides[old] : this.slides[this.index];
-    this.render(true);
-    if (reducedMotion.matches) return;
-
-    const mix = (a, b, t) => ({
-      x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t),
-      r: lerp(a.r, b.r, t), s: lerp(a.s, b.s, t),
-    });
-    const ease = cubicBezier([.22, 1, .36, 1]);
-    const w = this.stage.offsetWidth;
-    const start = forward ? { ...this.slot(0), x: from.x, r: from.r } : this.slot(2);
-    const end = forward ? this.slot(2) : this.slot(0);
-    const side = { x: (forward ? -1 : 1) * w * .72, y: 5, r: forward ? -7 : 7, s: .98 };
-    const duration = 800;
-    const frames = 48;
-    const anims = [];
-    const moverFrames = [];
-    for (let i = 0; i <= frames; i += 1) {
-      const t = i / frames;
-      const split = .48;
-      const pos = t < split ? mix(start, side, ease(t / split)) : mix(side, end, ease((t - split) / (1 - split)));
-      moverFrames.push({ offset: t, visibility: 'visible', zIndex: forward ? (t < split ? 5 : 0) : (t < split ? 0 : 5), transform: this.transform(pos) });
-    }
-    anims.push(mover.animate(moverFrames, { duration, easing: 'linear' }));
-
-    this.slides.forEach((slide, i) => {
-      if (slide === mover) return;
-      const was = (i - old + n) % n;
-      const now = (i - this.index + n) % n;
-      if (was > 2 && now > 2) return;
-      let a = this.slot(was);
-      if (!forward && was === 0) a = { ...a, x: from.x, r: from.r };
-      if (forward && was === 1 && from.k) {
-        a = { ...a, x: a.x + w * .08 * from.k, r: a.r - 3 * from.k };
-      }
-      const b = this.slot(now);
-      const z = now === 0 ? 3 : now === 1 ? 2 : 1;
-      const keyframes = [];
-      for (let j = 0; j <= frames; j += 1) {
-        const t = j / frames;
-        const p = mix(a, b, ease(t));
-        const wave = Math.sin(Math.PI * t) * (1 - t);
-        if (forward && was === 1) {
-          p.x += w * .14 * wave;
-          p.r -= 6 * wave;
-        } else {
-          p.x += (now === 1 ? w * .035 : -w * .035) * wave;
-          p.r += (now === 1 ? 2 : -2) * wave;
-        }
-        keyframes.push({ offset: t, visibility: 'visible', zIndex: z, transform: this.transform(p) });
-      }
-      anims.push(slide.animate(keyframes, { duration, easing: 'linear' }));
-    });
-    this.shuffle = anims;
-    anims[0].onfinish = () => { if (this.shuffle === anims) this.shuffle = null; };
-  }
-
-  bindSwipe() {
-    const st = this.stage;
-    const { threshold, velocity, tilt, limit, free } = DECK.swipe;
-    const release = () => {
-      [this.slides[this.index], this.nextSlide()].forEach((slide) => {
-        slide.removeAttribute('data-dragging');
-        slide.style.transform = '';
-      });
-    };
-    st.addEventListener('pointerdown', (e) => {
-      if (e.pointerType === 'mouse' && e.button !== 0) return;
-      if (this.shuffle) this.shuffle.forEach((a) => a.finish());
-      this.drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, lastX: e.clientX, lastT: e.timeStamp, v: 0, locked: null };
-    });
-    st.addEventListener('pointermove', (e) => {
-      const d = this.drag;
-      if (!d || e.pointerId !== d.id) return;
-      const dx = e.clientX - d.x0;
-      const dy = e.clientY - d.y0;
-      if (d.locked === null) {
-        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
-        d.locked = Math.abs(dx) > Math.abs(dy);
-        if (!d.locked) { this.drag = null; return; }
-        st.setPointerCapture(d.id);
-        this.slides[this.index].setAttribute('data-dragging', '');
-        this.nextSlide().setAttribute('data-dragging', '');
-      }
-      const dt = e.timeStamp - d.lastT;
-      if (dt > 0) d.v = .8 * ((e.clientX - d.lastX) / dt) + .2 * d.v;
-      d.lastX = e.clientX;
-      d.lastT = e.timeStamp;
-      d.dx = dx;
-      const max = st.offsetWidth * limit;
-      const zone = max * free;
-      d.x = Math.abs(dx) <= zone ? dx : Math.sign(dx) * (zone + (max - zone) * (1 - Math.exp(-(Math.abs(dx) - zone) / (max - zone))));
-      d.k = dx < 0 ? Math.min(Math.abs(d.x) / max, 1) : 0;
-      this.slides[this.index].style.transform = this.transform({ ...this.slot(0), x: d.x, r: d.x * tilt });
-      const next = this.slot(1);
-      this.nextSlide().style.transform = this.transform({ ...next, x: next.x + st.offsetWidth * .08 * d.k, r: next.r - 3 * d.k });
-      e.preventDefault();
-    });
-    const end = (e) => {
-      const d = this.drag;
-      if (!d || e.pointerId !== d.id) return;
-      this.drag = null;
-      if (!d.locked) return;
-      this.suppressClick = true;
-      window.setTimeout(() => { this.suppressClick = false; }, 0);
-      const v = e.timeStamp - d.lastT > 120 ? 0 : d.v;
-      const step = e.type === 'pointercancel' ? 0
-        : d.dx < -threshold || (v < -velocity && d.dx < -12) ? 1
-          : d.dx > threshold || (v > velocity && d.dx > 12) ? -1 : 0;
-      const current = this.slides[this.index];
-      const next = this.nextSlide();
-      const currentTransform = current.style.transform;
-      const nextTransform = next.style.transform;
-      release();
-      if (step) {
-        this.go(step, { x: d.x, r: d.x * tilt, k: d.k });
-      } else if (!reducedMotion.matches) {
-        const options = { duration: 280, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' };
-        const anims = [
-          current.animate([{ transform: currentTransform }, { transform: this.transform(this.slot(0)) }], options),
-          next.animate([{ transform: nextTransform }, { transform: this.transform(this.slot(1)) }], options),
-        ];
-        this.shuffle = anims;
-        anims[0].onfinish = () => { if (this.shuffle === anims) this.shuffle = null; };
-      }
-    };
-    st.addEventListener('pointerup', end);
-    st.addEventListener('pointercancel', end);
-    st.addEventListener('click', (e) => {
-      if (this.suppressClick) { e.preventDefault(); e.stopPropagation(); }
-    }, true);
-    st.addEventListener('dragstart', (e) => e.preventDefault());
-  }
-}
-
-async function initDeck(version) {
+ async function initDeck() {
   document.querySelector('[data-site-header]').hidden = false;
   document.querySelector('[data-page-content]').hidden = false;
   const root = document.querySelector('[data-deck]');
@@ -2849,21 +2639,10 @@ async function initDeck(version) {
   const stage = root.querySelector('[data-deck-stage]');
   stage.innerHTML = CARDS.map((c, i) => deckCardTemplate(c, i, CARDS.length)).join('');
   await (document.fonts ? document.fonts.ready : Promise.resolve());
-  if (version === 'originale') new FanDeck(root);
-  else new Deck(root);
+  new Deck(root);
 }
 
-async function init() {
-  const version = new URLSearchParams(location.search).get('versione');
-  if (!['originale', 'mobile'].includes(version)) return;
-  document.body.dataset.version = version;
-  document.querySelector('[data-picker]').hidden = true;
-  document.querySelector('[data-version-bar]').hidden = false;
-  document.querySelector('[data-version-name]').textContent = { originale: 'Versione 1', mobile: 'Versione 2' }[version];
-  await initDeck(version);
-}
-
-init();
+initDeck();
 
 </script>
 </body>
