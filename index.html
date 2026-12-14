@@ -1302,6 +1302,10 @@ body[data-deck-animated] .deck__arrow { transition: opacity 200ms linear; }
 body[data-version="mobile"] .deck {
   --card-w: min(358px, calc(100vw - 32px));
 }
+body[data-version="mobile"] .deck .slot {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
 body[data-version="mobile"] .deck__navigation {
   position: absolute;
   top: calc(20px + 2 * var(--deck-peek));
