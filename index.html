@@ -1504,6 +1504,15 @@ const DECK = {
     frames: 48, // sampled keyframes: one continuous motion, no stops between segments
   },
   swipe: { threshold: 60, velocity: 0.4, tilt: 0.02, limit: 0.5, free: 0.4, pull: 0.5 }, // px, px/ms, deg per px, rubber band, next card pull
+  // swipe hint: the top card starts a swipe and springs back, the next card leans forward
+  hint: {
+    firstDelay: 700, // ms after the hero is on screen
+    idleDelay: 6000, // ms without interaction before it repeats
+    maxPlays: 3, // first landing included; stops for good once the deck is used
+    duration: 1250, // ms
+    x: -42, // px, furthest point of the pull
+    overshoot: 7, // px, spring back past the rest position
+  },
 };
 
 // ---- Assets ---------------------------------------------------------------
@@ -2403,7 +2412,80 @@ class Deck {
     measure();
 
     this.render(false);
+    this.setupHint();
     requestAnimationFrame(() => requestAnimationFrame(() => document.body.setAttribute('data-deck-animated', '')));
+  }
+
+  // Interaction hint: when the hero lands and after a while without interaction, the top card
+  // mimics the beginning of a swipe and the next card leans forward, then both settle back.
+  setupHint() {
+    this.hintPlays = 0;
+    this.hintDone = false;
+    this.hintVisible = false;
+    const reset = () => this.scheduleHint(DECK.hint.idleDelay);
+    ['pointerdown', 'keydown', 'wheel', 'scroll'].forEach((type) => window.addEventListener(type, reset, { passive: true }));
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        this.cancelHint();
+        window.clearTimeout(this.hintTimer);
+      } else {
+        reset();
+      }
+    });
+    this.stage.addEventListener('pointerdown', () => this.cancelHint());
+    this.root.addEventListener('focusin', () => this.cancelHint());
+    new IntersectionObserver(([entry]) => {
+      const visible = entry.intersectionRect.height >= Math.min(entry.boundingClientRect.height, innerHeight) * 0.6;
+      if (visible === this.hintVisible) return;
+      this.hintVisible = visible;
+      if (visible) this.scheduleHint(this.hintPlays ? DECK.hint.idleDelay : DECK.hint.firstDelay);
+      else this.cancelHint();
+    }, { threshold: Array.from({ length: 21 }, (_, i) => i / 20) }).observe(this.stage);
+  }
+
+  scheduleHint(delay) {
+    window.clearTimeout(this.hintTimer);
+    if (this.hintDone || reducedMotion.matches || this.hintPlays >= DECK.hint.maxPlays) return;
+    this.hintTimer = window.setTimeout(() => this.playHint(), delay);
+  }
+
+  playHint() {
+    if (!this.hintVisible || document.hidden || this.drag || this.shuffle || this.hint || this.root.contains(document.activeElement)) {
+      this.scheduleHint(DECK.hint.idleDelay);
+      return;
+    }
+    this.hintPlays += 1;
+    const H = DECK.hint;
+    const { tilt, limit, pull } = DECK.swipe;
+    const peek = parseFloat(getComputedStyle(this.root).getPropertyValue('--deck-peek')) || 12;
+    const max = this.stage.offsetWidth * limit;
+    const top = (x) => ({ transformOrigin: '50% 50%', transform: `translate(${x}px, 0px) rotate(${x * tilt}deg) scale(1)` });
+    const next = (x) => {
+      const k = Math.min(Math.abs(x) / max, 1) * pull;
+      return { transformOrigin: '50% 0', transform: `translateY(${-peek * (1 - k)}px) scale(${0.94 + 0.06 * k})` };
+    };
+    const steps = [
+      { offset: 0, x: 0, easing: 'cubic-bezier(0.45, 0, 0.2, 1)' },
+      { offset: 0.4, x: H.x, easing: 'cubic-bezier(0.34, 0, 0.18, 1)' },
+      { offset: 0.74, x: H.overshoot, easing: 'cubic-bezier(0.33, 0, 0.25, 1)' },
+      { offset: 1, x: 0 },
+    ];
+    const options = { duration: H.duration, easing: 'linear' };
+    const anims = [
+      this.slides[this.index].animate(steps.map(({ offset, x, easing }) => ({ offset, easing, ...top(x) })), options),
+      this.nextSlide().animate(steps.map(({ offset, x, easing }) => ({ offset, easing, ...next(x) })), options),
+    ];
+    this.hint = anims;
+    anims[0].onfinish = () => {
+      if (this.hint === anims) this.hint = null;
+      this.scheduleHint(H.idleDelay);
+    };
+  }
+
+  cancelHint() {
+    if (!this.hint) return;
+    this.hint.forEach((a) => a.cancel());
+    this.hint = null;
   }
 
   applyHeight() {
@@ -2416,6 +2498,9 @@ class Deck {
   // back, while the other cards fan out to make room and settle in their new slots. "prev" is the mirror.
   // Everything tilts around the card centre; deck slots (which scale from the top edge) are converted.
   go(step, from = { x: 0, r: 0, k: 0 }) {
+    this.hintDone = true;
+    window.clearTimeout(this.hintTimer);
+    this.cancelHint();
     const n = this.slides.length;
     const old = this.index;
     if (this.shuffle) this.shuffle.forEach((a) => a.finish());
@@ -2573,6 +2658,8 @@ class Deck {
           return;
         }
         st.setPointerCapture(d.id);
+        this.hintDone = true;
+        window.clearTimeout(this.hintTimer);
         this.slides[this.index].setAttribute('data-dragging', '');
         this.slides[this.index].style.transformOrigin = '50% 50%';
         this.nextSlide().setAttribute('data-dragging', '');
