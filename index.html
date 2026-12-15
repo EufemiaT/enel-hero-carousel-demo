@@ -1220,16 +1220,15 @@ body[data-deck-animated] .deck__stage { transition: height var(--deck-duration) 
   transform-origin: 50% 0;
   will-change: transform, opacity;
 }
+/* card poses are animated by script (Web Animations), never by CSS transitions */
 body[data-deck-animated] .deck .slide {
   transition:
-    transform var(--deck-duration) var(--deck-easing),
     opacity calc(var(--deck-duration) * 0.7) var(--deck-easing),
     height var(--deck-duration) var(--deck-easing),
     visibility 0s linear 0s;
 }
 body[data-deck-animated] .deck .slide[data-pos="hidden"] {
   transition:
-    transform var(--deck-duration) var(--deck-easing),
     opacity calc(var(--deck-duration) * 0.7) var(--deck-easing),
     height var(--deck-duration) var(--deck-easing),
     visibility 0s linear var(--deck-duration);
@@ -2442,6 +2441,7 @@ class Deck {
     // each card is as tall as its own content (never below DECK.minHeight)
     const measure = () => {
       this.heights = this.cards.map((c) => Math.ceil(c.offsetHeight));
+      if (this.held && !this.shuffle) this.dropShuffle();
       this.applyHeight();
     };
     const sizer = new ResizeObserver(measure);
@@ -2491,6 +2491,7 @@ class Deck {
       return;
     }
     this.hintPlays += 1;
+    this.dropShuffle();
     const H = DECK.hint;
     const { tilt } = DECK.swipe;
     const current = this.slides[this.index];
@@ -2527,6 +2528,24 @@ class Deck {
     return this.hint ? deckPose(this.slides[this.index]) : null;
   }
 
+  // Deck moves end on fill: 'forwards' (their last frame equals the CSS pose of the new slot): iOS Safari
+  // otherwise shows the layer's stale pre-animation transform for a frame when an animation is removed.
+  // The held poses are dropped at the next interaction, when nothing can visibly change.
+  holdShuffle(anims) {
+    this.shuffle = anims;
+    anims[0].onfinish = () => {
+      if (this.shuffle !== anims) return;
+      this.shuffle = null;
+      this.held = anims;
+    };
+  }
+
+  dropShuffle() {
+    [this.shuffle, this.held].forEach((list) => list && list.forEach((a) => a.cancel()));
+    this.shuffle = null;
+    this.held = null;
+  }
+
   applyHeight() {
     const h = this.heights[this.index];
     if (h) this.root.style.setProperty('--deck-h', `${h}px`);
@@ -2544,7 +2563,7 @@ class Deck {
     this.cancelHint();
     const n = this.slides.length;
     const old = this.index;
-    if (this.shuffle) this.shuffle.forEach((a) => a.finish());
+    this.dropShuffle();
     this.index = (old + step + n) % n;
     const toBack = step > 0;
     const mover = toBack ? this.slides[old] : this.slides[this.index];
@@ -2560,6 +2579,11 @@ class Deck {
     const base = { transformOrigin: '50% 50%', visibility: 'visible' };
     const N = S.frames;
     const anims = [];
+    // the pose holds on its last frame (see holdShuffle); stacking and visibility go back to the CSS slot
+    const play = (el, frames) => {
+      anims.push(el.animate(frames.map(({ zIndex, visibility, ...f }) => f), { duration, easing: 'linear', fill: 'forwards' }));
+      anims.push(el.animate(frames.map(({ offset, zIndex, visibility }) => ({ offset, zIndex, visibility })), { duration, easing: 'linear' }));
+    };
 
     // the moving card. To the back: toss to the side (passing under the deck), linger, tuck into the back.
     // To the front: one continuous arc out from under the deck and over it, then a soft landing.
@@ -2587,7 +2611,7 @@ class Deck {
       }
       moverFrames.push({ ...base, zIndex: onTop ? 5 : 0, offset: t, transform: css(pos, lerp(h0, h1, t)) });
     }
-    anims.push(mover.animate(moverFrames, { duration, easing: 'linear' }));
+    play(mover, moverFrames);
 
     // the rest of the deck makes room: one continuous slide to the new slot plus a damped fan wave
     const slide01 = cubicBezier([0.32, 0.72, 0, 1]);
@@ -2612,10 +2636,9 @@ class Deck {
         const pos = mix(pa, pb, slide01(t));
         frames.push({ ...base, zIndex: z, offset: t, transform: css({ ...pos, x: pos.x + f.x * w, r: pos.r + f.r * w }, lerp(h0, h1, slide01(t))) });
       }
-      anims.push(slide.animate(frames, { duration, easing: 'linear' }));
+      play(slide, frames);
     });
-    this.shuffle = anims;
-    anims[0].onfinish = () => { if (this.shuffle === anims) this.shuffle = null; };
+    this.holdShuffle(anims);
   }
 
   // Positions: 0 (top card), 1–2 (stacked behind, peeking above), hidden (rest of the deck).
@@ -2670,7 +2693,8 @@ class Deck {
       const nextTransform = next.style.transform;
       release();
       if (reducedMotion.matches) return;
-      const options = { duration: 380 + Math.min(Math.abs(x), 180), easing: 'cubic-bezier(0.3, 0.6, 0.2, 1)' };
+      this.dropShuffle();
+      const options = { duration: 380 + Math.min(Math.abs(x), 180), easing: 'cubic-bezier(0.3, 0.6, 0.2, 1)', fill: 'forwards' };
       const anims = [
         current.animate([
           { transformOrigin: '50% 50%', transform: currentTransform },
@@ -2681,12 +2705,11 @@ class Deck {
           { transformOrigin: '50% 0', transform: `translateY(${-peek()}px) scale(0.94)` },
         ], options),
       ];
-      this.shuffle = anims;
-      anims[0].onfinish = () => { if (this.shuffle === anims) this.shuffle = null; };
+      this.holdShuffle(anims);
     };
     st.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
-      if (this.shuffle) this.shuffle.forEach((a) => a.finish());
+      this.dropShuffle();
       this.drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, lastX: e.clientX, lastT: e.timeStamp, v: 0, dx: 0, x: 0, locked: null };
     });
     st.addEventListener('pointermove', (e) => {
