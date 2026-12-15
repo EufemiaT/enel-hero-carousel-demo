@@ -1528,13 +1528,15 @@ const DECK = {
     frames: 48, // sampled keyframes: one continuous motion, no stops between segments
   },
   swipe: { threshold: 60, velocity: 0.4, tilt: 0.02, limit: 0.5, free: 0.4, pull: 0.5 }, // px, px/ms, deg per px, rubber band, next card pull
-  // swipe hint: the top card starts a swipe and springs back, the next card leans forward
+  // swipe hint, "peek & bounce": the top card snaps left to show there is more, then springs back
+  // to rest with a small elastic overshoot. The cards underneath stay still.
   hint: {
-    firstDelay: 500, // ms after the hero is on screen
+    firstDelay: 100, // ms after the deck enters the viewport
     idleDelay: 6000, // ms without interaction before it repeats
     maxPlays: 3, // first landing included; stops for good once the deck is used
-    duration: 1150, // ms: out, short hold, soft return
-    x: -60, // px, furthest point of the pull: uncovers part of the card underneath, which stays still
+    duration: 600, // ms, whole movement
+    x: -20, // px, peek
+    bounce: 0.15, // × x, overshoot past rest on the way back (3px)
   },
 };
 
@@ -2453,8 +2455,7 @@ class Deck {
     requestAnimationFrame(() => requestAnimationFrame(() => document.body.setAttribute('data-deck-animated', '')));
   }
 
-  // Interaction hint: when the hero lands and after a while without interaction, the top card
-  // mimics the beginning of a swipe and the next card leans forward, then both settle back.
+  // Interaction hint (peek & bounce): when the deck lands in view and after a while without interaction.
   setupHint() {
     this.hintPlays = 0;
     this.hintDone = false;
@@ -2493,17 +2494,13 @@ class Deck {
     this.hintPlays += 1;
     this.dropShuffle();
     const H = DECK.hint;
-    const { tilt } = DECK.swipe;
     const current = this.slides[this.index];
-    const top = (t) => {
-      const x = H.x * t;
-      return { transformOrigin: '50% 50%', transform: `translate(${x}px, 0px) rotate(${x * tilt}deg) scale(1)` };
-    };
-    // out, a brief drift at the open pose (so the card underneath is perceived), then a soft return
+    const top = (t) => ({ transformOrigin: '50% 50%', transform: `translate(${H.x * t}px, 0px) rotate(0deg) scale(1)` });
+    // quick peek, elastic return past rest, settle
     const steps = [
-      { offset: 0, t: 0, easing: 'cubic-bezier(0.45, 0, 0.2, 1)' },
-      { offset: 0.38, t: 1, easing: 'ease-in-out' },
-      { offset: 0.5, t: 0.94, easing: 'cubic-bezier(0.45, 0, 0.25, 1)' },
+      { offset: 0, t: 0, easing: 'cubic-bezier(0.33, 1, 0.68, 1)' },
+      { offset: 0.4, t: 1, easing: 'cubic-bezier(0.45, 0, 0.55, 1)' },
+      { offset: 0.75, t: -H.bounce, easing: 'cubic-bezier(0.33, 1, 0.68, 1)' },
       { offset: 1, t: 0 },
     ];
     const anims = [
