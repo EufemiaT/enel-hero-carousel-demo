@@ -1342,7 +1342,8 @@ body[data-version="mobile"] .deck__bullet {
   background: #272c34;
 }
 body[data-version="mobile"] .deck__bullet--active {
-  width: 26px;
+  flex: 1 1 auto;
+  min-width: 26px;
 }
 
 /* Placeholder page content below the hero: it rises/falls with the deck height */
@@ -1509,9 +1510,7 @@ const DECK = {
     idleDelay: 6000, // ms without interaction before it repeats
     maxPlays: 3, // first landing included; stops for good once the deck is used
     duration: 1300, // ms: out, short hold, soft return
-    x: -20, // px, furthest point of the pull
-    // the card underneath fans out to the right (and forward) so it clearly shows beside the top card
-    reveal: { x: 18, r: 1, k: 0.6 },
+    x: -44, // px, furthest point of the pull: uncovers part of the card underneath, which stays still
   },
 };
 
@@ -2469,20 +2468,11 @@ class Deck {
     this.hintPlays += 1;
     const H = DECK.hint;
     const { tilt } = DECK.swipe;
-    const peek = parseFloat(getComputedStyle(this.root).getPropertyValue('--deck-peek')) || 12;
     const current = this.slides[this.index];
-    const nextCard = this.nextSlide();
-    const R = H.reveal;
-    const rest = { x: 0, y: -peek, r: 0, s: 0.94 };
-    const out = { x: R.x, y: -peek * (1 - R.k), r: R.r, s: 0.94 + 0.06 * R.k };
     const top = (t) => {
       const x = H.x * t;
       return { transformOrigin: '50% 50%', transform: `translate(${x}px, 0px) rotate(${x * tilt}deg) scale(1)` };
     };
-    const next = (t) => ({
-      transformOrigin: '50% 50%',
-      transform: deckTransform({ x: lerp(rest.x, out.x, t), y: lerp(rest.y, out.y, t), r: lerp(rest.r, out.r, t), s: lerp(rest.s, out.s, t) }, nextCard.offsetHeight),
-    });
     // out, a brief drift at the open pose (so the card underneath is perceived), then a soft return
     const steps = [
       { offset: 0, t: 0, easing: 'cubic-bezier(0.45, 0, 0.2, 1)' },
@@ -2490,10 +2480,8 @@ class Deck {
       { offset: 0.5, t: 0.94, easing: 'cubic-bezier(0.45, 0, 0.25, 1)' },
       { offset: 1, t: 0 },
     ];
-    const options = { duration: H.duration, easing: 'linear' };
     const anims = [
-      current.animate(steps.map(({ offset, t, easing }) => ({ offset, easing, ...top(t) })), options),
-      nextCard.animate(steps.map(({ offset, t, easing }) => ({ offset, easing, ...next(t) })), options),
+      current.animate(steps.map(({ offset, t, easing }) => ({ offset, easing, ...top(t) })), { duration: H.duration, easing: 'linear' }),
     ];
     this.hint = anims;
     anims[0].onfinish = () => {
@@ -2508,11 +2496,10 @@ class Deck {
     this.hint = null;
   }
 
-  // Where the hint has taken the top card and the card underneath right now, so whatever
-  // interrupts it (a drag, an arrow) starts from there instead of jumping back to rest.
+  // Where the hint has taken the top card right now, so whatever interrupts it (a drag, an arrow)
+  // starts from there instead of jumping back to rest.
   hintPose() {
-    if (!this.hint) return null;
-    return { top: deckPose(this.slides[this.index]), next: deckPose(this.nextSlide()) };
+    return this.hint ? deckPose(this.slides[this.index]) : null;
   }
 
   applyHeight() {
@@ -2528,7 +2515,7 @@ class Deck {
     this.hintDone = true;
     window.clearTimeout(this.hintTimer);
     const hint = this.hintPose();
-    if (hint && !from.x) from = { x: hint.top.x, r: hint.top.r, k: 0, next: hint.next };
+    if (hint && !from.x) from = { x: hint.x, r: hint.r, k: 0 };
     this.cancelHint();
     const n = this.slides.length;
     const old = this.index;
@@ -2591,7 +2578,6 @@ class Deck {
       let pa = slot(was);
       if (!toBack && was === 0) pa = { ...pa, x: from.x, r: from.r };
       if (was === 1 && from.k) pa = { y: -peek * (1 - from.k), s: 0.94 + 0.06 * from.k };
-      if (was === 1 && from.next) pa = from.next;
       const pb = slot(now);
       const z = getComputedStyle(slide).zIndex;
       const frames = [];
@@ -2693,20 +2679,10 @@ class Deck {
         st.setPointerCapture(d.id);
         this.hintDone = true;
         window.clearTimeout(this.hintTimer);
-        // the hint may be mid-way: the drag continues from the top card's current offset, and the
-        // card underneath glides from its hint pose into the drag pose
+        // the hint may be mid-way: the drag continues from the top card's current offset
         const hint = this.hintPose();
         this.cancelHint();
-        if (hint) {
-          d.x0 = e.clientX - hint.top.x;
-          const next = this.nextSlide();
-          const h = next.offsetHeight;
-          const k = Math.min(Math.abs(hint.top.x) / (this.stage.offsetWidth * limit), 1) * pull;
-          next.animate([
-            { transformOrigin: '50% 50%', transform: deckTransform(hint.next, h) },
-            { transformOrigin: '50% 50%', transform: deckTransform({ y: -peek() * (1 - k), s: 0.94 + 0.06 * k }, h) },
-          ], { duration: 220, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
-        }
+        if (hint) d.x0 = e.clientX - hint.x;
         this.slides[this.index].setAttribute('data-dragging', '');
         this.slides[this.index].style.transformOrigin = '50% 50%';
         this.nextSlide().setAttribute('data-dragging', '');
