@@ -628,7 +628,9 @@ h2.ic__title {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  /* extend the paint box below the trimmed baseline so commas aren't clipped */
+  /* extend the paint box past the trimmed cap/baseline so glyph tops and commas aren't clipped */
+  padding-top: 8px;
+  margin-top: -8px;
   padding-bottom: 8px;
   margin-bottom: -8px;
 }
@@ -1529,10 +1531,10 @@ const DECK = {
   swipe: { threshold: 60, velocity: 0.4, tilt: 0.02, limit: 0.5, free: 0.4, pull: 0.5 }, // px, px/ms, deg per px, rubber band, next card pull
   // swipe hint: the top card starts a swipe and springs back, the next card leans forward
   hint: {
-    firstDelay: 700, // ms after the hero is on screen
+    firstDelay: 500, // ms after the hero is on screen
     idleDelay: 6000, // ms without interaction before it repeats
     maxPlays: 3, // first landing included; stops for good once the deck is used
-    duration: 1700, // ms: out, short hold, soft return
+    duration: 1150, // ms: out, short hold, soft return
     x: -60, // px, furthest point of the pull: uncovers part of the card underneath, which stays still
   },
 };
