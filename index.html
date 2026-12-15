@@ -1531,7 +1531,7 @@ const DECK = {
   // swipe hint, "peek & bounce": the top card snaps left to show there is more, then springs back
   // to rest with a small elastic overshoot. The cards underneath stay still.
   hint: {
-    firstDelay: 100, // ms after the deck enters the viewport
+    firstDelay: 800, // ms after the deck enters the viewport: lets the page settle so the user sees it
     idleDelay: 6000, // ms without interaction before it repeats
     maxPlays: 3, // first landing included; stops for good once the deck is used
     duration: 600, // ms, whole movement
