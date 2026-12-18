@@ -1437,6 +1437,37 @@ body[data-version="mobile"] .deck__bullet--active {
 .entry__desc { grid-column: 1; font-size: 14px; line-height: 20px; color: #4e5157; }
 .entry__arrow { grid-column: 2; grid-row: 1 / span 2; width: 24px; height: 24px; }
 
+/* Demo-only mode switch, always reachable while viewing the demo. Not part of the hero design. */
+.demo-switch {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 100;
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: #131416;
+  box-shadow: 0 4px 16px rgba(19, 20, 22, 0.24);
+  transform: translateX(-50%);
+  font-family: var(--font);
+}
+.demo-switch[hidden] { display: none; }
+.demo-switch__option {
+  padding: 8px 14px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+.demo-switch__option[aria-current="page"] { background: #fff; color: #131416; }
+.demo-switch__option:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+body[data-has-demo-switch] { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+
 </style>
 </head>
 <body data-version="mobile">
@@ -1493,6 +1524,10 @@ body[data-version="mobile"] .deck__bullet--active {
     </div>
   </section>
   </main>
+  <nav class="demo-switch" aria-label="Modalità della demo" data-demo-switch hidden>
+    <a class="demo-switch__option" href="?motion=full" data-motion="full">Animazioni</a>
+    <a class="demo-switch__option" href="?motion=reduce" data-motion="reduce">Movimento ridotto</a>
+  </nav>
 <script type="module">
 /* ==========================================================================
    Enel hero carousel · every card plays "photo → content" when it is focused
@@ -2851,8 +2886,13 @@ class Deck {
   new Deck(root);
 }
 
-if (motionMode === 'full' || motionMode === 'reduce') initDeck();
-else {
+if (motionMode === 'full' || motionMode === 'reduce') {
+  const demoSwitch = document.querySelector('[data-demo-switch]');
+  demoSwitch.querySelector(`[data-motion="${motionMode}"]`).setAttribute('aria-current', 'page');
+  demoSwitch.hidden = false;
+  document.body.setAttribute('data-has-demo-switch', '');
+  initDeck();
+} else {
   document.querySelector('[data-site-skip]').hidden = true;
   document.querySelector('[data-entry]').hidden = false;
 }
