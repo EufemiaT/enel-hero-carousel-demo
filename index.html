@@ -1087,6 +1087,7 @@ h2.ic__title {
 @media (prefers-reduced-motion: reduce) {
   .expand-panel, .expand-preview, .expand-panel__inner > .slide { transition: none; }
 }
+html[data-reduced-motion] :is(.expand-panel, .expand-preview, .expand-panel__inner > .slide) { transition: none; }
 
 /* ==========================================================================
    Versione 3 · full page (Figma 3643:263061) with a deck of hero cards.
@@ -1635,7 +1636,10 @@ const CARDS = [
 
 // ---------------------------------------------------------------------------
 
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+// ?motion=reduce previews the reduced-motion experience without changing the OS setting
+const forceReducedMotion = new URLSearchParams(window.location.search).get('motion') === 'reduce';
+if (forceReducedMotion) document.documentElement.setAttribute('data-reduced-motion', '');
+const reducedMotion = forceReducedMotion ? { matches: true } : window.matchMedia('(prefers-reduced-motion: reduce)');
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
