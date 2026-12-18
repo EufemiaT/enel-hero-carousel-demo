@@ -1403,9 +1403,60 @@ body[data-version="mobile"] .deck__bullet--active {
 .ph-line--title { width: 60%; height: 18px; }
 .ph-line--short { width: 40%; }
 
+/* Demo entry: two ways in (full motion / reduced motion). Not part of the hero design. */
+.entry {
+  min-height: 100svh;
+  display: flex;
+  justify-content: center;
+  padding: 56px 16px calc(32px + env(safe-area-inset-bottom));
+  background: var(--surface);
+  font-family: var(--font);
+  color: #131416;
+}
+.entry[hidden] { display: none; }
+.entry__inner { width: 100%; max-width: 390px; display: flex; flex-direction: column; gap: 16px; }
+.entry__logo { width: 40px; height: 40px; margin-bottom: 8px; }
+.entry__title { margin: 0; font-size: 28px; line-height: 32px; font-weight: 900; }
+.entry__lead { margin: 0 0 8px; font-size: 16px; line-height: 24px; color: #4e5157; }
+.entry__option {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 16px;
+  align-items: center;
+  padding: 20px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(19, 20, 22, 0.06), 0 4px 16px rgba(19, 20, 22, 0.06);
+  color: inherit;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.entry__option:active { background: #fdf2f6; }
+.entry__option:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
+.entry__name { font-size: 18px; line-height: 24px; font-weight: 700; color: var(--pink); }
+.entry__desc { grid-column: 1; font-size: 14px; line-height: 20px; color: #4e5157; }
+.entry__arrow { grid-column: 2; grid-row: 1 / span 2; width: 24px; height: 24px; }
+
 </style>
 </head>
 <body data-version="mobile">
+  <div class="entry" data-entry hidden>
+    <div class="entry__inner">
+      <img class="entry__logo" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiB2aWV3Qm94PSIwIDAgMzIgMzIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJFbmVsX0xvZ29fUHJpbWFyeV9TbWFsbF9SR0IgMSIgY2xpcC1wYXRoPSJ1cmwoI2NsaXAwXzBfNzY4KSI+CjxwYXRoIGlkPSJWZWN0b3IiIGQ9Ik0yNi42MTI4IDEzLjM5MDdIMzEuNDM3NkMzMC44NTkyIDEwLjA1MjYgMjkuMjM1IDcuMDcyNTQgMjYuOTE3NSA0Ljc5ODEyTDIzLjYwOSA4LjE3NTk4QzI1LjA0NzEgOS41ODQxMyAyNi4xMDU4IDExLjM3ODMgMjYuNjEyOCAxMy4zOTA3WiIgZmlsbD0idXJsKCNwYWludDBfbGluZWFyXzBfNzY4KSIvPgo8cGF0aCBpZD0iVmVjdG9yXzIiIGQ9Ik0xNS44MjAyIDQuOTkyODNDMTguODc5OCA0Ljk5MjgzIDIxLjY2MTMgNi4yMzUxMiAyMy42NzgxIDguMjQ0MjRMMjcuMDE1OCA0Ljg5NTUxQzI0LjE0NSAyLjAyODcyIDIwLjE4NCAwLjI1NTg1OCAxNS44MjAyIDAuMjU1ODU4QzE1Ljc3NDEgMC4yNTU4NTggMTUuNzI4MSAwLjI1NjM0IDE1LjY4MjEgMC4yNTY3MzNMMTUuNzIzMyA0Ljk5MzQ0QzE1Ljc1NTYgNC45OTMxNiAxNS43ODc4IDQuOTkyODMgMTUuODIwMiA0Ljk5MjgzWiIgZmlsbD0idXJsKCNwYWludDFfbGluZWFyXzBfNzY4KSIvPgo8cGF0aCBpZD0iVmVjdG9yXzMiIGQ9Ik0xNS44MjAxIDQuOTkyODNWMC4yNTU4NThDMTEuNDAxOCAwLjI1NTg1OCA3LjQwNjc1IDIuMDczMTcgNC41MzY1MyA1LjAwMzJMNy45MDQwNyA4LjMyMzM0QzkuOTE3NjkgNi4yNjc3NyAxMi43MjA0IDQuOTkyODMgMTUuODIwMSA0Ljk5MjgzWiIgZmlsbD0idXJsKCNwYWludDJfbGluZWFyXzBfNzY4KSIvPgo8cGF0aCBpZD0iVmVjdG9yXzQiIGQ9Ik00LjcyMTQ3IDE2LjEyNzlDNC43MjE0NyAxMy4wNTMgNS45NjM4OSAxMC4yNjk0IDcuOTcyMzggOC4yNTQ0MUw0LjYzMzg4IDQuOTA0OTRDMS43NzA5NSA3Ljc3NzE2IDAgMTEuNzQ0OSAwIDE2LjEyNzlDMCAxNi4xNzQyIDAuMDAwNDgwNzMzIDE2LjIyMDMgMC4wMDA4NzM2MzkgMTYuMjY2NEw0LjcyMjA4IDE2LjIyNTFDNC43MjE4MSAxNi4xOTI3IDQuNzIxNDcgMTYuMTYwNCA0LjcyMTQ3IDE2LjEyNzlaIiBmaWxsPSJ1cmwoI3BhaW50M19saW5lYXJfMF83NjgpIi8+CjxwYXRoIGlkPSJWZWN0b3JfNSIgZD0iTTQuNzIxNDcgMTYuMTI3OUgwQzAgMjAuNTYwNyAxLjgxMTM3IDI0LjU2ODkgNC43MzE4MSAyNy40NDg1TDguMDQxMDkgMjQuMDY5OUM1Ljk5MjI0IDIyLjA0OTcgNC43MjE0NyAxOS4yMzc4IDQuNzIxNDcgMTYuMTI3OVoiIGZpbGw9InVybCgjcGFpbnQ0X2xpbmVhcl8wXzc2OCkiLz4KPHBhdGggaWQ9IlZlY3Rvcl82IiBkPSJNMTUuODIwMSAyNy4yNjNDMTIuNzU1MyAyNy4yNjMgOS45ODA3OSAyNi4wMTY1IDcuOTcyMzcgMjQuMDAxNEw0LjYzMzg3IDI3LjM1MDlDNy40OTY2OCAzMC4yMjMyIDExLjQ1MTUgMzIgMTUuODIwMSAzMkMxNS44NjYyIDMyIDE1LjkxMjIgMzEuOTk5NyAxNS45NTgyIDMxLjk5OTNMMTUuOTE3IDI3LjI2MjNDMTUuODg0NyAyNy4yNjI2IDE1Ljg1MjUgMjcuMjYzIDE1LjgyMDEgMjcuMjYzWiIgZmlsbD0idXJsKCNwYWludDVfbGluZWFyXzBfNzY4KSIvPgo8cGF0aCBpZD0iVmVjdG9yXzciIGQ9Ik0yNC42MjU1IDIyLjkwNzFDMjIuNTk2NSAyNS41NTU4IDE5LjQwNzEgMjcuMjYzIDE1LjgyMDEgMjcuMjYzVjMyQzIwLjkzMyAzMiAyNS40NzkzIDI5LjU2NjUgMjguMzcxMyAyNS43OTFMMjQuNjI1NSAyMi45MDcxWiIgZmlsbD0idXJsKCNwYWludDZfbGluZWFyXzBfNzY4KSIvPgo8cGF0aCBpZD0iVmVjdG9yXzgiIGQ9Ik0zMS40Mzc2IDEzLjM5MDdIMTQuOTEyNVYxOC4xMjc2SDMxLjQzNzZWMTMuMzkwN1oiIGZpbGw9IiNCMkIyQjIiLz4KPC9nPgo8ZGVmcz4KPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDBfbGluZWFyXzBfNzY4IiB4MT0iMjUuNjY0OCIgeTE9IjYuNDE1NTUiIHgyPSIyOS4xODIxIiB5Mj0iMTMuMTA4NCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjRUMyNjAzIi8+CjxzdG9wIG9mZnNldD0iMC45OTg3NDIiIHN0b3AtY29sb3I9IiNFNjE0MDAiLz4KPC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDFfbGluZWFyXzBfNzY4IiB4MT0iMTYuMDAyNiIgeTE9IjIuMDE4MzEiIHgyPSIyNS40MTkzIiB5Mj0iNi4wNTM3OSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjRUUyQzA0Ii8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0VDMjYwMyIvPgo8L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9InBhaW50Ml9saW5lYXJfMF83NjgiIHgxPSIxNS42MTkiIHkxPSIxLjkxMjA5IiB4Mj0iNi4yNDY2MyIgeTI9IjYuMjIwMTciIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KPHN0b3Agc3RvcC1jb2xvcj0iI0VFMkMwNCIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNGMzM5MDciLz4KPC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDNfbGluZWFyXzBfNzY4IiB4MT0iNS43NzYwMSIgeTE9IjYuNDcyMzciIHgyPSIxLjg0NTk5IiB5Mj0iMTUuNzE4NyIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjRjMzOTA3Ii8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0Y3NDUwOSIvPgo8L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9InBhaW50NF9saW5lYXJfMF83NjgiIHgxPSIxLjc5NTI3IiB5MT0iMTYuMzg1IiB4Mj0iNS45MDgxMyIgeTI9IjI2LjEzMjUiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KPHN0b3Agc3RvcC1jb2xvcj0iI0Y3NDUwOSIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNGQzUzMEQiLz4KPC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDVfbGluZWFyXzBfNzY4IiB4MT0iNi4xMTc2IiB5MT0iMjYuMzExOCIgeDI9IjE1LjU3ODQiIHkyPSIzMC4wMjkzIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CjxzdG9wIHN0b3AtY29sb3I9IiNGQzUzMEQiLz4KPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRkY1OTBFIi8+CjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0icGFpbnQ2X2xpbmVhcl8wXzc2OCIgeDE9IjE2LjM5MDQiIHkxPSIzMi4zODQyIiB4Mj0iMjUuMDE5MSIgeTI9IjIzLjcxOTUiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KPHN0b3Agb2Zmc2V0PSIwLjI3IiBzdG9wLWNvbG9yPSIjRkY1OTBFIi8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0ZGNTkwRSIvPgo8L2xpbmVhckdyYWRpZW50Pgo8Y2xpcFBhdGggaWQ9ImNsaXAwXzBfNzY4Ij4KPHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiBmaWxsPSJ3aGl0ZSIvPgo8L2NsaXBQYXRoPgo8L2RlZnM+Cjwvc3ZnPgo=" alt="Enel">
+      <h1 class="entry__title">Hero carousel</h1>
+      <p class="entry__lead">Scegli come vedere la demo.</p>
+      <a class="entry__option" href="?motion=full">
+        <span class="entry__name">Animazioni attive</span>
+        <span class="entry__desc">Esperienza completa: invito allo swipe e movimento delle card.</span>
+        <img class="entry__arrow" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjEyLjgiIGhlaWdodD0iMTIuOCIgdmlld0JveD0iMCAwIDEyLjggMTIuOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9ImFycm93X2ZvcndhcmRfaW9zIj4KPG1hc2sgaWQ9Im1hc2swXzBfMTY3IiBzdHlsZT0ibWFzay10eXBlOmFscGhhIiBtYXNrVW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4PSIwIiB5PSIwIiB3aWR0aD0iMTMiIGhlaWdodD0iMTMiPgo8cmVjdCBpZD0iQm91bmRpbmcgYm94IiB3aWR0aD0iMTIuOCIgaGVpZ2h0PSIxMi44IiBmaWxsPSIjRDlEOUQ5Ii8+CjwvbWFzaz4KPGcgbWFzaz0idXJsKCNtYXNrMF8wXzE2NykiPgo8cGF0aCBpZD0idmVjdG9yIiBkPSJNMy44MjY2NyAxMS4yNEMzLjY4NDQ0IDExLjA5NzggMy42MTMzMyAxMC45MzMzIDMuNjEzMzMgMTAuNzQ2N0MzLjYxMzMzIDEwLjU2IDMuNjg0NDQgMTAuMzk1NiAzLjgyNjY3IDEwLjI1MzNMNy42OCA2LjRMMy44MTMzMyAyLjUzMzMzQzMuNjggMi40IDMuNjEzMzMgMi4yNCAzLjYxMzMzIDIuMDUzMzNDMy42MTMzMyAxLjg2NjY3IDMuNjg0NDQgMS43MDIyMiAzLjgyNjY3IDEuNTZDMy45NiAxLjQyNjY3IDQuMTIyMjIgMS4zNiA0LjMxMzMzIDEuMzZDNC41MDQ0NCAxLjM2IDQuNjY2NjcgMS40MjY2NyA0LjggMS41Nkw5LjI0IDZDOS4zMDIyMiA2LjA2MjIyIDkuMzQ2NjcgNi4xMjY2NyA5LjM3MzMzIDYuMTkzMzNDOS40IDYuMjYgOS40MTMzMyA2LjMyODg5IDkuNDEzMzMgNi40QzkuNDEzMzMgNi40NzExMSA5LjQgNi41NCA5LjM3MzMzIDYuNjA2NjdDOS4zNDY2NyA2LjY3MzMzIDkuMzAyMjIgNi43Mzc3OCA5LjI0IDYuOEw0Ljc4NjY3IDExLjI1MzNDNC42NDQ0NCAxMS4zOTU2IDQuNDgyMjIgMTEuNDYyMiA0LjMgMTEuNDUzM0M0LjExNzc4IDExLjQ0NDQgMy45NiAxMS4zNzMzIDMuODI2NjcgMTEuMjRaIiBmaWxsPSIjMjcyQzM0Ii8+CjwvZz4KPC9nPgo8L3N2Zz4K" alt="">
+      </a>
+      <a class="entry__option" href="?motion=reduce">
+        <span class="entry__name">Movimento ridotto</span>
+        <span class="entry__desc">Come la vede chi ha attivato «Riduci movimento» nel sistema: nessuna animazione, cambi di card istantanei.</span>
+        <img class="entry__arrow" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjEyLjgiIGhlaWdodD0iMTIuOCIgdmlld0JveD0iMCAwIDEyLjggMTIuOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9ImFycm93X2ZvcndhcmRfaW9zIj4KPG1hc2sgaWQ9Im1hc2swXzBfMTY3IiBzdHlsZT0ibWFzay10eXBlOmFscGhhIiBtYXNrVW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4PSIwIiB5PSIwIiB3aWR0aD0iMTMiIGhlaWdodD0iMTMiPgo8cmVjdCBpZD0iQm91bmRpbmcgYm94IiB3aWR0aD0iMTIuOCIgaGVpZ2h0PSIxMi44IiBmaWxsPSIjRDlEOUQ5Ii8+CjwvbWFzaz4KPGcgbWFzaz0idXJsKCNtYXNrMF8wXzE2NykiPgo8cGF0aCBpZD0idmVjdG9yIiBkPSJNMy44MjY2NyAxMS4yNEMzLjY4NDQ0IDExLjA5NzggMy42MTMzMyAxMC45MzMzIDMuNjEzMzMgMTAuNzQ2N0MzLjYxMzMzIDEwLjU2IDMuNjg0NDQgMTAuMzk1NiAzLjgyNjY3IDEwLjI1MzNMNy42OCA2LjRMMy44MTMzMyAyLjUzMzMzQzMuNjggMi40IDMuNjEzMzMgMi4yNCAzLjYxMzMzIDIuMDUzMzNDMy42MTMzMyAxLjg2NjY3IDMuNjg0NDQgMS43MDIyMiAzLjgyNjY3IDEuNTZDMy45NiAxLjQyNjY3IDQuMTIyMjIgMS4zNiA0LjMxMzMzIDEuMzZDNC41MDQ0NCAxLjM2IDQuNjY2NjcgMS40MjY2NyA0LjggMS41Nkw5LjI0IDZDOS4zMDIyMiA2LjA2MjIyIDkuMzQ2NjcgNi4xMjY2NyA5LjM3MzMzIDYuMTkzMzNDOS40IDYuMjYgOS40MTMzMyA2LjMyODg5IDkuNDEzMzMgNi40QzkuNDEzMzMgNi40NzExMSA5LjQgNi41NCA5LjM3MzMzIDYuNjA2NjdDOS4zNDY2NyA2LjY3MzMzIDkuMzAyMjIgNi43Mzc3OCA5LjI0IDYuOEw0Ljc4NjY3IDExLjI1MzNDNC42NDQ0NCAxMS4zOTU2IDQuNDgyMjIgMTEuNDYyMiA0LjMgMTEuNDUzM0M0LjExNzc4IDExLjQ0NDQgMy45NiAxMS4zNzMzIDMuODI2NjcgMTEuMjRaIiBmaWxsPSIjMjcyQzM0Ii8+CjwvZz4KPC9nPgo8L3N2Zz4K" alt="">
+      </a>
+    </div>
+  </div>
   <a class="skip-link" href="#dopo-offerte" data-site-skip>Salta le offerte</a>
   <header class="site-header" data-site-header hidden>
     <div class="platform-menu">
@@ -1636,10 +1687,13 @@ const CARDS = [
 
 // ---------------------------------------------------------------------------
 
-// ?motion=reduce previews the reduced-motion experience without changing the OS setting
-const forceReducedMotion = new URLSearchParams(window.location.search).get('motion') === 'reduce';
-if (forceReducedMotion) document.documentElement.setAttribute('data-reduced-motion', '');
-const reducedMotion = forceReducedMotion ? { matches: true } : window.matchMedia('(prefers-reduced-motion: reduce)');
+// Demo entry: ?motion=full or ?motion=reduce opens the demo in that mode, whatever the OS setting;
+// without it the entry screen lets the viewer choose.
+const motionMode = new URLSearchParams(window.location.search).get('motion');
+if (motionMode === 'reduce') document.documentElement.setAttribute('data-reduced-motion', '');
+const reducedMotion = motionMode === 'reduce' ? { matches: true }
+  : motionMode === 'full' ? { matches: false }
+    : window.matchMedia('(prefers-reduced-motion: reduce)');
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
@@ -2797,7 +2851,11 @@ class Deck {
   new Deck(root);
 }
 
-initDeck();
+if (motionMode === 'full' || motionMode === 'reduce') initDeck();
+else {
+  document.querySelector('[data-site-skip]').hidden = true;
+  document.querySelector('[data-entry]').hidden = false;
+}
 
 </script>
 </body>
