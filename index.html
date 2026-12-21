@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Enel – Hero carousel</title>
+  
   <style>/* All visual values below are taken from the Figma frames:
    Hero_Banner 3387:173944 (cards 3387:173965 → 3387:173970, final state),
    3643:262712 (State A photo composition) and 3674:264235 (carousel
@@ -1433,7 +1434,7 @@ body[data-version="mobile"] .deck__bullet--active {
 .a-head { width: 100%; display: flex; flex-direction: column; gap: 8px; }
 .a-head--wide { gap: 12px; }
 .a-head__title { font-size: 24px; line-height: 34px; font-weight: 700; letter-spacing: 0.4px; }
-.a-head__desc { font-size: 14px; line-height: 21px; font-weight: 700; }
+.a-head__desc { position: relative; top: -2px; font-size: 14px; line-height: 21px; font-weight: 700; } /* matches the glyph position rendered by Figma */
 
 .a-main { width: 100%; display: flex; flex-direction: column; gap: 24px; }
 .a-offer { width: 100%; display: flex; flex-direction: column; gap: 24px; }
@@ -1497,10 +1498,10 @@ body[data-version="mobile"] .deck__bullet--active {
   gap: 8px;
 }
 .a-price__left { flex: 1 0 0; min-width: 1px; display: flex; align-items: center; gap: 12px; }
-.a-price__icon { display: flex; flex-shrink: 0; filter: drop-shadow(0 2px 4px #f06292); }
-.a-price__icon img, .a-price__icon svg { display: block; flex-shrink: 0; width: 24px; height: 24px; overflow: visible; }
-.a-price__icon svg [clip-path] { clip-path: none; } /* the vector's own glow must not be cut at the 24px frame */
-.a-price__icon--narrow { width: 16px; }
+.a-price__icon { display: flex; flex-shrink: 0; justify-content: center; filter: drop-shadow(0 2px 4px #f9bed2); } /* Figma icon effect: y 2, blur 8 */
+.a-price__icon img, .a-price__icon svg { display: block; flex-shrink: 0; width: 24px; height: 24px; }
+.a-price__icon svg [filter] { filter: none; } /* the export bakes the same glow into the vector, clipped to 24px: use the CSS one only */
+.a-price__icon--narrow { width: 16px; } /* the 24px icon overflows 4px per side, as in Figma */
 .a-price__title { padding-bottom: 2px; }
 .a-price__name { font-size: 24px; line-height: 24px; font-weight: 700; white-space: nowrap; }
 .a-price__product { display: flex; flex-direction: column; }
@@ -1513,6 +1514,7 @@ body[data-version="mobile"] .deck__bullet--active {
 .a-amount__unit { font-size: 12px; line-height: 14px; }
 .a-amount__unit--giga { font-size: 14px; line-height: 14px; }
 .a-price__old { display: flex; align-items: flex-end; gap: 4px; color: #f7f8fb; white-space: nowrap; font-size: 12px; line-height: 12px; }
+.a-price__old:has(> s, > .a-included__kwh) { height: 11px; } /* Figma rounds the trimmed 16px cap box to 11px */
 .a-price__old s, .a-included__kwh { font-size: 16px; line-height: 16px; font-weight: 700; letter-spacing: 0.4px; text-decoration-skip-ink: none; }
 .a-price__old b { font-weight: 700; }
 .a-price__fixed { display: flex; align-items: center; gap: 4px; white-space: nowrap; font-size: 12px; line-height: 13px; }
@@ -3295,8 +3297,8 @@ function aActionsTemplate(i) {
     </div>`;
 }
 
-// The exported icon SVGs carry their glow but clip it to the 24px frame (clip-path + <img> viewport), which
-// shows up as a hard square. Inlining them (unchanged) lets CSS lift the clip so the glow fades out as in Figma.
+// The exported icon SVGs bake the Figma glow into the vector, clipped to the 24px frame (a hard square once
+// rendered). Inlining them (unchanged) lets CSS drop that copy and apply the glow on the wrapper instead.
 async function inlineAIcons(stage) {
   const cache = new Map();
   let n = 0;
@@ -3378,5 +3380,6 @@ if (motionMode === 'full' || motionMode === 'reduce') {
   document.querySelector('[data-site-skip]').hidden = true;
   document.querySelector('[data-entry]').hidden = false;
 }
-</script></body>
+</script>
+</body>
 </html>
