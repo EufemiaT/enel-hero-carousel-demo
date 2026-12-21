@@ -4,8 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Enel – Hero carousel</title>
-  <style>
-/* All visual values below are taken from the Figma frames:
+  <style>/* All visual values below are taken from the Figma frames:
    Hero_Banner 3387:173944 (cards 3387:173965 → 3387:173970, final state),
    3643:262712 (State A photo composition) and 3674:264235 (carousel
    "versione B": focused card 323 × 634, side cards 470 tall, background ring). */
@@ -1404,46 +1403,18 @@ body[data-version="mobile"] .deck__bullet--active {
 .ph-line--short { width: 40%; }
 
 /* ---------------------------------------------------------------------------
-   Versione A · Figma "ROOM CRO – Enel.it Sprint 11" 4025:53765 (A1 … A7 variante, 375 frame).
-   Cards side by side on a scroll-snap track, next card peeking from the right, pagination below. */
-.hero-a {
-  --a-card-w: calc(min(100vw, 390px) - 45px); /* 330 on the 375 frame */
+   Versione A · Figma "ROOM CRO – Enel.it Sprint 11" 4025:53765 (A1 … A7 variante).
+   Same deck as versione B (structure, navigation on top, motion); only the card UI changes. */
+.deck--a {
   --a-white-line: #ffffff80;
   --a-glass: linear-gradient(0deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.02) 100.37%), linear-gradient(180deg, rgba(211, 19, 90, 0) 0%, rgba(211, 19, 90, 0.5) 23.67%);
-  position: relative;
-  max-width: 390px;
-  margin: 0 auto;
-  overflow-x: clip;
+}
+.deck--a .slide {
+  border-radius: 16px;
   font-family: var(--font);
   color: #fff;
 }
-.hero-a p, .hero-a h2 { margin: 0; }
-.hero-a__track {
-  display: flex;
-  align-items: flex-start;
-  gap: 16px;
-  padding: 0 calc(100% - 16px - var(--a-card-w)) 0 16px; /* the last card can snap to the start too */
-  overflow-x: auto;
-  overflow-y: hidden;
-  scroll-snap-type: x mandatory;
-  scroll-padding-inline: 16px;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-}
-.hero-a__track::-webkit-scrollbar { display: none; }
-.a-card {
-  position: relative;
-  flex: 0 0 var(--a-card-w);
-  min-width: 0;
-  height: var(--a-h, auto);
-  overflow: clip;
-  border-radius: 0 0 16px 16px;
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
-}
-.hero-a[data-a-animated] .a-card { transition: height var(--a-duration) var(--a-easing); }
-.hero-a[data-a-jumping] .a-card { scroll-snap-stop: normal; }
+:where(.deck--a .slide) :where(p, h2) { margin: 0; }
 .a-card__body {
   min-height: 100%;
   padding: 0 16px;
@@ -1643,44 +1614,6 @@ body[data-version="mobile"] .deck__bullet--active {
 .a-ring { position: relative; flex-shrink: 0; width: 318.36px; height: 219.999px; pointer-events: none; }
 .a-ring img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; }
 
-/* pagination (Aura): arrows + pill with the long active indicator */
-.hero-a__pagination {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 8px;
-  margin: 24px 16px 0;
-}
-.a-arrow {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: #fff;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.a-arrow img { display: block; width: 16px; height: 16px; }
-.a-arrow:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
-.a-bullets {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 32px;
-  padding: 0 12px;
-  border-radius: 320px;
-  background: #fff;
-}
-.a-bullet { position: relative; width: 16px; height: 16px; flex-shrink: 0; }
-.a-bullet img { position: absolute; inset: -75%; display: block; width: 250%; height: 250%; max-width: none; }
-.a-bullet--active { width: 40px; padding: 4px; }
-.a-bullet--active::before { content: ""; display: block; width: 32px; height: 8px; border-radius: 16px; background: #1c1e20; }
-.a-bullet--active img { display: none; }
-
 /* Demo entry: two ways in (full motion / reduced motion). Not part of the hero design. */
 .entry {
   min-height: 100svh;
@@ -1748,8 +1681,8 @@ body[data-version="mobile"] .deck__bullet--active {
 .demo-switch__option[aria-current="page"] { background: #fff; color: #131416; }
 .demo-switch__option:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 body[data-has-demo-switch] { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
-
 </style>
+  
 </head>
 <body data-version="mobile">
   <div class="entry" data-entry hidden>
@@ -1761,7 +1694,7 @@ body[data-has-demo-switch] { padding-bottom: calc(72px + env(safe-area-inset-bot
         <h2 class="entry__group-title" id="entry-a">Versione A</h2>
         <a class="entry__option" href="?versione=a&amp;motion=full">
           <span class="entry__name">Animazioni attive</span>
-          <span class="entry__desc">Esperienza completa: invito allo swipe e scorrimento delle card.</span>
+          <span class="entry__desc">Esperienza completa: invito allo swipe e movimento delle card.</span>
           <img class="entry__arrow" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjEyLjgiIGhlaWdodD0iMTIuOCIgdmlld0JveD0iMCAwIDEyLjggMTIuOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9ImFycm93X2ZvcndhcmRfaW9zIj4KPG1hc2sgaWQ9Im1hc2swXzBfMTY3IiBzdHlsZT0ibWFzay10eXBlOmFscGhhIiBtYXNrVW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4PSIwIiB5PSIwIiB3aWR0aD0iMTMiIGhlaWdodD0iMTMiPgo8cmVjdCBpZD0iQm91bmRpbmcgYm94IiB3aWR0aD0iMTIuOCIgaGVpZ2h0PSIxMi44IiBmaWxsPSIjRDlEOUQ5Ii8+CjwvbWFzaz4KPGcgbWFzaz0idXJsKCNtYXNrMF8wXzE2NykiPgo8cGF0aCBpZD0idmVjdG9yIiBkPSJNMy44MjY2NyAxMS4yNEMzLjY4NDQ0IDExLjA5NzggMy42MTMzMyAxMC45MzMzIDMuNjEzMzMgMTAuNzQ2N0MzLjYxMzMzIDEwLjU2IDMuNjg0NDQgMTAuMzk1NiAzLjgyNjY3IDEwLjI1MzNMNy42OCA2LjRMMy44MTMzMyAyLjUzMzMzQzMuNjggMi40IDMuNjEzMzMgMi4yNCAzLjYxMzMzIDIuMDUzMzNDMy42MTMzMyAxLjg2NjY3IDMuNjg0NDQgMS43MDIyMiAzLjgyNjY3IDEuNTZDMy45NiAxLjQyNjY3IDQuMTIyMjIgMS4zNiA0LjMxMzMzIDEuMzZDNC41MDQ0NCAxLjM2IDQuNjY2NjcgMS40MjY2NyA0LjggMS41Nkw5LjI0IDZDOS4zMDIyMiA2LjA2MjIyIDkuMzQ2NjcgNi4xMjY2NyA5LjM3MzMzIDYuMTkzMzNDOS40IDYuMjYgOS40MTMzMyA2LjMyODg5IDkuNDEzMzMgNi40QzkuNDEzMzMgNi40NzExMSA5LjQgNi41NCA5LjM3MzMzIDYuNjA2NjdDOS4zNDY2NyA2LjY3MzMzIDkuMzAyMjIgNi43Mzc3OCA5LjI0IDYuOEw0Ljc4NjY3IDExLjI1MzNDNC42NDQ0NCAxMS4zOTU2IDQuNDgyMjIgMTEuNDYyMiA0LjMgMTEuNDUzM0M0LjExNzc4IDExLjQ0NDQgMy45NiAxMS4zNzMzIDMuODI2NjcgMTEuMjRaIiBmaWxsPSIjMjcyQzM0Ii8+CjwvZz4KPC9nPgo8L3N2Zz4K" alt="">
         </a>
         <a class="entry__option" href="?versione=a&amp;motion=reduce">
@@ -1811,16 +1744,6 @@ body[data-has-demo-switch] { padding-bottom: calc(72px + env(safe-area-inset-bot
     <div class="deck__stage" data-deck-stage></div>
     <p class="sr-only" aria-live="polite" aria-atomic="true" data-deck-live></p>
   </section>
-  <section class="hero-a" aria-roledescription="carousel" aria-label="Offerte Enel" data-hero-a hidden>
-    <h1 class="sr-only">Offerte Enel</h1>
-    <div class="hero-a__track" data-a-track></div>
-    <nav class="hero-a__pagination" aria-label="Navigazione offerte">
-      <button class="a-arrow" type="button" aria-label="Offerta precedente" data-a-prev><img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE2IiBoZWlnaHQ9IjE2IiB2aWV3Qm94PSIwIDAgMTYgMTYiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJhcnJvd19iYWNrX2lvc19uZXciPgo8bWFzayBpZD0ibWFzazBfMF8xMzciIHN0eWxlPSJtYXNrLXR5cGU6YWxwaGEiIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiI+CjxyZWN0IGlkPSJCb3VuZGluZyBib3giIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgZmlsbD0iI0Q5RDlEOSIvPgo8L21hc2s+CjxnIG1hc2s9InVybCgjbWFzazBfMF8xMzcpIj4KPHBhdGggaWQ9InZlY3RvciIgZD0iTTEwLjAxNjcgMTQuMDVMNC40NjY2NyA4LjVDNC4zODg4OSA4LjQyMjIyIDQuMzMzMzMgOC4zNDE2NyA0LjMgOC4yNTgzM0M0LjI2NjY3IDguMTc1IDQuMjUgOC4wODg4OSA0LjI1IDhDNC4yNSA3LjkxMTExIDQuMjY2NjcgNy44MjUgNC4zIDcuNzQxNjdDNC4zMzMzMyA3LjY1ODMzIDQuMzg4ODkgNy41Nzc3OCA0LjQ2NjY3IDcuNUwxMC4wMzMzIDEuOTMzMzNDMTAuMiAxLjc2NjY3IDEwLjQwMjggMS42ODMzMyAxMC42NDE3IDEuNjgzMzNDMTAuODgwNiAxLjY4MzMzIDExLjA4MzMgMS43NzIyMiAxMS4yNSAxLjk1QzExLjQyNzggMi4xMTY2NyAxMS41MTExIDIuMzIyMjIgMTEuNSAyLjU2NjY3QzExLjQ4ODkgMi44MTExMSAxMS40IDMuMDE2NjcgMTEuMjMzMyAzLjE4MzMzTDYuNDE2NjcgOEwxMS4yNSAxMi44MzMzQzExLjQwNTYgMTIuOTg4OSAxMS40ODMzIDEzLjE5MTcgMTEuNDgzMyAxMy40NDE3QzExLjQ4MzMgMTMuNjkxNyAxMS40MDU2IDEzLjg5NDQgMTEuMjUgMTQuMDVDMTEuMDgzMyAxNC4yMTY3IDEwLjg3NzggMTQuMyAxMC42MzMzIDE0LjNDMTAuMzg4OSAxNC4zIDEwLjE4MzMgMTQuMjE2NyAxMC4wMTY3IDE0LjA1WiIgZmlsbD0iIzI3MkMzNCIvPgo8L2c+CjwvZz4KPC9zdmc+Cg==" alt=""></button>
-      <span class="a-bullets" aria-hidden="true" data-a-bullets></span>
-      <button class="a-arrow" type="button" aria-label="Offerta successiva" data-a-next><img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE2IiBoZWlnaHQ9IjE2IiB2aWV3Qm94PSIwIDAgMTYgMTYiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJhcnJvd19mb3J3YXJkX2lvcyI+CjxtYXNrIGlkPSJtYXNrMF8wXzEyNSIgc3R5bGU9Im1hc2stdHlwZTphbHBoYSIgbWFza1VuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeD0iMCIgeT0iMCIgd2lkdGg9IjE2IiBoZWlnaHQ9IjE2Ij4KPHJlY3QgaWQ9IkJvdW5kaW5nIGJveCIgd2lkdGg9IjE2IiBoZWlnaHQ9IjE2IiBmaWxsPSIjRDlEOUQ5Ii8+CjwvbWFzaz4KPGcgbWFzaz0idXJsKCNtYXNrMF8wXzEyNSkiPgo8cGF0aCBpZD0idmVjdG9yIiBkPSJNNC43ODMzMyAxNC4wNUM0LjYwNTU2IDEzLjg3MjIgNC41MTY2NyAxMy42NjY3IDQuNTE2NjcgMTMuNDMzM0M0LjUxNjY3IDEzLjIgNC42MDU1NiAxMi45OTQ0IDQuNzgzMzMgMTIuODE2N0w5LjYgOEw0Ljc2NjY3IDMuMTY2NjdDNC42IDMgNC41MTY2NyAyLjggNC41MTY2NyAyLjU2NjY3QzQuNTE2NjcgMi4zMzMzMyA0LjYwNTU2IDIuMTI3NzggNC43ODMzMyAxLjk1QzQuOTUgMS43ODMzMyA1LjE1Mjc4IDEuNyA1LjM5MTY3IDEuN0M1LjYzMDU2IDEuNyA1LjgzMzMzIDEuNzgzMzMgNiAxLjk1TDExLjU1IDcuNUMxMS42Mjc4IDcuNTc3NzggMTEuNjgzMyA3LjY1ODMzIDExLjcxNjcgNy43NDE2N0MxMS43NSA3LjgyNSAxMS43NjY3IDcuOTExMTEgMTEuNzY2NyA4QzExLjc2NjcgOC4wODg4OSAxMS43NSA4LjE3NSAxMS43MTY3IDguMjU4MzNDMTEuNjgzMyA4LjM0MTY3IDExLjYyNzggOC40MjIyMiAxMS41NSA4LjVMNS45ODMzMyAxNC4wNjY3QzUuODA1NTYgMTQuMjQ0NCA1LjYwMjc4IDE0LjMyNzggNS4zNzUgMTQuMzE2N0M1LjE0NzIyIDE0LjMwNTYgNC45NSAxNC4yMTY3IDQuNzgzMzMgMTQuMDVaIiBmaWxsPSIjMjcyQzM0Ii8+CjwvZz4KPC9nPgo8L3N2Zz4K" alt=""></button>
-    </nav>
-    <p class="sr-only" aria-live="polite" aria-atomic="true" data-a-live></p>
-  </section>
   <section class="page-content" id="dopo-offerte" tabindex="-1" aria-labelledby="page-content-title" data-page-content hidden>
     <h2 id="page-content-title">Scopri il mondo Enel</h2>
     <p>Contenuto segnaposto della pagina. Qui proseguono le sezioni che seguono l’hero: servizi, vantaggi per i clienti, assistenza e domande frequenti.</p>
@@ -1838,8 +1761,7 @@ body[data-has-demo-switch] { padding-bottom: calc(72px + env(safe-area-inset-bot
     <a class="demo-switch__option" href="?motion=full" data-motion="full">Animazioni</a>
     <a class="demo-switch__option" href="?motion=reduce" data-motion="reduce">Movimento ridotto</a>
   </nav>
-<script type="module">
-/* ==========================================================================
+<script type="module">/* ==========================================================================
    Enel hero carousel · every card plays "photo → content" when it is focused
    Motion parameters only — every visual value lives in styles.css (Figma).
    ========================================================================== */
@@ -2814,8 +2736,9 @@ function deckCardTemplate(card, i, total) {
 }
 
 class Deck {
-  constructor(root) {
+  constructor(root, items) {
     this.root = root;
+    this.items = items;
     this.stage = root.querySelector('[data-deck-stage]');
     this.slides = [...this.stage.querySelectorAll('[data-slide]')];
     this.cards = this.slides.map((s) => s.querySelector('[data-deck-card]'));
@@ -2838,6 +2761,7 @@ class Deck {
     this.prevBtn.addEventListener('click', () => this.go(-1));
     this.nextBtn.addEventListener('click', () => this.go(1));
     root.addEventListener('keydown', (e) => {
+      if (e.target.closest('[role="switch"]')) return;
       if (e.key === 'ArrowLeft') this.go(-1);
       else if (e.key === 'ArrowRight') this.go(1);
       else return;
@@ -3060,7 +2984,7 @@ class Deck {
       bullet.className = i === this.index ? 'deck__bullet deck__bullet--active' : 'deck__bullet';
       return bullet;
     }));
-    if (announce) this.live.textContent = `Offerta ${this.index + 1} di ${n}: ${CARDS[this.index].title}`;
+    if (announce) this.live.textContent = `Offerta ${this.index + 1} di ${n}: ${this.items[this.index].title}`;
   }
 
   // Horizontal swipe on the top card (vertical page scroll stays native: touch-action: pan-y).
@@ -3184,24 +3108,32 @@ class Deck {
   }
 }
 
- async function initDeck() {
+// Versione B: deck cards; versione A: same deck (structure, navigation, motion), cards with the A UI.
+async function initDeck(version) {
   document.querySelector('[data-site-header]').hidden = false;
   document.querySelector('[data-page-content]').hidden = false;
   const root = document.querySelector('[data-deck]');
   root.hidden = false;
   const stage = root.querySelector('[data-deck-stage]');
-  stage.innerHTML = CARDS.map((c, i) => deckCardTemplate(c, i, CARDS.length)).join('');
+  const items = version === 'a' ? A_CARDS : CARDS;
+  if (version === 'a') {
+    root.classList.add('deck--a');
+    stage.innerHTML = A_CARDS.map((c, i) => aCardTemplate(c, i, A_CARDS.length)).join('');
+    stage.querySelectorAll('[data-a-bg]').forEach((bg, i) => { bg.style.backgroundImage = aBackground(A_CARDS[i]); });
+    bindACardControls(stage);
+  } else {
+    stage.innerHTML = CARDS.map((c, i) => deckCardTemplate(c, i, CARDS.length)).join('');
+  }
   // card heights are measured from the text: wait for the brand font (all weights) first
   await (document.fonts
     ? Promise.all([400, 700, 900].map((w) => document.fonts.load(`${w} 16px "Roobert ENEL"`))).catch(() => {}).then(() => document.fonts.ready)
     : Promise.resolve());
-  new Deck(root);
+  new Deck(root, items);
 }
 
 // ---------------------------------------------------------------------------
 // Versione A · Figma "ROOM CRO – Enel.it Sprint 11" 4025:53765 (A1 … A7 variante).
-// Cards side by side on a scroll-snap track (the next one peeks from the right), Aura pagination
-// below. Same interaction hint as the deck: peek & bounce of the whole track.
+// Shown in the same deck as versione B (see initDeck): only the card UI changes.
 
 const A_ASSETS = {
   lighting: 'data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiB2aWV3Qm94PSIwIDAgMjQgMjQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJMaWdodGluZyIgY2xpcC1wYXRoPSJ1cmwoI2NsaXAwXzBfNTY2KSI+CjxnIGlkPSJWZWN0b3IiIGZpbHRlcj0idXJsKCNmaWx0ZXIwX2RfMF81NjYpIj4KPHBhdGggZD0iTTEzLjY4ODggMjMuOTYxM0gxMC4zODU2QzkuMDMwNzEgMjMuOTYxMyA3LjkzMzk0IDIyLjg2NDUgNy45MzM5NCAyMS41MDk3SDkuNTIxMDRDOS41MjEwNCAyMS45ODcxIDkuOTA4MTMgMjIuMzYxMyAxMC4zNzI3IDIyLjM2MTNIMTMuNjc1OUMxNC4xNTMzIDIyLjM2MTMgMTQuNTI3NSAyMS45NzQyIDE0LjUyNzUgMjEuNTA5N1YyMC42NTgxSDguNzIxMDRDOC4yODIzMyAyMC42NTgxIDcuOTIxMDQgMjAuMjk2OCA3LjkyMTA0IDE5Ljg1ODFWMTcuMkMzLjQ2OTQyIDE0Ljk0MTkgMS42ODg3OCA5LjQ4Mzg4IDMuOTQ2ODQgNS4wMzIyN0M2LjIwNDkxIDAuNTgwNjU3IDExLjY2MyAtMS4xOTk5OSAxNi4xMTQ2IDEuMDU4MDhDMjAuNTY2MiAzLjMxNjE0IDIyLjM0NjggOC43NzQyMSAyMC4wODg4IDEzLjIyNThDMTkuMjI0MyAxNC45NDE5IDE3LjgzMDcgMTYuMzIyNiAxNi4xMTQ2IDE3LjJWMTguMjA2NUgxNC41Mjc1VjE2LjY5NjhDMTQuNTI3NSAxNi4zNzQyIDE0LjcyMSAxNi4wOTAzIDE1LjAwNDkgMTUuOTc0MkMxOC43ODU2IDE0LjMyMjYgMjAuNTAxNyA5LjkzNTUgMTguODYzIDYuMTU0ODVDMTcuMjExNCAyLjM3NDIxIDEyLjgyNDMgMC42NTgwNzcgOS4wNDM2MiAyLjI5Njc5QzUuMjYyOTcgMy45MzU1IDMuNTU5NzUgOC4zNDg0IDUuMTk4NDYgMTIuMTE2MUM1Ljk0Njg0IDEzLjg0NTIgNy4zMjc0OSAxNS4yMTI5IDkuMDU2NTIgMTUuOTc0MkM5LjM0MDM5IDE2LjEwMzIgOS41MzM5NCAxNi4zODcxIDkuNTMzOTQgMTYuNjk2OFYxOS4wNzFIMTUuMzQwNEMxNS43NzkxIDE5LjA3MSAxNi4xNDA0IDE5LjQzMjMgMTYuMTQwNCAxOS44NzFWMjEuNTIyNkMxNi4xMjc1IDIyLjg2NDUgMTUuMDQzNiAyMy45NjEzIDEzLjY4ODggMjMuOTYxM1oiIGZpbGw9IndoaXRlIi8+CjwvZz4KPC9nPgo8ZGVmcz4KPGZpbHRlciBpZD0iZmlsdGVyMF9kXzBfNTY2IiB4PSItNS4wMzIyNiIgeT0iLTUuOTIxMDIiIHdpZHRoPSIzNC4xMDAxIiBoZWlnaHQ9IjM5Ljg4MjMiIGZpbHRlclVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgY29sb3ItaW50ZXJwb2xhdGlvbi1maWx0ZXJzPSJzUkdCIj4KPGZlRmxvb2QgZmxvb2Qtb3BhY2l0eT0iMCIgcmVzdWx0PSJCYWNrZ3JvdW5kSW1hZ2VGaXgiLz4KPGZlQ29sb3JNYXRyaXggaW49IlNvdXJjZUFscGhhIiB0eXBlPSJtYXRyaXgiIHZhbHVlcz0iMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMTI3IDAiIHJlc3VsdD0iaGFyZEFscGhhIi8+CjxmZU9mZnNldCBkeT0iMiIvPgo8ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSI0Ii8+CjxmZUNvbXBvc2l0ZSBpbjI9ImhhcmRBbHBoYSIgb3BlcmF0b3I9Im91dCIvPgo8ZmVDb2xvck1hdHJpeCB0eXBlPSJtYXRyaXgiIHZhbHVlcz0iMCAwIDAgMCAwLjk3NjQ3MSAwIDAgMCAwIDAuNzQ1MDk4IDAgMCAwIDAgMC44MjM1MjkgMCAwIDAgMSAwIi8+CjxmZUJsZW5kIG1vZGU9Im5vcm1hbCIgaW4yPSJCYWNrZ3JvdW5kSW1hZ2VGaXgiIHJlc3VsdD0iZWZmZWN0MV9kcm9wU2hhZG93XzBfNTY2Ii8+CjxmZUJsZW5kIG1vZGU9Im5vcm1hbCIgaW49IlNvdXJjZUdyYXBoaWMiIGluMj0iZWZmZWN0MV9kcm9wU2hhZG93XzBfNTY2IiByZXN1bHQ9InNoYXBlIi8+CjwvZmlsdGVyPgo8Y2xpcFBhdGggaWQ9ImNsaXAwXzBfNTY2Ij4KPHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiBmaWxsPSJ3aGl0ZSIvPgo8L2NsaXBQYXRoPgo8L2RlZnM+Cjwvc3ZnPgo=',
@@ -3215,14 +3147,8 @@ const A_ASSETS = {
   ring1: 'data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjMxOC4zNjIiIGhlaWdodD0iMjE5Ljk5OCIgdmlld0JveD0iMCAwIDMxOC4zNjIgMjE5Ljk5OCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9Ikdyb3VwIDEzMjEzMTk0NzkiPgo8cGF0aCBpZD0iUmluZyIgZD0iTTMuOTIwOSA0MC45MzY1QzE4LjU0NjkgNjYuMDMxNCA0MS4yMzk2IDg2LjY2NTcgNzAuMjM3MyA5OC40NjE5QzEyNy45NTkgMTIxLjk0NCAxOTIuMjkzIDEwMy4wNCAyMjkgNTYuNDA3MlY1Ni40MDMzTDMxOC4zNjIgMTIzLjA4NUMyNTIuMDQ1IDIwOS40MjYgMTMzLjk5IDI0NC42NjcgMjguMjU3OCAyMDEuNjUzQzE4LjQzNjIgMTk3LjY1OCA5LjAwOTgxIDE5My4xMDQgMCAxODguMDQ0VjQwLjkzNjVIMy45MjA5WiIgZmlsbD0idXJsKCNwYWludDBfbGluZWFyXzBfNTQ0KSIvPgo8ZyBpZD0iRm90byBGYW1pbHkiPgo8bWFzayBpZD0ibWFzazBfMF81NDQiIHN0eWxlPSJtYXNrLXR5cGU6YWxwaGEiIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIzMTkiIGhlaWdodD0iMjIwIj4KPHBhdGggaWQ9Ik1hc2NoZXJhIiBkPSJNMjI5IDU2LjQwNzJMMzE4LjM2MiAxMjMuMDg5QzI1Mi4wNDUgMjA5LjQzIDEzMy45OSAyNDQuNjcxIDI4LjI1NzggMjAxLjY1N0MxOC40MzYyIDE5Ny42NjIgOS4wMDk4MiAxOTMuMTA4IDAgMTg4LjA0OFYxMy4wNDk4QzE4LjIwNjIgMTcuMDU3OSA1MS42OTM4IC05LjA1ODE0IDg1LjM0NjcgNC42MzE4NEMxMzUuNjQ4IDI1LjA5NDkgMTc4LjkxMiAyOS45NSAyMTMuNDk2IDBIMjI4LjM5N0wyMjkgNTYuNDA3MloiIGZpbGw9InVybCgjcGFpbnQxX2xpbmVhcl8wXzU0NCkiLz4KPC9tYXNrPgo8ZyBtYXNrPSJ1cmwoI21hc2swXzBfNTQ0KSI+CjwvZz4KPC9nPgo8L2c+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9InBhaW50MF9saW5lYXJfMF81NDQiIHgxPSItMzIuOTQxMyIgeTE9IjIzNy41NzMiIHgyPSIzNDQuMzI0IiB5Mj0iNjQuNTI1IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CjxzdG9wIHN0b3AtY29sb3I9IiNGRjcyQTMiLz4KPHN0b3Agb2Zmc2V0PSIwLjU5NzM2NCIgc3RvcC1jb2xvcj0iI0REMkQ2RSIvPgo8L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9InBhaW50MV9saW5lYXJfMF81NDQiIHgxPSItNjMuODkyNSIgeTE9Ii03OS45NjE1IiB4Mj0iMjcwLjUxNyIgeTI9IjE2OS42ODEiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KPHN0b3Agc3RvcC1jb2xvcj0iI0ZGNzJBMyIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNEMzEzNUEiLz4KPC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8L3N2Zz4K',
   ring2: 'data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjMxOC4zNjIiIGhlaWdodD0iMjE5Ljk5OCIgdmlld0JveD0iMCAwIDMxOC4zNjIgMjE5Ljk5OCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9Ikdyb3VwIDEzMjEzMTk0NzkiPgo8cGF0aCBpZD0iUmluZyIgZD0iTTMuOTIwOSA0MC45NDA0QzE4LjU0NjkgNjYuMDM1MyA0MS4yMzk2IDg2LjY2OTYgNzAuMjM3MyA5OC40NjU4QzEyNy45NTkgMTIxLjk0OCAxOTIuMjkzIDEwMy4wNDMgMjI5IDU2LjQxMTFWNTYuNDA3MkwzMTguMzYyIDEyMy4wODlDMjUyLjA0NSAyMDkuNDMgMTMzLjk5IDI0NC42NzEgMjguMjU3OCAyMDEuNjU3QzE4LjQzNjIgMTk3LjY2MiA5LjAwOTgxIDE5My4xMDggMCAxODguMDQ4VjQwLjk0MDRIMy45MjA5WiIgZmlsbD0idXJsKCNwYWludDBfbGluZWFyXzBfNDc5KSIvPgo8ZyBpZD0iRm90byBGYW1pbHkiPgo8bWFzayBpZD0ibWFzazBfMF80NzkiIHN0eWxlPSJtYXNrLXR5cGU6YWxwaGEiIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIzMTkiIGhlaWdodD0iMjIwIj4KPHBhdGggaWQ9Ik1hc2NoZXJhIiBkPSJNMjI5IDU2LjQwNzJMMzE4LjM2MiAxMjMuMDg5QzI1Mi4wNDUgMjA5LjQzIDEzMy45OSAyNDQuNjcxIDI4LjI1NzggMjAxLjY1N0MxOC40MzYyIDE5Ny42NjIgOS4wMDk4MiAxOTMuMTA4IDAgMTg4LjA0OFYxMy4wNDk4QzE4LjIwNjIgMTcuMDU3OSA1MS42OTM4IC05LjA1ODE0IDg1LjM0NjcgNC42MzE4NEMxMzUuNjQ4IDI1LjA5NDkgMTc4LjkxMiAyOS45NSAyMTMuNDk2IDBIMjI4LjM5N0wyMjkgNTYuNDA3MloiIGZpbGw9InVybCgjcGFpbnQxX2xpbmVhcl8wXzQ3OSkiLz4KPC9tYXNrPgo8ZyBtYXNrPSJ1cmwoI21hc2swXzBfNDc5KSI+CjwvZz4KPC9nPgo8L2c+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9InBhaW50MF9saW5lYXJfMF80NzkiIHgxPSItMzIuOTQxMyIgeTE9IjIzNy41NzYiIHgyPSIzNDQuMzI0IiB5Mj0iNjQuNTI4OSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjRkY3MkEzIi8+CjxzdG9wIG9mZnNldD0iMC41OTczNjQiIHN0b3AtY29sb3I9IiNERDJENkUiLz4KPC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDFfbGluZWFyXzBfNDc5IiB4MT0iLTYzLjg5MjUiIHkxPSItNzkuOTYxNSIgeDI9IjI3MC41MTciIHkyPSIxNjkuNjgxIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CjxzdG9wIHN0b3AtY29sb3I9IiNGRjcyQTMiLz4KPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRDMxMzVBIi8+CjwvbGluZWFyR3JhZGllbnQ+CjwvZGVmcz4KPC9zdmc+Cg==',
   ring3: 'data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjMxOC4zNiIgaGVpZ2h0PSIyMTkuOTk5IiB2aWV3Qm94PSIwIDAgMzE4LjM2IDIxOS45OTkiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJHcm91cCAxMzIxMzE5NDc5Ij4KPHBhdGggaWQ9IlJpbmciIGQ9Ik0zLjkxOTkyIDQwLjk0MTZDMTguNTQ2IDY2LjAzNTggNDEuMjM4MiA4Ni42Njk5IDcwLjIzNTQgOTguNDY2QzEyNy45NTcgMTIxLjk0OCAxOTIuMjkgMTAzLjA0MyAyMjguOTk3IDU2LjQxMTNWNTYuNDA3NEwzMTguMzYgMTIzLjA4OUMyNTIuMDQzIDIwOS40MyAxMzMuOTg4IDI0NC42NzEgMjguMjU0OSAyMDEuNjU3QzE4LjQzNDIgMTk3LjY2MiA5LjAwOTEgMTkzLjEwOCAwIDE4OC4wNDlWNDAuOTQxNkgzLjkxOTkyWiIgZmlsbD0idXJsKCNwYWludDBfbGluZWFyXzBfMTY0KSIvPgo8ZyBpZD0iRm90byBGYW1pbHkiPgo8bWFzayBpZD0ibWFzazBfMF8xNjQiIHN0eWxlPSJtYXNrLXR5cGU6YWxwaGEiIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIzMTkiIGhlaWdodD0iMjIwIj4KPHBhdGggaWQ9Ik1hc2NoZXJhIiBkPSJNMjI4Ljk5NyA1Ni40MDgyTDMxOC4zNiAxMjMuMDlDMjUyLjA0MyAyMDkuNDMxIDEzMy45ODggMjQ0LjY3MiAyOC4yNTQ5IDIwMS42NThDMTguNDM0MiAxOTcuNjYzIDkuMDA5MSAxOTMuMTA5IDAgMTg4LjA1VjEzLjA1MDhDMTguMjA2NyAxNy4wNTYzIDUxLjY5MzIgLTkuMDU2NjEgODUuMzQ0NyA0LjYzMjgxQzEzNS42NDYgMjUuMDk1OSAxNzguOTEgMjkuOTUwNSAyMTMuNDk0IDBIMjI4LjM5NUwyMjguOTk3IDU2LjQwODJaIiBmaWxsPSJ1cmwoI3BhaW50MV9saW5lYXJfMF8xNjQpIi8+CjwvbWFzaz4KPGcgbWFzaz0idXJsKCNtYXNrMF8wXzE2NCkiPgo8L2c+CjwvZz4KPC9nPgo8ZGVmcz4KPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDBfbGluZWFyXzBfMTY0IiB4MT0iLTMyLjk0MTEiIHkxPSIyMzcuNTc3IiB4Mj0iMzQ0LjMyMiIgeTI9IjY0LjUzMDMiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KPHN0b3Agc3RvcC1jb2xvcj0iI0ZGNzJBMyIvPgo8c3RvcCBvZmZzZXQ9IjAuNTk3MzY0IiBzdG9wLWNvbG9yPSIjREQyRDZFIi8+CjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0icGFpbnQxX2xpbmVhcl8wXzE2NCIgeDE9Ii02My44OTIxIiB5MT0iLTc5Ljk2MTkiIHgyPSIyNzAuNTE4IiB5Mj0iMTY5LjY3OCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjRkY3MkEzIi8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0QzMTM1QSIvPgo8L2xpbmVhckdyYWRpZW50Pgo8L2RlZnM+Cjwvc3ZnPgo=',
-  dot: 'data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiB2aWV3Qm94PSIwIDAgNDAgNDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJJY29uX2xpbmsgMy4xLjIiPgo8Y2lyY2xlIGlkPSJFbGxpcHNlIDEiIGN4PSIyMCIgY3k9IjIwIiByPSI0IiBmaWxsPSIjMjcyQzM0Ii8+CjxnIGlkPSJFbGxpcHNlIDIyMCIgZmlsdGVyPSJ1cmwoI2ZpbHRlcjBfZGRfMF8xNDYpIj4KPGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMjAiIGZpbGw9IndoaXRlIiBmaWxsLW9wYWNpdHk9IjAuMDEiIHNoYXBlLXJlbmRlcmluZz0iY3Jpc3BFZGdlcyIvPgo8L2c+CjwvZz4KPGRlZnM+CjxmaWx0ZXIgaWQ9ImZpbHRlcjBfZGRfMF8xNDYiIHg9IjAiIHk9IjAiIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgZmlsdGVyVW5pdHM9InVzZXJTcGFjZU9uVXNlIiBjb2xvci1pbnRlcnBvbGF0aW9uLWZpbHRlcnM9InNSR0IiPgo8ZmVGbG9vZCBmbG9vZC1vcGFjaXR5PSIwIiByZXN1bHQ9IkJhY2tncm91bmRJbWFnZUZpeCIvPgo8ZmVDb2xvck1hdHJpeCBpbj0iU291cmNlQWxwaGEiIHR5cGU9Im1hdHJpeCIgdmFsdWVzPSIwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAxMjcgMCIgcmVzdWx0PSJoYXJkQWxwaGEiLz4KPGZlT2Zmc2V0Lz4KPGZlQ29tcG9zaXRlIGluMj0iaGFyZEFscGhhIiBvcGVyYXRvcj0ib3V0Ii8+CjxmZUNvbG9yTWF0cml4IHR5cGU9Im1hdHJpeCIgdmFsdWVzPSIwIDAgMCAwIDAuMTIxNTY5IDAgMCAwIDAgMC40MjM1MjkgMCAwIDAgMCAwLjk3NjQ3MSAwIDAgMCAxIDAiLz4KPGZlQmxlbmQgbW9kZT0ibm9ybWFsIiBpbjI9IkJhY2tncm91bmRJbWFnZUZpeCIgcmVzdWx0PSJlZmZlY3QxX2Ryb3BTaGFkb3dfMF8xNDYiLz4KPGZlQ29sb3JNYXRyaXggaW49IlNvdXJjZUFscGhhIiB0eXBlPSJtYXRyaXgiIHZhbHVlcz0iMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMTI3IDAiIHJlc3VsdD0iaGFyZEFscGhhIi8+CjxmZU9mZnNldC8+CjxmZUNvbXBvc2l0ZSBpbjI9ImhhcmRBbHBoYSIgb3BlcmF0b3I9Im91dCIvPgo8ZmVDb2xvck1hdHJpeCB0eXBlPSJtYXRyaXgiIHZhbHVlcz0iMCAwIDAgMCAwLjk2ODYyNyAwIDAgMCAwIDAuOTcyNTQ5IDAgMCAwIDAgMC45ODQzMTQgMCAwIDAgMSAwIi8+CjxmZUJsZW5kIG1vZGU9Im5vcm1hbCIgaW4yPSJlZmZlY3QxX2Ryb3BTaGFkb3dfMF8xNDYiIHJlc3VsdD0iZWZmZWN0Ml9kcm9wU2hhZG93XzBfMTQ2Ii8+CjxmZUJsZW5kIG1vZGU9Im5vcm1hbCIgaW49IlNvdXJjZUdyYXBoaWMiIGluMj0iZWZmZWN0Ml9kcm9wU2hhZG93XzBfMTQ2IiByZXN1bHQ9InNoYXBlIi8+CjwvZmlsdGVyPgo8L2RlZnM+Cjwvc3ZnPgo=',
 };
 
-const A_HERO = {
-  duration: DECK.duration, // ms, card height when the active card changes
-  easing: DECK.easing,
-  hint: DECK.hint, // peek & bounce: same timing and distance as the deck
-};
 
 const A_LEGAL = [
   '*Sconti su prezzo Luce e prezzo Gas validi per i primi 24 mesi di fornitura riservati a sottoscrizioni di entrambe le offerte o a clienti con fornitura gas/luce attiva o in corso di attivazione con Enel Energia (escluse PLACET) a condizione che tale fornitura rimanga attiva. In caso di recesso dalla fornitura gas/luce nei primi 24 mesi dall\'attivazione, sarà applicato per i restanti mesi il prezzo di listino Luce (0,208€/kWh) e Gas (0,986€/Smc).',
@@ -3389,219 +3315,24 @@ function aCardTemplate(c, i, total) {
       <div class="a-media" aria-hidden="true">${media}</div>`;
   }
   return `
-    <article class="a-card" role="group" aria-roledescription="slide" aria-label="${i + 1} di ${total}" data-a-card>
-      <div class="a-card__body" data-a-bg><div class="a-card__content${c.ring ? ' a-card__content--ring' : ''}" data-a-body>${body}</div></div>
+    <article class="slide" aria-roledescription="slide" aria-label="${i + 1} di ${total}" data-slide>
+      <div class="a-card__body" data-a-bg><div class="a-card__content${c.ring ? ' a-card__content--ring' : ''}" data-deck-card>${body}</div></div>
     </article>`;
 }
 
-class HeroA {
-  constructor(root) {
-    this.root = root;
-    this.track = root.querySelector('[data-a-track]');
-    this.cards = [...this.track.querySelectorAll('[data-a-card]')];
-    this.bodies = this.cards.map((c) => c.querySelector('[data-a-body]'));
-    this.bullets = root.querySelector('[data-a-bullets]');
-    this.live = root.querySelector('[data-a-live]');
-    this.index = 0;
-    this.heights = [];
-    this.programmatic = false;
-
-    this.cards.forEach((card, i) => { card.querySelector('[data-a-bg]').style.backgroundImage = aBackground(A_CARDS[i]); });
-    root.style.setProperty('--a-duration', `${reducedMotion.matches ? 0 : A_HERO.duration}ms`);
-    root.style.setProperty('--a-easing', A_HERO.easing);
-
-    this.bullets.replaceChildren(...this.cards.map(() => {
-      const b = document.createElement('span');
-      b.className = 'a-bullet';
-      b.innerHTML = `<img src="${A_ASSETS.dot}" alt="">`;
-      return b;
-    }));
-
-    root.querySelector('[data-a-prev]').addEventListener('click', () => this.go(-1));
-    root.querySelector('[data-a-next]').addEventListener('click', () => this.go(1));
-    root.addEventListener('keydown', (e) => {
-      if (e.target.closest('[data-a-switch]')) return;
-      if (e.key === 'ArrowLeft') this.go(-1);
-      else if (e.key === 'ArrowRight') this.go(1);
-      else return;
-      e.preventDefault();
-    });
-    this.track.addEventListener('click', (e) => {
-      const sw = e.target.closest('[data-a-switch]');
-      if (sw) sw.setAttribute('aria-checked', String(sw.getAttribute('aria-checked') !== 'true'));
-      const more = e.target.closest('[data-a-more]');
-      if (more) {
-        const open = more.getAttribute('aria-expanded') !== 'true';
-        more.setAttribute('aria-expanded', String(open));
-        more.querySelector('[data-a-more-label]').textContent = open ? 'Mostra di meno' : 'Mostra di più';
-      }
-      if (e.target.closest('a[href="#"]')) e.preventDefault();
-    });
-    this.track.addEventListener('scroll', () => this.onScroll(), { passive: true });
-
-    // every card is as tall as the active one; the active one as tall as its own content
-    const measure = () => {
-      this.heights = this.bodies.map((b) => Math.ceil(b.offsetHeight));
-      this.applyHeight();
-    };
-    const sizer = new ResizeObserver(measure);
-    this.bodies.forEach((b) => sizer.observe(b));
-    measure();
-    new ResizeObserver(() => {
-      if (!this.programmatic) this.track.scrollLeft = this.index * this.step();
-    }).observe(this.track);
-
-    this.render(false);
-    this.setupHint();
-    requestAnimationFrame(() => requestAnimationFrame(() => root.setAttribute('data-a-animated', '')));
-  }
-
-  step() {
-    return this.cards[1].offsetLeft - this.cards[0].offsetLeft;
-  }
-
-  onScroll() {
-    window.clearTimeout(this.settleTimer);
-    if (!this.programmatic) this.markUsed();
-    this.settleTimer = window.setTimeout(() => {
-      this.endProgrammatic();
-      this.syncIndex();
-    }, 140);
-    if (this.programmatic) return;
-    cancelAnimationFrame(this.syncFrame);
-    this.syncFrame = requestAnimationFrame(() => this.syncIndex());
-  }
-
-  syncIndex() {
-    const i = Math.max(0, Math.min(this.cards.length - 1, Math.round(this.track.scrollLeft / this.step())));
-    if (i !== this.index) {
-      this.index = i;
-      this.render(true);
+// Card controls: discount switch and "Mostra di più" on the legal notes (height follows via the deck)
+function bindACardControls(stage) {
+  stage.addEventListener('click', (e) => {
+    const sw = e.target.closest('[data-a-switch]');
+    if (sw) sw.setAttribute('aria-checked', String(sw.getAttribute('aria-checked') !== 'true'));
+    const more = e.target.closest('[data-a-more]');
+    if (more) {
+      const open = more.getAttribute('aria-expanded') !== 'true';
+      more.setAttribute('aria-expanded', String(open));
+      more.querySelector('[data-a-more-label]').textContent = open ? 'Mostra di meno' : 'Mostra di più';
     }
-  }
-
-  go(step) {
-    this.markUsed();
-    this.cancelHint(false);
-    const n = this.cards.length;
-    this.index = (this.index + step + n) % n;
-    this.render(true);
-    this.programmatic = true;
-    // Chrome honours scroll-snap-stop: always on programmatic scrolls too, so a jump (wrap) would stop on the neighbour
-    this.root.setAttribute('data-a-jumping', '');
-    window.clearTimeout(this.settleTimer);
-    this.settleTimer = window.setTimeout(() => this.endProgrammatic(), 1000);
-    this.track.scrollTo({ left: this.index * this.step(), behavior: reducedMotion.matches ? 'auto' : 'smooth' });
-  }
-
-  endProgrammatic() {
-    this.programmatic = false;
-    this.root.removeAttribute('data-a-jumping');
-  }
-
-  applyHeight() {
-    const h = this.heights[this.index];
-    if (h) this.root.style.setProperty('--a-h', `${h}px`);
-  }
-
-  render(announce) {
-    const n = this.cards.length;
-    this.cards.forEach((card, i) => {
-      const active = i === this.index;
-      card.inert = !active;
-      card.setAttribute('aria-hidden', String(!active));
-    });
-    [...this.bullets.children].forEach((b, i) => b.classList.toggle('a-bullet--active', i === this.index));
-    this.applyHeight();
-    if (announce) this.live.textContent = `Offerta ${this.index + 1} di ${n}: ${A_CARDS[this.index].title}`;
-  }
-
-  // Interaction hint (peek & bounce): when the carousel lands in view and after a while without
-  // interaction; the whole track slides left to show more of the next card, then springs back.
-  setupHint() {
-    this.hintPlays = 0;
-    this.hintDone = false;
-    this.hintVisible = false;
-    const reset = () => this.scheduleHint(A_HERO.hint.idleDelay);
-    ['pointerdown', 'keydown', 'wheel', 'scroll'].forEach((type) => window.addEventListener(type, reset, { passive: true }));
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) {
-        this.cancelHint(false);
-        window.clearTimeout(this.hintTimer);
-      } else {
-        reset();
-      }
-    });
-    this.track.addEventListener('pointerdown', () => this.cancelHint(true));
-    this.root.addEventListener('focusin', () => this.cancelHint(true));
-    new IntersectionObserver(([entry]) => {
-      const visible = entry.intersectionRect.height >= Math.min(entry.boundingClientRect.height, innerHeight) * 0.6;
-      if (visible === this.hintVisible) return;
-      this.hintVisible = visible;
-      if (visible) this.scheduleHint(this.hintPlays ? A_HERO.hint.idleDelay : A_HERO.hint.firstDelay);
-      else this.cancelHint(false);
-    }, { threshold: Array.from({ length: 21 }, (_, i) => i / 20) }).observe(this.track);
-  }
-
-  markUsed() {
-    this.hintDone = true;
-    window.clearTimeout(this.hintTimer);
-  }
-
-  scheduleHint(delay) {
-    window.clearTimeout(this.hintTimer);
-    if (this.hintDone || reducedMotion.matches || this.hintPlays >= A_HERO.hint.maxPlays) return;
-    this.hintTimer = window.setTimeout(() => this.playHint(), delay);
-  }
-
-  playHint() {
-    if (!this.hintVisible || document.hidden || this.hint || this.programmatic || this.root.contains(document.activeElement)) {
-      this.scheduleHint(A_HERO.hint.idleDelay);
-      return;
-    }
-    this.hintPlays += 1;
-    const H = A_HERO.hint;
-    // quick peek, elastic return past rest, settle (same curve as the deck)
-    const steps = [
-      { offset: 0, t: 0, easing: 'cubic-bezier(0.33, 1, 0.68, 1)' },
-      { offset: 0.4, t: 1, easing: 'cubic-bezier(0.45, 0, 0.55, 1)' },
-      { offset: 0.75, t: -H.bounce, easing: 'cubic-bezier(0.33, 1, 0.68, 1)' },
-      { offset: 1, t: 0 },
-    ];
-    const anim = this.track.animate(
-      steps.map(({ offset, t, easing }) => ({ offset, easing, transform: `translateX(${H.x * t}px)` })),
-      { duration: H.duration, easing: 'linear' },
-    );
-    this.hint = anim;
-    anim.onfinish = () => {
-      if (this.hint === anim) this.hint = null;
-      this.scheduleHint(H.idleDelay);
-    };
-  }
-
-  // Touched mid-hint: the track glides back from where it is instead of jumping.
-  cancelHint(smooth) {
-    if (!this.hint) return;
-    const x = new DOMMatrixReadOnly(getComputedStyle(this.track).transform).m41;
-    this.hint.cancel();
-    this.hint = null;
-    if (smooth && Math.abs(x) > 0.5 && !reducedMotion.matches) {
-      this.track.animate([{ transform: `translateX(${x}px)` }, { transform: 'translateX(0px)' }], { duration: 180, easing: 'cubic-bezier(0.33, 1, 0.68, 1)' });
-    }
-  }
-}
-
-async function initHeroA() {
-  document.querySelector('[data-site-header]').hidden = false;
-  document.querySelector('[data-page-content]').hidden = false;
-  const root = document.querySelector('[data-hero-a]');
-  root.hidden = false;
-  const track = root.querySelector('[data-a-track]');
-  track.innerHTML = A_CARDS.map((c, i) => aCardTemplate(c, i, A_CARDS.length)).join('');
-  await (document.fonts
-    ? Promise.all([400, 700].map((w) => document.fonts.load(`${w} 16px "Roobert ENEL"`))).catch(() => {}).then(() => document.fonts.ready)
-    : Promise.resolve());
-  new HeroA(root);
+    if (e.target.closest('a[href="#"]')) e.preventDefault();
+  });
 }
 
 // Demo routing: ?versione=a|b picks the hero (B when missing, as in the earlier links),
@@ -3618,13 +3349,10 @@ if (motionMode === 'full' || motionMode === 'reduce') {
   });
   demoSwitch.hidden = false;
   document.body.setAttribute('data-has-demo-switch', '');
-  if (heroVersion === 'a') initHeroA();
-  else initDeck();
+  initDeck(heroVersion);
 } else {
   document.querySelector('[data-site-skip]').hidden = true;
   document.querySelector('[data-entry]').hidden = false;
 }
-
-</script>
-</body>
+</script></body>
 </html>
