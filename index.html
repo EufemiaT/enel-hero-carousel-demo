@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Enel – Hero carousel</title>
-<style>
+  <style>
 /* All visual values below are taken from the Figma frames:
    Hero_Banner 3387:173944 (cards 3387:173965 → 3387:173970, final state),
    3643:262712 (State A photo composition) and 3674:264235 (carousel
@@ -1464,9 +1464,12 @@ body[data-version="mobile"] .deck__bullet--active {
 .a-switch__spacer { display: block; width: 16px; height: 16px; }
 .a-switch__knob { display: flex; padding: 2px; border-radius: 320px; background: var(--pink); }
 .a-switch__knob img { display: block; width: 12px; height: 12px; }
-.a-switch[aria-checked="false"] { flex-direction: row-reverse; }
-.a-switch[aria-checked="false"] .a-switch__knob { background: #c2cddd; }
-.a-switch[aria-checked="false"] .a-switch__knob img { visibility: hidden; }
+/* Aura 4 Toggle (S) on a secondary surface: off = same white track and pink knob, moved left, with the close icon */
+.a-switch__knob { transition: transform 200ms cubic-bezier(0.4, 0, 0.2, 1); }
+.a-switch[aria-checked="false"] .a-switch__knob { transform: translateX(-16px); }
+.a-switch[aria-checked="true"] .a-switch__close, .a-switch[aria-checked="false"] .a-switch__check { display: none; }
+@media (prefers-reduced-motion: reduce) { .a-switch__knob { transition: none; } }
+html[data-reduced-motion] .a-switch__knob { transition: none; }
 .a-switch:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
 .a-panel__prices { display: flex; flex-direction: column; gap: 8px; isolation: isolate; }
@@ -1485,6 +1488,9 @@ body[data-version="mobile"] .deck__bullet--active {
   white-space: nowrap;
 }
 .a-price__tag b { font-weight: 700; }
+/* discount switched off: no discount tag nor "invece di"; the box keeps its 16px padding all around */
+.a-panel--full-price [data-a-discount] { display: none; }
+.a-panel--full-price .a-price__tag[data-a-discount] + .a-price__box { padding-top: 15px; }
 .a-price__box {
   position: relative;
   z-index: 2;
@@ -3147,6 +3153,7 @@ const A_ASSETS = {
   fiber: 'data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiB2aWV3Qm94PSIwIDAgMjQgMjQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJmaWJlciI+CjxtYXNrIGlkPSJtYXNrMF8wXzY3MCIgc3R5bGU9Im1hc2stdHlwZTphbHBoYSIgbWFza1VuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeD0iMCIgeT0iMCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0Ij4KPHJlY3QgaWQ9IkJvdW5kaW5nIGJveCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiBmaWxsPSIjRDlEOUQ5Ii8+CjwvbWFzaz4KPGcgbWFzaz0idXJsKCNtYXNrMF8wXzY3MCkiPgo8cGF0aCBpZD0idmVjdG9yIiBkPSJNOC44NTM2NyAyMy41NDk5QzYuMDMxMzMgMjIuNzY3MSAzLjU5MTA2IDIwLjk5OTYgMS45ODQzMyAxOC41NzQyQzAuMzc3NTkyIDE2LjE0ODggLTAuMjg2ODUyIDEzLjIyOTggMC4xMTM5MjEgMTAuMzU3MkMwLjUxNDY5NSA3LjQ4NDUyIDEuOTUzNTYgNC44NTI3MSA0LjE2NDMxIDIuOTQ4NjNDNi4zNzUwNyAxLjA0NDU1IDkuMjA4MDggLTAuMDAyOTI1MjkgMTIuMTM5MiA2LjEzNjIxZS0wNlYxLjUxNDc0QzkuMzI3NzMgMS41MTczMSA2LjYzMTk1IDIuNjIyNTEgNC42NDI3MSA0LjU4ODExQzIuNjUzNDYgNi41NTM3MSAxLjUzMzAxIDkuMjE5MzYgMS41MjY5MiAxMi4wMDA4QzEuNTI2OTIgMTYuODkyOCA0Ljg1MTg4IDIwLjI5MjkgNy44NTQ4NyAyMS42MDI4QzEwLjE4MSAyMi42MTcgMTEuMjAyOCAyMS4wODYgMTEuNDE2NCAyMC4xOTIxQzExLjcxNTQgMTguOTM0MiAxMS4xNTM1IDE3LjMyNTIgOS45Njc0NyAxNS45NjY0QzkuNDY1NzYgMTYuMjI0OCA4Ljg5MzgzIDE2LjMxODEgOC4zMzQ4NSAxNi4yMzI3QzcuNzc1ODcgMTYuMTQ3NCA3LjI1ODk4IDE1Ljg4NzkgNi44NTkzNSAxNS40OTE5QzYuMzYyNjYgMTUuMDAwMSA2LjA4MzggMTQuMzMzMiA2LjA4NDExIDEzLjYzOEM2LjA4NDQyIDEyLjk0MjcgNi4zNjM4NyAxMi4yNzYxIDYuODYwOTkgMTEuNzg0N0M3LjM1ODExIDExLjI5MzMgOC4wMzIxOCAxMS4wMTc0IDguNzM0OTEgMTEuMDE3N0M5LjQzNzY0IDExLjAxOCAxMC4xMTE1IDExLjI5NDUgMTAuNjA4MSAxMS43ODYzTDkuNTM3MDYgMTIuODQ5MkM5LjM3OTA5IDEyLjY5MjYgOS4xNzc3MSAxMi41ODU5IDguOTU4NCAxMi41NDI2QzguNzM5MSAxMi40OTkyIDguNTExNzMgMTIuNTIxMyA4LjMwNTA4IDEyLjYwNThDOC4wOTg0MiAxMi42OTA0IDcuOTIxNzcgMTIuODMzNyA3Ljc5NzQ4IDEzLjAxNzZDNy42NzMxOSAxMy4yMDE2IDcuNjA2ODQgMTMuNDE3OCA3LjYwNjg0IDEzLjYzOTFDNy42MDY4NCAxMy44NjAzIDcuNjczMTkgMTQuMDc2NiA3Ljc5NzQ4IDE0LjI2MDZDNy45MjE3NyAxNC40NDQ1IDguMDk4NDIgMTQuNTg3OCA4LjMwNTA4IDE0LjY3MjRDOC41MTE3MyAxNC43NTY5IDguNzM5MSAxNC43Nzg5IDguOTU4NCAxNC43MzU2QzkuMTc3NzEgMTQuNjkyMyA5LjM3OTA5IDE0LjU4NTYgOS41MzcwNiAxNC40MjlWMTQuNDI5QzkuNjc5MyAxNC4yODg4IDkuODcxODcgMTQuMjEwMiAxMC4wNzI2IDE0LjIxMDJDMTAuMjczMyAxNC4yMTAyIDEwLjQ2NTkgMTQuMjg4OCAxMC42MDgxIDE0LjQyOUMxMi40NTQ2IDE2LjIzOTUgMTMuMzUxNiAxOC42Mzg0IDEyLjkwOCAyMC41Mzk5QzEyLjczMjIgMjEuMjgwMyAxMi4zNDgzIDIxLjk1NjQgMTEuODAwOCAyMi40OTAySDExLjk5NzlDMTIuOTg0NSAyMi40OTIzIDEzLjk0OTcgMjIuMjA1NCAxNC43NzE3IDIxLjY2NTdDMTUuNTkzOCAyMS4xMjYgMTYuMjM2IDIwLjM1NzcgMTYuNjE3NCAxOS40NTc1QzE3Ljc3MzkgMTYuODk2MSAxNy4xODkxIDEzLjU4NzEgMTUuMTc1IDExLjA0MTlDMTQuODAyNiAxMS4yMjk5IDE0LjM5MDYgMTEuMzI3OSAxMy45NzI1IDExLjMyOEMxMy42MjQ0IDExLjMyODcgMTMuMjc5NSAxMS4yNjEgMTIuOTU4IDExLjEyODdDMTIuNjM2NSAxMC45OTY1IDEyLjM0NDggMTAuODAyMyAxMi4wOTk4IDEwLjU1NzZDMTEuNjAzMSAxMC4wNjYyIDExLjMyNDEgOS4zOTk3NyAxMS4zMjQxIDguNzA0ODRDMTEuMzI0MSA4LjAwOTkxIDExLjYwMzEgNy4zNDM0NSAxMi4wOTk4IDYuODUyMDZDMTIuNTk2NSA2LjM2MDY3IDEzLjI3MDEgNi4wODQ2MSAxMy45NzI1IDYuMDg0NjFDMTQuNjc1IDYuMDg0NjEgMTUuMzQ4NiA2LjM2MDY3IDE1Ljg0NTMgNi44NTIwNkwxNC43NzA5IDcuOTE0OTdDMTQuNjEzIDcuNzU4MzcgMTQuNDExNiA3LjY1MTY1IDE0LjE5MjMgNy42MDgzMkMxMy45NzMgNy41NjQ5OSAxMy43NDU2IDcuNTg3IDEzLjUzODkgNy42NzE1N0MxMy4zMzIzIDcuNzU2MTQgMTMuMTU1NiA3Ljg5OTQ2IDEzLjAzMTMgOC4wODMzOUMxMi45MDcxIDguMjY3MzIgMTIuODQwNyA4LjQ4MzU5IDEyLjg0MDcgOC43MDQ4NEMxMi44NDA3IDguOTI2MDkgMTIuOTA3MSA5LjE0MjM3IDEzLjAzMTMgOS4zMjYzQzEzLjE1NTYgOS41MTAyMyAxMy4zMzIzIDkuNjUzNTQgMTMuNTM4OSA5LjczODExQzEzLjc0NTYgOS44MjI2NyAxMy45NzMgOS44NDQ2OSAxNC4xOTIzIDkuODAxMzdDMTQuNDExNiA5Ljc1ODA0IDE0LjYxMyA5LjY1MTMxIDE0Ljc3MDkgOS40OTQ3MVY5LjQ5NDcxTDE0Ljc5NzIgOS40NjU0NUMxNC44NzEzIDkuMzk4ODcgMTQuOTU4MSA5LjM0NzUyIDE1LjA1MjQgOS4zMTQzOUMxNS4xNDY3IDkuMjgxMjUgMTUuMjQ2OCA5LjI2Njk5IDE1LjM0NjggOS4yNzI0NEMxNS40NDY3IDkuMjc3ODggMTUuNTQ0NiA5LjMwMjkyIDE1LjYzNDcgOS4zNDYxQzE1LjcyNDggOS4zODkyOCAxNS44MDUzIDkuNDQ5NzQgMTUuODcxNiA5LjUyMzk3QzE4LjYyMTYgMTIuNTU5OSAxOS40ODU3IDE2Ljc5ODYgMTguMDAzOSAyMC4wNjUzQzE3Ljg4NzIgMjAuMzIzNSAxNy43NTQ1IDIwLjU3NDMgMTcuNjA2MyAyMC44MTYyQzE5LjEwMSAxOS44Njc1IDIwLjMzMDcgMTguNTYyNiAyMS4xODI2IDE3LjAyMTFDMjIuMDM0NiAxNS40Nzk3IDIyLjQ4MTQgMTMuNzUxMiAyMi40ODIxIDExLjk5NDNDMjIuNDgyMSA5LjQ4ODIxIDIxLjkxMzcgNy43Njg3IDIwLjQyNTMgNS44NDQ0QzE5Ljk4OTQgNi4wNjA3MiAxOS41MDE1IDYuMTUzNzIgMTkuMDE1NCA2LjExMzEzQzE4LjUyOTQgNi4wNzI1NCAxOC4wNjQyIDUuODk5OTYgMTcuNjcxIDUuNjE0NEMxNy4yNzc5IDUuMzI4ODQgMTYuOTcyMSA0Ljk0MTM5IDE2Ljc4NzMgNC40OTQ4MUMxNi42MDI2IDQuMDQ4MjIgMTYuNTQ2MSAzLjU1OTg0IDE2LjYyNDEgMy4wODM1MkMxNi43MDIxIDIuNjA3MTkgMTYuOTExNiAyLjE2MTQyIDE3LjIyOTQgMS43OTUzOUMxNy41NDcyIDEuNDI5MzUgMTcuOTYxIDEuMTU3MjcgMTguNDI1MiAxLjAwOTEzQzE4Ljg4OTQgMC44NjA5OTIgMTkuMzg1OSAwLjg0MjU1NCAxOS44NiAwLjk1NTg2MkMyMC4zMzQxIDEuMDY5MTcgMjAuNzY3NCAxLjMwOTgyIDIxLjExMiAxLjY1MTI2TDIwLjAzNzYgMi43MTQxN0MxOS44Nzk3IDIuNTU3NTcgMTkuNjc4MyAyLjQ1MDg1IDE5LjQ1OSAyLjQwNzUzQzE5LjIzOTcgMi4zNjQyIDE5LjAxMjMgMi4zODYyMSAxOC44MDU3IDIuNDcwNzdDMTguNTk5IDIuNTU1MzQgMTguNDIyMyAyLjY5ODY2IDE4LjI5ODEgMi44ODI1OUMxOC4xNzM4IDMuMDY2NTIgMTguMTA3NCAzLjI4Mjc5IDE4LjEwNzQgMy41MDQwNEMxOC4xMDc0IDMuNzI1MjkgMTguMTczOCAzLjk0MTU3IDE4LjI5ODEgNC4xMjU1QzE4LjQyMjMgNC4zMDk0MyAxOC41OTkgNC40NTI3NSAxOC44MDU3IDQuNTM3MzFDMTkuMDEyMyA0LjYyMTg4IDE5LjIzOTcgNC42NDM5IDE5LjQ1OSA0LjYwMDU3QzE5LjY3ODMgNC41NTcyNCAxOS44Nzk3IDQuNDUwNTEgMjAuMDM3NiA0LjI5MzkxVjQuMjkzOTFMMjAuMDgzNiA0LjI0NTE2QzIwLjE2MDEgNC4xODE1OSAyMC4yNDg2IDQuMTMzNiAyMC4zNDM5IDQuMTAzOTNDMjAuNDM5MiA0LjA3NDI2IDIwLjUzOTUgNC4wNjM1IDIwLjYzOSA0LjA3MjI1QzIwLjczODUgNC4wODEwMSAyMC44MzUzIDQuMTA5MTIgMjAuOTIzOCA0LjE1NDk3QzIxLjAxMjMgNC4yMDA4MSAyMS4wOTA4IDQuMjYzNSAyMS4xNTQ3IDQuMzM5NDJDMjMuMjAxNiA2Ljc1MTI5IDI0IDguODkwMTIgMjQgMTEuOTkxMUMyNCAxOC41MTQ4IDE4LjcwMzcgMjMuNzMxOSAxMi4xNDI1IDIzLjk4MjJDMTEuMzE3OCAyNC4wMTQ3IDEwLjcxNjYgMjQuMDYwMiA4Ljg1Njk2IDIzLjU0MDEiIGZpbGwtcnVsZT0iZXZlbm9kZCIgY2xpcC1ydWxlPSJldmVub2RkIiBmaWxsPSJ3aGl0ZSIvPgo8L2c+CjwvZz4KPC9zdmc+Cg==',
   computer: 'data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiB2aWV3Qm94PSIwIDAgMjQgMjQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJDb21wdXRlciIgY2xpcC1wYXRoPSJ1cmwoI2NsaXAwXzBfNjAwKSI+CjxnIGlkPSJWZWN0b3IiIGZpbHRlcj0idXJsKCNmaWx0ZXIwX2RfMF82MDApIj4KPHBhdGggZD0iTTE3Ljk4MDMgMjIuNTk2N0g2LjA1OTAxQzUuNTg2ODggMjIuNTk2NyA1LjIwNjU1IDIyLjIxNjQgNS4yMDY1NSAyMS43NDQzVjE5LjE4NjlDNS4yMDY1NSAxOC43MTQ4IDUuNTg2ODggMTguMzM0NCA2LjA1OTAxIDE4LjMzNDRIOS40Njg4NVYyMC4wMzkzSDYuOTExNDdWMjAuODkxOEgxNy4xMjc5VjIwLjA1MjVIMTIuMDEzMUMxMS41NDEgMjAuMDUyNSAxMS4xNjA3IDE5LjY3MjEgMTEuMTYwNyAxOS4yVjE2LjY0MjZIMC45NDQyNTZDMC40NzIxMjUgMTYuNjQyNiAwLjA5MTc5NjkgMTYuMjYyMyAwLjA5MTc5NjkgMTUuNzkwMlYyLjE2MzkzQzAuMDkxNzk2OSAxLjY5MTggMC40NzIxMjUgMS4zMTE0OCAwLjk0NDI1NiAxLjMxMTQ4SDIzLjA5NTFDMjMuNTY3MiAxLjMxMTQ4IDIzLjk0NzUgMS42OTE4IDIzLjk0NzUgMi4xNjM5M1YxNS43OTAyQzIzLjk0NzUgMTYuMjYyMyAyMy41NjcyIDE2LjY0MjYgMjMuMDk1MSAxNi42NDI2SDE0LjU3MDVWMTQuOTM3N0gyMi4yNDI2VjMuMDE2MzlIMS43OTY3MVYxNC45Mzc3SDEyLjAxMzFDMTIuNDg1MiAxNC45Mzc3IDEyLjg2NTYgMTUuMzE4IDEyLjg2NTYgMTUuNzkwMlYxOC4zNDc1SDE3Ljk4MDNDMTguNDUyNSAxOC4zNDc1IDE4LjgzMjggMTguNzI3OSAxOC44MzI4IDE5LjJWMjEuNzU3NEMxOC44MzI4IDIyLjIyOTUgMTguNDUyNSAyMi42MDk4IDE3Ljk4MDMgMjIuNTk2N1oiIGZpbGw9IndoaXRlIi8+CjwvZz4KPC9nPgo8ZGVmcz4KPGZpbHRlciBpZD0iZmlsdGVyMF9kXzBfNjAwIiB4PSItNy45MDgyIiB5PSItNC42ODg1MiIgd2lkdGg9IjM5Ljg1NTciIGhlaWdodD0iMzcuMjg1NiIgZmlsdGVyVW5pdHM9InVzZXJTcGFjZU9uVXNlIiBjb2xvci1pbnRlcnBvbGF0aW9uLWZpbHRlcnM9InNSR0IiPgo8ZmVGbG9vZCBmbG9vZC1vcGFjaXR5PSIwIiByZXN1bHQ9IkJhY2tncm91bmRJbWFnZUZpeCIvPgo8ZmVDb2xvck1hdHJpeCBpbj0iU291cmNlQWxwaGEiIHR5cGU9Im1hdHJpeCIgdmFsdWVzPSIwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAxMjcgMCIgcmVzdWx0PSJoYXJkQWxwaGEiLz4KPGZlT2Zmc2V0IGR5PSIyIi8+CjxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjQiLz4KPGZlQ29tcG9zaXRlIGluMj0iaGFyZEFscGhhIiBvcGVyYXRvcj0ib3V0Ii8+CjxmZUNvbG9yTWF0cml4IHR5cGU9Im1hdHJpeCIgdmFsdWVzPSIwIDAgMCAwIDAuOTc2NDcxIDAgMCAwIDAgMC43NDUwOTggMCAwIDAgMCAwLjgyMzUyOSAwIDAgMCAxIDAiLz4KPGZlQmxlbmQgbW9kZT0ibm9ybWFsIiBpbjI9IkJhY2tncm91bmRJbWFnZUZpeCIgcmVzdWx0PSJlZmZlY3QxX2Ryb3BTaGFkb3dfMF82MDAiLz4KPGZlQmxlbmQgbW9kZT0ibm9ybWFsIiBpbj0iU291cmNlR3JhcGhpYyIgaW4yPSJlZmZlY3QxX2Ryb3BTaGFkb3dfMF82MDAiIHJlc3VsdD0ic2hhcGUiLz4KPC9maWx0ZXI+CjxjbGlwUGF0aCBpZD0iY2xpcDBfMF82MDAiPgo8cmVjdCB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIGZpbGw9IndoaXRlIi8+CjwvY2xpcFBhdGg+CjwvZGVmcz4KPC9zdmc+Cg==',
   check: 'data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiB2aWV3Qm94PSIwIDAgMTIgMTIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJjaGVjayI+CjxtYXNrIGlkPSJtYXNrMF8wXzM3NiIgc3R5bGU9Im1hc2stdHlwZTphbHBoYSIgbWFza1VuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeD0iMCIgeT0iMCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIj4KPHJlY3QgaWQ9IkJvdW5kaW5nIGJveCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiBmaWxsPSIjRDlEOUQ5Ii8+CjwvbWFzaz4KPGcgbWFzaz0idXJsKCNtYXNrMF8wXzM3NikiPgo8cGF0aCBpZD0idmVjdG9yIiBkPSJNNC43ODc1IDguNzg3NUM0LjcyMDgzIDguNzg3NSA0LjY1NjI1IDguNzc1IDQuNTkzNzUgOC43NUM0LjUzMTI1IDguNzI1IDQuNDcwODMgOC42ODMzMyA0LjQxMjUgOC42MjVMMi4zIDYuNTEyNUMyLjIgNi40MTI1IDIuMTUyMDggNi4yODU0MiAyLjE1NjI1IDYuMTMxMjVDMi4xNjA0MiA1Ljk3NzA4IDIuMjEyNSA1Ljg1IDIuMzEyNSA1Ljc1QzIuNDEyNSA1LjY1IDIuNTM3NSA1LjYgMi42ODc1IDUuNkMyLjgzNzUgNS42IDIuOTYyNSA1LjY1IDMuMDYyNSA1Ljc1TDQuODEyNSA3LjVMOC45NSAzLjM2MjVDOS4wNSAzLjI2MjUgOS4xNzI5MiAzLjIxMjUgOS4zMTg3NSAzLjIxMjVDOS40NjQ1OCAzLjIxMjUgOS41ODc1IDMuMjYyNSA5LjY4NzUgMy4zNjI1QzkuNzg3NSAzLjQ2MjUgOS44Mzc1IDMuNTg1NDIgOS44Mzc1IDMuNzMxMjVDOS44Mzc1IDMuODc3MDggOS43ODc1IDQgOS42ODc1IDQuMUw1LjE2MjUgOC42MjVDNS4xMDQxNyA4LjY4MzMzIDUuMDQzNzUgOC43MjUgNC45ODEyNSA4Ljc1QzQuOTE4NzUgOC43NzUgNC44NTQxNyA4Ljc4NzUgNC43ODc1IDguNzg3NVoiIGZpbGw9IndoaXRlIi8+CjwvZz4KPC9nPgo8L3N2Zz4K',
+  close: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTIiIGhlaWdodD0iMTIiIHZpZXdCb3g9IjAgMCAxMiAxMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMi43MDYgMi43KSIgZD0iTTMuMjk0IDQuMDM3NUwwLjg4MTUgNi40NUMwLjc4MTUgNi41NSAwLjY2MDY3IDYuNTk3OTIgMC41MTkgNi41OTM3NUMwLjM3NzMzIDYuNTg5NTggMC4yNTY1IDYuNTM3NSAwLjE1NjUgNi40Mzc1QzAuMDU2NSA2LjMzNzUgMC4wMDY1IDYuMjE0NTggMC4wMDY1IDYuMDY4NzVDMC4wMDY1IDUuOTIyOTIgMC4wNTY1IDUuOCAwLjE1NjUgNS43TDIuNTU2NSAzLjNMMC4xNDQgMC44ODc1QzAuMDQ0IDAuNzg3NSAtMC4wMDM5MiAwLjY2NDU4IDAuMDAwMjUgMC41MTg3NUMwLjAwNDQyIDAuMzcyOTIgMC4wNTY1IDAuMjUgMC4xNTY1IDAuMTVDMC4yNTY1IDAuMDUgMC4zNzk0MiAwIDAuNTI1MjUgMEMwLjY3MTA4IDAgMC43OTQgMC4wNSAwLjg5NCAwLjE1TDMuMjk0IDIuNTYyNUw1LjcwNjUgMC4xNUM1LjgwNjUgMC4wNSA1LjkyOTQyIDAgNi4wNzUyNSAwQzYuMjIxMDggMCA2LjM0NCAwLjA1IDYuNDQ0IDAuMTVDNi41NDQgMC4yNSA2LjU5NCAwLjM3MjkyIDYuNTk0IDAuNTE4NzVDNi41OTQgMC42NjQ1OCA2LjU0NCAwLjc4NzUgNi40NDQgMC44ODc1TDQuMDMxNSAzLjNMNi40NDQgNS43MTI1QzYuNTQ0IDUuODEyNSA2LjU5NCA1LjkzMzMzIDYuNTk0IDYuMDc1QzYuNTk0IDYuMjE2NjcgNi41NDQgNi4zMzc1IDYuNDQ0IDYuNDM3NUM2LjM0NCA2LjUzNzUgNi4yMjEwOCA2LjU4NzUgNi4wNzUyNSA2LjU4NzVDNS45Mjk0MiA2LjU4NzUgNS44MDY1IDYuNTM3NSA1LjcwNjUgNi40Mzc1TDMuMjk0IDQuMDM3NVoiIGZpbGw9IndoaXRlIi8+Cjwvc3ZnPgo=',
   spacer: 'data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiB2aWV3Qm94PSIwIDAgMzIgMzIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJzcGFjZXIiPgo8L2c+Cjwvc3ZnPgo=',
   divider: 'data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjI5NiIgaGVpZ2h0PSIxIiB2aWV3Qm94PSIwIDAgMjk2IDEiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJEaXZpZGVyIj4KPHBhdGggaWQ9IkRpdmlkZXJfMiIgZD0iTTI5NiAwLjVIMjk1TTAgMC41SDFNMyAwLjVINU03IDAuNUg5TTExIDAuNUgxM00xNSAwLjVIMTdNMTkgMC41SDIxTTIzIDAuNUgyNU0yNyAwLjVIMjlNMzEgMC41SDMzTTM1IDAuNUgzN00zOSAwLjVINDFNNDMgMC41SDQ1TTQ3IDAuNUg0OU01MSAwLjVINTNNNTUgMC41SDU3TTU5IDAuNUg2MU02MyAwLjVINjVNNjcgMC41SDY5TTcxIDAuNUg3M003NSAwLjVINzdNNzkgMC41SDgxTTgzIDAuNUg4NU04NyAwLjVIODlNOTEgMC41SDkzTTk1IDAuNUg5N005OSAwLjVIMTAxTTEwMyAwLjVIMTA1TTEwNyAwLjVIMTA5TTExMSAwLjVIMTEzTTExNSAwLjVIMTE3TTExOSAwLjVIMTIxTTEyMyAwLjVIMTI1TTEyNyAwLjVIMTI5TTEzMSAwLjVIMTMzTTEzNSAwLjVIMTM3TTEzOSAwLjVIMTQxTTE0MyAwLjVIMTQ1TTE0NyAwLjVIMTQ5TTE1MSAwLjVIMTUzTTE1NSAwLjVIMTU3TTE1OSAwLjVIMTYxTTE2MyAwLjVIMTY1TTE2NyAwLjVIMTY5TTE3MSAwLjVIMTczTTE3NSAwLjVIMTc3TTE3OSAwLjVIMTgxTTE4MyAwLjVIMTg1TTE4NyAwLjVIMTg5TTE5MSAwLjVIMTkzTTE5NSAwLjVIMTk3TTE5OSAwLjVIMjAxTTIwMyAwLjVIMjA1TTIwNyAwLjVIMjA5TTIxMSAwLjVIMjEzTTIxNSAwLjVIMjE3TTIxOSAwLjVIMjIxTTIyMyAwLjVIMjI1TTIyNyAwLjVIMjI5TTIzMSAwLjVIMjMzTTIzNSAwLjVIMjM3TTIzOSAwLjVIMjQxTTI0MyAwLjVIMjQ1TTI0NyAwLjVIMjQ5TTI1MSAwLjVIMjUzTTI1NSAwLjVIMjU3TTI1OSAwLjVIMjYxTTI2MyAwLjVIMjY1TTI2NyAwLjVIMjY5TTI3MSAwLjVIMjczTTI3NSAwLjVIMjc3TTI3OSAwLjVIMjgxTTI4MyAwLjVIMjg1TTI4NyAwLjVIMjg5TTI5MSAwLjVIMjkzIiBzdHJva2U9IiNGMDYyOTIiLz4KPC9nPgo8L3N2Zz4K',
   linkArrow: 'data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiB2aWV3Qm94PSIwIDAgMTIgMTIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJJY29uIj4KPG1hc2sgaWQ9Im1hc2swXzBfNTMxIiBzdHlsZT0ibWFzay10eXBlOmFscGhhIiBtYXNrVW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4PSIwIiB5PSIwIiB3aWR0aD0iMTIiIGhlaWdodD0iMTIiPgo8cmVjdCBpZD0iQm91bmRpbmcgYm94IiB3aWR0aD0iMTIiIGhlaWdodD0iMTIiIGZpbGw9IiNEOUQ5RDkiLz4KPC9tYXNrPgo8ZyBtYXNrPSJ1cmwoI21hc2swXzBfNTMxKSI+CjxwYXRoIGlkPSJ2ZWN0b3IiIGQ9Ik01LjYzNzUgOS42Mzc1QzUuNTI5MTcgOS41MjkxNyA1LjQ3MjkyIDkuNDA4MzMgNS40Njg3NSA5LjI3NUM1LjQ2NDU4IDkuMTQxNjcgNS41MTY2NyA5LjAyMDgzIDUuNjI1IDguOTEyNUw4LjAxMjUgNi41MjVIMi41MjVDMi4zODMzMyA2LjUyNSAyLjI2MDQyIDYuNDcyOTIgMi4xNTYyNSA2LjM2ODc1QzIuMDUyMDggNi4yNjQ1OCAyIDYuMTQxNjcgMiA2QzIgNS44NTgzMyAyLjA1MjA4IDUuNzM1NDIgMi4xNTYyNSA1LjYzMTI1QzIuMjYwNDIgNS41MjcwOCAyLjM4MzMzIDUuNDc1IDIuNTI1IDUuNDc1SDguMDEyNUw1LjYyNSAzLjFDNS41MTY2NyAyLjk5MTY3IDUuNDY0NTggMi44Njg3NSA1LjQ2ODc1IDIuNzMxMjVDNS40NzI5MiAyLjU5Mzc1IDUuNTI5MTcgMi40NzA4MyA1LjYzNzUgMi4zNjI1QzUuNzQ1ODMgMi4yNTQxNyA1Ljg2NjY3IDIuMiA2IDIuMkM2LjEzMzMzIDIuMiA2LjI1NDE3IDIuMjU0MTcgNi4zNjI1IDIuMzYyNUw5LjYyNSA1LjYyNUM5LjY4MzMzIDUuNjc1IDkuNzI1IDUuNzMzMzMgOS43NSA1LjhDOS43NzUgNS44NjY2NyA5Ljc4NzUgNS45MzMzMyA5Ljc4NzUgNkM5Ljc4NzUgNi4wNjY2NyA5Ljc3NSA2LjEzMTI1IDkuNzUgNi4xOTM3NUM5LjcyNSA2LjI1NjI1IDkuNjgzMzMgNi4zMTY2NyA5LjYyNSA2LjM3NUw2LjM2MjUgOS42Mzc1QzYuMjU0MTcgOS43NDU4MyA2LjEzMzMzIDkuOCA2IDkuOEM1Ljg2NjY3IDkuOCA1Ljc0NTgzIDkuNzQ1ODMgNS42Mzc1IDkuNjM3NVoiIGZpbGw9IndoaXRlIi8+CjwvZz4KPC9nPgo8L3N2Zz4K',
@@ -3169,8 +3176,10 @@ const A_LEGAL = [
 
 const A_TAG_DISCOUNT = { bold: 'Sconto 20%', regular: 'con addebito diretto' };
 const A_TAG_VAT = { bold: 'Prezzo IVA incluso' };
-const aLuce = (radius) => ({ tag: A_TAG_DISCOUNT, radius, icon: 'lighting', name: 'Luce', price: '0,179', unit: '€/kWh', old: { price: '0,165', unit: '€/kWh' }, fixed: { price: '13', unit: '€/Mese' } });
-const aGas = (radius) => ({ tag: A_TAG_DISCOUNT, radius, icon: 'gas', name: 'Gas', price: '0,179', unit: '€/Smc', old: { price: '0,165', unit: '€/Smc' }, fixed: { price: '13', unit: '€/Mese' } });
+// Prices with the direct-debit discount switched off: the 20% discount removed (0,179 / 0,8 and 13 / 0,8)
+const A_FULL_PRICE = { price: '0,224', fixed: '16,25' };
+const aLuce = (radius) => ({ tag: A_TAG_DISCOUNT, radius, icon: 'lighting', name: 'Luce', price: '0,179', unit: '€/kWh', old: { price: '0,165', unit: '€/kWh' }, fixed: { price: '13', unit: '€/Mese' }, full: A_FULL_PRICE });
+const aGas = (radius) => ({ tag: A_TAG_DISCOUNT, radius, icon: 'gas', name: 'Gas', price: '0,179', unit: '€/Smc', old: { price: '0,165', unit: '€/Smc' }, fixed: { price: '13', unit: '€/Mese' }, full: A_FULL_PRICE });
 const A_FIBRA = { tag: A_TAG_VAT, radius: 12, icon: 'fiber', narrowIcon: true, name: 'Fibra', price: '0,179', unit: '€/kWh', old: { price: '0,165', unit: '€/kWh' } };
 const A_TV = { tag: A_TAG_VAT, radius: 12, icon: 'computer', narrowIcon: true, brand: 'SAMSUNG', name: 'Smart TV', sub: '32” FHD', price: '6', unit: '€/mese', note: 'In bolletta luce' };
 const A_TITLE_LUCE_GAS = 'Enel Luce, Gas e Giga lorem sid ipsum dolor';
@@ -3197,18 +3206,18 @@ const A_CARDS = [
 
 const aBackground = (c) => `url("data:image/svg+xml;utf8,<svg viewBox='0 0 330 ${c.h}' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><rect x='0' y='0' height='100%' width='100%' fill='url(%23grad)' opacity='0.10000000149011612'/><defs><radialGradient id='grad' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='10' gradientTransform='matrix(${c.glow})'><stop stop-color='rgba(104,3,40,1)' offset='0.35155'/><stop stop-color='rgba(104,3,40,0)' offset='1'/></radialGradient></defs></svg>"), linear-gradient(${c.angle}deg, rgba(136, 14, 79, 0.4) 20.62%, rgb(214, 21, 92) 59.377%), linear-gradient(90deg, rgb(211, 19, 90) 0%, rgb(211, 19, 90) 100%)`;
 
-const aAmount = (price, unit, unitClass = 'a-amount__unit') => `<span class="a-amount"><span class="a-amount__value">${esc(price)}</span><span class="${unitClass} a-trim">${esc(unit)}</span></span>`;
+const aAmount = (price, unit, unitClass = 'a-amount__unit', full) => `<span class="a-amount"><span class="a-amount__value"${full ? ` data-a-price="${esc(price)}" data-a-price-full="${esc(full)}"` : ''}>${esc(price)}</span><span class="${unitClass} a-trim">${esc(unit)}</span></span>`;
 
 function aPriceTemplate(p) {
-  const tag = `<div class="a-price__tag"><p>${p.tag.bold ? `<b>${esc(p.tag.bold)}</b>` : ''}${p.tag.regular ? ` ${esc(p.tag.regular)}` : ''}</p></div>`;
+  const tag = `<div class="a-price__tag"${p.full ? ' data-a-discount' : ''}><p>${p.tag.bold ? `<b>${esc(p.tag.bold)}</b>` : ''}${p.tag.regular ? ` ${esc(p.tag.regular)}` : ''}</p></div>`;
   const name = p.brand
     ? `<div class="a-price__product"><p class="a-price__brand">${esc(p.brand)}</p><p class="a-price__name">${esc(p.name)}</p><p class="a-price__sub">${esc(p.sub)}</p></div>`
     : `<div class="a-price__title"><p class="a-price__name">${esc(p.name)}</p></div>`;
   const old = p.old
-    ? `<div class="a-price__old"><span class="a-trim">invece di</span><s class="a-trim">${esc(p.old.price)}</s><b class="a-trim">${esc(p.old.unit)}</b></div>`
+    ? `<div class="a-price__old"${p.full ? ' data-a-discount' : ''}><span class="a-trim">invece di</span><s class="a-trim">${esc(p.old.price)}</s><b class="a-trim">${esc(p.old.unit)}</b></div>`
     : '';
   const fixed = p.fixed
-    ? `<div class="a-price__fixed"><span>*Quota fissa</span><span class="a-price__fixed-amount"><b class="a-trim a-price__fixed-value">${esc(p.fixed.price)}</b><b class="a-trim">${esc(p.fixed.unit)}</b></span></div>`
+    ? `<div class="a-price__fixed"><span>*Quota fissa</span><span class="a-price__fixed-amount"><b class="a-trim a-price__fixed-value"${p.full ? ` data-a-price="${esc(p.fixed.price)}" data-a-price-full="${esc(p.full.fixed)}"` : ''}>${esc(p.fixed.price)}</b><b class="a-trim">${esc(p.fixed.unit)}</b></span></div>`
     : '';
   const note = p.note ? `<div class="a-price__note"><span>${esc(p.note)}</span></div>` : '';
   return `
@@ -3220,7 +3229,7 @@ function aPriceTemplate(p) {
           ${name}
         </div>
         <div class="a-price__values">
-          ${aAmount(p.price, p.unit)}
+          ${aAmount(p.price, p.unit, undefined, p.full && p.full.price)}
           ${old}${fixed}${note}
         </div>
       </div>
@@ -3265,7 +3274,7 @@ function aPanelTemplate(panel, i) {
         <p class="a-toggle__label" id="a-toggle-${i}"><b>Sconto -20%</b> con addebito diretto</p>
         <button class="a-switch" type="button" role="switch" aria-checked="true" aria-labelledby="a-toggle-${i}" data-a-switch>
           <img class="a-switch__spacer" src="${A_ASSETS.spacer}" alt="">
-          <span class="a-switch__knob"><img src="${A_ASSETS.check}" alt=""></span>
+          <span class="a-switch__knob"><img class="a-switch__check" src="${A_ASSETS.check}" alt=""><img class="a-switch__close" src="${A_ASSETS.close}" alt=""></span>
         </button>
       </div>`
     : '';
@@ -3349,7 +3358,16 @@ function aCardTemplate(c, i, total) {
 function bindACardControls(stage) {
   stage.addEventListener('click', (e) => {
     const sw = e.target.closest('[data-a-switch]');
-    if (sw) sw.setAttribute('aria-checked', String(sw.getAttribute('aria-checked') !== 'true'));
+    if (sw) {
+      const on = sw.getAttribute('aria-checked') !== 'true';
+      sw.setAttribute('aria-checked', String(on));
+      // Without the direct-debit discount the panel shows the full prices, without "invece di" and the discount tag
+      const panel = sw.closest('.a-panel');
+      panel.classList.toggle('a-panel--full-price', !on);
+      panel.querySelectorAll('[data-a-price]').forEach((el) => {
+        el.textContent = on ? el.dataset.aPrice : el.dataset.aPriceFull;
+      });
+    }
     const more = e.target.closest('[data-a-more]');
     if (more) {
       const open = more.getAttribute('aria-expanded') !== 'true';
