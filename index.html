@@ -1495,6 +1495,7 @@ html[data-reduced-motion] .a-switch__knob { transition: none; }
   position: relative;
   z-index: 2;
   padding: 31px 15px 15px; /* Figma 32 / 16 / 16 with the 1px stroke inside */
+  border-radius: 8px; /* one radius for every price box, as the tag and the INCLUSO box in the panel (Figma mixed 8 and 12) */
   border: 1px solid var(--a-white-line);
   background-image: var(--a-glass);
   -webkit-backdrop-filter: blur(2.9px);
@@ -3178,27 +3179,27 @@ const A_TAG_DISCOUNT = { bold: 'Sconto 20%', regular: 'con addebito diretto' };
 const A_TAG_VAT = { bold: 'Prezzo IVA incluso' };
 // Prices with the direct-debit discount switched off: the 20% discount removed (0,179 / 0,8 and 13 / 0,8)
 const A_FULL_PRICE = { price: '0,224', fixed: '16,25' };
-const aLuce = (radius) => ({ tag: A_TAG_DISCOUNT, radius, icon: 'lighting', name: 'Luce', price: '0,179', unit: '€/kWh', old: { price: '0,165', unit: '€/kWh' }, fixed: { price: '13', unit: '€/Mese' }, full: A_FULL_PRICE });
-const aGas = (radius) => ({ tag: A_TAG_DISCOUNT, radius, icon: 'gas', name: 'Gas', price: '0,179', unit: '€/Smc', old: { price: '0,165', unit: '€/Smc' }, fixed: { price: '13', unit: '€/Mese' }, full: A_FULL_PRICE });
-const A_FIBRA = { tag: A_TAG_VAT, radius: 12, icon: 'fiber', narrowIcon: true, name: 'Fibra', price: '0,179', unit: '€/kWh', old: { price: '0,165', unit: '€/kWh' } };
-const A_TV = { tag: A_TAG_VAT, radius: 12, icon: 'computer', narrowIcon: true, brand: 'SAMSUNG', name: 'Smart TV', sub: '32” FHD', price: '6', unit: '€/mese', note: 'In bolletta luce' };
+const aLuce = () => ({ tag: A_TAG_DISCOUNT, icon: 'lighting', name: 'Luce', price: '0,179', unit: '€/kWh', old: { price: '0,165', unit: '€/kWh' }, fixed: { price: '13', unit: '€/Mese' }, full: A_FULL_PRICE });
+const aGas = () => ({ tag: A_TAG_DISCOUNT, icon: 'gas', name: 'Gas', price: '0,179', unit: '€/Smc', old: { price: '0,165', unit: '€/Smc' }, fixed: { price: '13', unit: '€/Mese' }, full: A_FULL_PRICE });
+const A_FIBRA = { tag: A_TAG_VAT, icon: 'fiber', narrowIcon: true, name: 'Fibra', price: '0,179', unit: '€/kWh', old: { price: '0,165', unit: '€/kWh' } };
+const A_TV = { tag: A_TAG_VAT, icon: 'computer', narrowIcon: true, brand: 'SAMSUNG', name: 'Smart TV', sub: '32” FHD', price: '6', unit: '€/mese', note: 'In bolletta luce' };
 const A_TITLE_LUCE_GAS = 'Enel Luce, Gas e Giga lorem sid ipsum dolor';
 
 // h: card height in the frame (viewBox of the background glow), bg: glow matrix + overlay angle
 const A_CARDS = [
   { h: 1001, glow: '4.9087e-14 27.047 -6.5957 -5.967e-9 243.72 618.26', angle: -83.92139286854126, title: A_TITLE_LUCE_GAS,
-    panel: { angle: 99.95699112641383, toggle: true, prices: [aLuce(8), aGas(12)] }, included: 'mobile-fuel', media: 'photo' },
+    panel: { angle: 99.95699112641383, toggle: true, prices: [aLuce(), aGas()] }, included: 'mobile-fuel', media: 'photo' },
   { h: 1048, glow: '4.9087e-14 28.317 -6.5957 -6.2471e-9 243.72 647.29', angle: -84.19209531658825, title: A_TITLE_LUCE_GAS,
-    panel: { angle: 97.64189169533343, toggle: true, prices: [aLuce(8), aGas(8)], mobile: true }, included: 'fuel', media: 'photo' },
+    panel: { angle: 97.64189169533343, toggle: true, prices: [aLuce(), aGas()], mobile: true }, included: 'fuel', media: 'photo' },
   { h: 787, glow: '4.9087e-14 21.265 -6.5957 -4.6913e-9 243.72 486.09', angle: -82.28631171063472, title: 'Enel Fibra Flash Trio Web',
-    panel: { angle: 99.95699112641383, toggle: true, prices: [aLuce(12), aGas(12)] }, media: 'ring2' },
+    panel: { angle: 99.95699112641383, toggle: true, prices: [aLuce(), aGas()] }, media: 'ring2' },
   { h: 908, glow: '4.9087e-14 24.534 -6.5957 -5.4126e-9 243.72 560.82', angle: -83.30419817207903, title: A_TITLE_LUCE_GAS,
     panel: { angle: 102.09379927420532, prices: [A_FIBRA, A_TV] }, included: 'bonus', media: 'ring1' },
   { h: 908, glow: '4.9087e-14 24.534 -6.5957 -5.4126e-9 243.72 560.82', angle: -83.30419817207903, title: A_TITLE_LUCE_GAS,
     panel: { angle: 102.09379927420532, prices: [A_FIBRA, A_TV] }, included: 'bonus', media: 'ring2' },
   { h: 706, glow: '4.9087e-14 19.076 -6.5957 -4.2085e-9 243.72 436.06', angle: -81.41383948495007, title: 'Enel Digital Luce',
     description: 'Per te che sei un nuovo cliente Enel con contatore 2G, prezzo Luce stabile e sicuro per 3 anni',
-    panel: { angle: 108.44081043003179, prices: [aLuce(12)] }, media: 'ring1' },
+    panel: { angle: 108.44081043003179, prices: [aLuce()] }, media: 'ring1' },
   { h: 578, glow: '4.9087e-14 15.617 -6.5957 -3.4455e-9 243.72 357', angle: -79.55058346322753, title: 'Enel Drive',
     description: 'L’offerta di mobilità elettrica che iclude: noleggio lungo termine o acquisto auto elettrica, Waybox in comodato d’uso gratuito e un’offerta luce per auto e casa',
     ring: true },
@@ -3223,7 +3224,7 @@ function aPriceTemplate(p) {
   return `
     <div class="a-price">
       ${tag}
-      <div class="a-price__box" style="border-radius: ${p.radius}px">
+      <div class="a-price__box">
         <div class="a-price__left">
           <span class="a-price__icon${p.narrowIcon ? ' a-price__icon--narrow' : ''}"><img src="${A_ASSETS[p.icon]}" alt="" data-a-icon></span>
           ${name}
