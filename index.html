@@ -1497,8 +1497,9 @@ body[data-version="mobile"] .deck__bullet--active {
   gap: 8px;
 }
 .a-price__left { flex: 1 0 0; min-width: 1px; display: flex; align-items: center; gap: 12px; }
-.a-price__icon { display: flex; flex-shrink: 0; } /* the drop shadow is already part of the icon SVGs */
-.a-price__icon img { display: block; width: 24px; height: 24px; }
+.a-price__icon { display: flex; flex-shrink: 0; filter: drop-shadow(0 2px 4px #f06292); }
+.a-price__icon img, .a-price__icon svg { display: block; flex-shrink: 0; width: 24px; height: 24px; overflow: visible; }
+.a-price__icon svg [clip-path] { clip-path: none; } /* the vector's own glow must not be cut at the 24px frame */
 .a-price__icon--narrow { width: 16px; }
 .a-price__title { padding-bottom: 2px; }
 .a-price__name { font-size: 24px; line-height: 24px; font-weight: 700; white-space: nowrap; }
@@ -3121,6 +3122,7 @@ async function initDeck(version) {
     stage.innerHTML = A_CARDS.map((c, i) => aCardTemplate(c, i, A_CARDS.length)).join('');
     stage.querySelectorAll('[data-a-bg]').forEach((bg, i) => { bg.style.backgroundImage = aBackground(A_CARDS[i]); });
     bindACardControls(stage);
+    await inlineAIcons(stage);
   } else {
     stage.innerHTML = CARDS.map((c, i) => deckCardTemplate(c, i, CARDS.length)).join('');
   }
@@ -3213,7 +3215,7 @@ function aPriceTemplate(p) {
       ${tag}
       <div class="a-price__box" style="border-radius: ${p.radius}px">
         <div class="a-price__left">
-          <span class="a-price__icon${p.narrowIcon ? ' a-price__icon--narrow' : ''}"><img src="${A_ASSETS[p.icon]}" alt=""></span>
+          <span class="a-price__icon${p.narrowIcon ? ' a-price__icon--narrow' : ''}"><img src="${A_ASSETS[p.icon]}" alt="" data-a-icon></span>
           ${name}
         </div>
         <div class="a-price__values">
@@ -3291,6 +3293,28 @@ function aActionsTemplate(i) {
         </button>
       </div>
     </div>`;
+}
+
+// The exported icon SVGs carry their glow but clip it to the 24px frame (clip-path + <img> viewport), which
+// shows up as a hard square. Inlining them (unchanged) lets CSS lift the clip so the glow fades out as in Figma.
+async function inlineAIcons(stage) {
+  const cache = new Map();
+  let n = 0;
+  await Promise.all([...stage.querySelectorAll('img[data-a-icon]')].map(async (img) => {
+    try {
+      const src = img.getAttribute('src');
+      if (!cache.has(src)) cache.set(src, fetch(src).then((r) => (r.ok ? r.text() : Promise.reject())));
+      const uid = `-ai${n++}`;
+      const markup = (await cache.get(src))
+        .replace(/id="([^"]+)"/g, `id="$1${uid}"`)
+        .replace(/url\(#([^)]+)\)/g, `url(#$1${uid})`);
+      const svg = new DOMParser().parseFromString(markup, 'image/svg+xml').documentElement;
+      if (svg.nodeName !== 'svg') return;
+      svg.setAttribute('aria-hidden', 'true');
+      svg.setAttribute('focusable', 'false');
+      img.replaceWith(document.importNode(svg, true));
+    } catch { /* keep the <img> fallback */ }
+  }));
 }
 
 function aCardTemplate(c, i, total) {
