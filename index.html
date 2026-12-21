@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Enel – Hero carousel</title>
-  
-  <style>/* All visual values below are taken from the Figma frames:
+<style>
+/* All visual values below are taken from the Figma frames:
    Hero_Banner 3387:173944 (cards 3387:173965 → 3387:173970, final state),
    3643:262712 (State A photo composition) and 3674:264235 (carousel
    "versione B": focused card 323 × 634, side cards 470 tall, background ring). */
@@ -1614,7 +1614,8 @@ body[data-version="mobile"] .deck__bullet--active {
 .a-media__photo { position: absolute; left: -16px; top: -9px; width: 307px; height: 213px; overflow: hidden; }
 .a-media__photo img { position: absolute; top: 0; left: -0.14%; width: 100.16%; height: 100%; max-width: none; }
 .a-media__ring { position: absolute; left: -16px; top: -9px; width: 318.362px; height: 219.998px; max-width: none; }
-.a-ring { position: relative; flex-shrink: 0; width: 318.36px; height: 219.999px; pointer-events: none; }
+/* Figma: the ring bleeds 20.36px past the content's left edge (off the card) and ends on its right edge; scaled uniformly on wider cards */
+.a-ring { position: relative; flex-shrink: 0; width: calc(100% + 20.36px); aspect-ratio: 318.36 / 219.999; pointer-events: none; }
 .a-ring img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; }
 
 /* Demo entry: two ways in (full motion / reduced motion). Not part of the hero design. */
@@ -1684,8 +1685,8 @@ body[data-version="mobile"] .deck__bullet--active {
 .demo-switch__option[aria-current="page"] { background: #fff; color: #131416; }
 .demo-switch__option:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 body[data-has-demo-switch] { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+
 </style>
-  
 </head>
 <body data-version="mobile">
   <div class="entry" data-entry hidden>
@@ -1764,7 +1765,8 @@ body[data-has-demo-switch] { padding-bottom: calc(72px + env(safe-area-inset-bot
     <a class="demo-switch__option" href="?motion=full" data-motion="full">Animazioni</a>
     <a class="demo-switch__option" href="?motion=reduce" data-motion="reduce">Movimento ridotto</a>
   </nav>
-<script type="module">/* ==========================================================================
+<script type="module">
+/* ==========================================================================
    Enel hero carousel · every card plays "photo → content" when it is focused
    Motion parameters only — every visual value lives in styles.css (Figma).
    ========================================================================== */
@@ -3190,10 +3192,7 @@ const A_CARDS = [
     panel: { angle: 108.44081043003179, prices: [aLuce(12)] }, media: 'ring1' },
   { h: 578, glow: '4.9087e-14 15.617 -6.5957 -3.4455e-9 243.72 357', angle: -79.55058346322753, title: 'Enel Drive',
     description: 'L’offerta di mobilità elettrica che iclude: noleggio lungo termine o acquisto auto elettrica, Waybox in comodato d’uso gratuito e un’offerta luce per auto e casa',
-    ring: 'top' },
-  { h: 578, glow: '4.9087e-14 15.617 -6.5957 -3.4455e-9 243.72 357', angle: -79.55058346322753, title: 'Enel Drive',
-    description: 'L’offerta di mobilità elettrica che iclude: noleggio lungo termine o acquisto auto elettrica, Waybox in comodato d’uso gratuito e un’offerta luce per auto e casa',
-    ring: 'bottom' },
+    ring: true },
 ];
 
 const aBackground = (c) => `url("data:image/svg+xml;utf8,<svg viewBox='0 0 330 ${c.h}' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><rect x='0' y='0' height='100%' width='100%' fill='url(%23grad)' opacity='0.10000000149011612'/><defs><radialGradient id='grad' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='10' gradientTransform='matrix(${c.glow})'><stop stop-color='rgba(104,3,40,1)' offset='0.35155'/><stop stop-color='rgba(104,3,40,0)' offset='1'/></radialGradient></defs></svg>"), linear-gradient(${c.angle}deg, rgba(136, 14, 79, 0.4) 20.62%, rgb(214, 21, 92) 59.377%), linear-gradient(90deg, rgb(211, 19, 90) 0%, rgb(211, 19, 90) 100%)`;
@@ -3328,7 +3327,7 @@ function aCardTemplate(c, i, total) {
   const ring = `<div class="a-ring" aria-hidden="true"><img src="${A_ASSETS.ring3}" alt=""></div>`;
   let body;
   if (c.ring) {
-    body = `${c.ring === 'top' ? ring : ''}${head}${aActionsTemplate(i)}${c.ring === 'bottom' ? ring : ''}`;
+    body = `${head}${aActionsTemplate(i)}${ring}`;
   } else {
     const media = c.media === 'photo'
       ? `<div class="a-media__photo"><img src="${ASSETS.photo}" alt=""></div>`
@@ -3380,6 +3379,7 @@ if (motionMode === 'full' || motionMode === 'reduce') {
   document.querySelector('[data-site-skip]').hidden = true;
   document.querySelector('[data-entry]').hidden = false;
 }
+
 </script>
 </body>
 </html>
