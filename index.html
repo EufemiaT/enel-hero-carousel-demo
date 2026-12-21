@@ -1403,6 +1403,284 @@ body[data-version="mobile"] .deck__bullet--active {
 .ph-line--title { width: 60%; height: 18px; }
 .ph-line--short { width: 40%; }
 
+/* ---------------------------------------------------------------------------
+   Versione A · Figma "ROOM CRO – Enel.it Sprint 11" 4025:53765 (A1 … A7 variante, 375 frame).
+   Cards side by side on a scroll-snap track, next card peeking from the right, pagination below. */
+.hero-a {
+  --a-card-w: calc(min(100vw, 390px) - 45px); /* 330 on the 375 frame */
+  --a-white-line: #ffffff80;
+  --a-glass: linear-gradient(0deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.02) 100.37%), linear-gradient(180deg, rgba(211, 19, 90, 0) 0%, rgba(211, 19, 90, 0.5) 23.67%);
+  position: relative;
+  max-width: 390px;
+  margin: 0 auto;
+  overflow-x: clip;
+  font-family: var(--font);
+  color: #fff;
+}
+.hero-a p, .hero-a h2 { margin: 0; }
+.hero-a__track {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 0 calc(100% - 16px - var(--a-card-w)) 0 16px; /* the last card can snap to the start too */
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 16px;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.hero-a__track::-webkit-scrollbar { display: none; }
+.a-card {
+  position: relative;
+  flex: 0 0 var(--a-card-w);
+  min-width: 0;
+  height: var(--a-h, auto);
+  overflow: clip;
+  border-radius: 0 0 16px 16px;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.hero-a[data-a-animated] .a-card { transition: height var(--a-duration) var(--a-easing); }
+.hero-a[data-a-jumping] .a-card { scroll-snap-stop: normal; }
+.a-card__body {
+  min-height: 100%;
+  padding: 0 16px;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+.a-card__content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 0;
+}
+.a-card__content--ring { gap: 24px; align-items: flex-end; }
+
+.a-head { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+.a-head--wide { gap: 12px; }
+.a-head__title { font-size: 24px; line-height: 34px; font-weight: 700; letter-spacing: 0.4px; }
+.a-head__desc { font-size: 14px; line-height: 21px; font-weight: 700; }
+
+.a-main { width: 100%; display: flex; flex-direction: column; gap: 24px; }
+.a-offer { width: 100%; display: flex; flex-direction: column; gap: 24px; }
+
+/* cap-height trim of small labels, as in the design (ignored where text-box is not supported) */
+.a-trim { text-box: trim-both cap alphabetic; }
+
+/* "COSA PAGHI" panel */
+.a-panel { display: flex; flex-direction: column; gap: 12px; padding: 8px; border-radius: 16px; }
+.a-panel__head { padding: 0 4px; }
+.a-label { font-size: 12px; line-height: 21px; letter-spacing: 2px; white-space: nowrap; }
+.a-toggle { display: flex; align-items: center; gap: 8px; }
+.a-toggle__label { flex: 1 0 0; min-width: 1px; font-size: 14px; line-height: 21px; font-weight: 400; }
+.a-toggle__label b { font-weight: 700; }
+.a-switch {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 4px;
+  border: 0;
+  border-radius: 320px;
+  background: #fff;
+  overflow: clip;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.a-switch__spacer { display: block; width: 16px; height: 16px; }
+.a-switch__knob { display: flex; padding: 2px; border-radius: 320px; background: var(--pink); }
+.a-switch__knob img { display: block; width: 12px; height: 12px; }
+.a-switch[aria-checked="false"] { flex-direction: row-reverse; }
+.a-switch[aria-checked="false"] .a-switch__knob { background: #c2cddd; }
+.a-switch[aria-checked="false"] .a-switch__knob img { visibility: hidden; }
+.a-switch:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+.a-panel__prices { display: flex; flex-direction: column; gap: 8px; isolation: isolate; }
+.a-price { display: flex; flex-direction: column; isolation: isolate; }
+.a-price:first-child { z-index: 2; }
+.a-price__tag {
+  position: relative;
+  z-index: 3;
+  margin-bottom: -20px;
+  padding: 4px 8px;
+  border-radius: 8px 8px 0 0;
+  background-image: linear-gradient(90deg, rgb(245, 200, 74) 0%, rgb(245, 181, 0) 100%), linear-gradient(90deg, rgb(245, 181, 0) 0%, rgb(245, 181, 0) 100%);
+  color: #272c34;
+  font-size: 12px;
+  line-height: 12px;
+  white-space: nowrap;
+}
+.a-price__tag b { font-weight: 700; }
+.a-price__box {
+  position: relative;
+  z-index: 2;
+  padding: 31px 15px 15px; /* Figma 32 / 16 / 16 with the 1px stroke inside */
+  border: 1px solid var(--a-white-line);
+  background-image: var(--a-glass);
+  -webkit-backdrop-filter: blur(2.9px);
+  backdrop-filter: blur(2.9px);
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.a-price__left { flex: 1 0 0; min-width: 1px; display: flex; align-items: center; gap: 12px; }
+.a-price__icon { display: flex; flex-shrink: 0; } /* the drop shadow is already part of the icon SVGs */
+.a-price__icon img { display: block; width: 24px; height: 24px; }
+.a-price__icon--narrow { width: 16px; }
+.a-price__title { padding-bottom: 2px; }
+.a-price__name { font-size: 24px; line-height: 24px; font-weight: 700; white-space: nowrap; }
+.a-price__product { display: flex; flex-direction: column; }
+.a-price__brand { font-size: 14px; line-height: 14px; color: #eff2f7; }
+.a-price__sub { font-size: 14px; line-height: 21px; letter-spacing: 0.4px; }
+.a-price__product .a-price__brand { margin-bottom: 2px; }
+.a-price__values { display: flex; flex-direction: column; gap: 10px; }
+.a-amount { display: flex; align-items: flex-end; justify-content: flex-end; white-space: nowrap; font-weight: 700; }
+.a-amount__value { font-size: 32px; line-height: 28px; }
+.a-amount__unit { font-size: 12px; line-height: 14px; }
+.a-amount__unit--giga { font-size: 14px; line-height: 14px; }
+.a-price__old { display: flex; align-items: flex-end; gap: 4px; color: #f7f8fb; white-space: nowrap; font-size: 12px; line-height: 12px; }
+.a-price__old s, .a-included__kwh { font-size: 16px; line-height: 16px; font-weight: 700; letter-spacing: 0.4px; text-decoration-skip-ink: none; }
+.a-price__old b { font-weight: 700; }
+.a-price__fixed { display: flex; align-items: center; gap: 4px; white-space: nowrap; font-size: 12px; line-height: 13px; }
+.a-price__fixed-amount { display: flex; align-items: flex-end; gap: 2px; font-size: 12px; line-height: 12px; }
+.a-price__fixed-value { font-size: 16px; line-height: 24px; }
+.a-price__note { font-size: 12px; line-height: 13px; white-space: nowrap; }
+
+/* "INCLUSO" mobile box inside the panel (A2) */
+.a-mobile {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 54px;
+  padding: 12px 0;
+  border: 1px solid var(--a-white-line);
+  border-radius: 8px;
+  background-image: var(--a-glass);
+}
+
+/* "INCLUSI CON LUCE E GAS" */
+.a-included { display: flex; flex-direction: column; gap: 12px; }
+.a-included__heading { font-size: 12px; line-height: 12px; letter-spacing: 2px; }
+.a-included__box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border: 1px solid var(--a-white-line);
+  border-radius: 16px;
+}
+.a-included__row { width: 100%; display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 0 16px; }
+.a-included__row--between { justify-content: space-between; }
+.a-included__name { font-size: 24px; line-height: 24px; font-weight: 700; white-space: nowrap; }
+.a-included__fuel { flex: 1 0 0; min-width: 1px; font-size: 18px; line-height: 27px; font-weight: 700; }
+.a-included__bonus { flex: 1 0 0; min-width: 1px; display: flex; flex-direction: column; gap: 2px; }
+.a-included__desc { font-size: 14px; line-height: 21px; letter-spacing: 0.4px; }
+.a-included__values { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; white-space: nowrap; }
+.a-included__divider { position: relative; display: block; width: 100%; height: 0; }
+.a-included__divider img { position: absolute; left: 0; top: -0.5px; display: block; width: 100%; height: 1px; }
+
+/* buttons and legal notes */
+.a-actions { width: 100%; display: flex; flex-direction: column; gap: 16px; }
+.a-buttons { display: flex; flex-direction: column; gap: 16px; }
+.a-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 12px 16px;
+  border-radius: 4px;
+  font-size: 16px;
+  line-height: 16px;
+  font-weight: 400;
+  text-decoration: none;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+.a-btn--primary { background: #fff; color: var(--pink); }
+.a-btn--secondary { background: var(--pink); color: #fff; box-shadow: inset 0 0 0 2px #fff; }
+.a-btn:focus-visible, .a-notes__more:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.a-notes { display: flex; align-items: flex-end; gap: 2px; }
+.a-notes__text {
+  flex: 1 0 0;
+  min-width: 1px;
+  font-size: 12px;
+  line-height: 18px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.a-notes__text b { font-weight: 700; }
+.a-notes__more {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  padding: 2px 0;
+  border: 0;
+  border-radius: 2px;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  line-height: 12px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.a-notes__more img { display: block; width: 12px; height: 12px; }
+.a-notes__more[aria-expanded="true"] img { transform: rotate(180deg); }
+.a-notes:has(.a-notes__more[aria-expanded="true"]) .a-notes__text { display: block; -webkit-line-clamp: none; overflow: visible; }
+
+/* media at the bottom of the card */
+.a-media { position: relative; width: 100%; height: 204px; pointer-events: none; }
+.a-media__photo { position: absolute; left: -16px; top: -9px; width: 307px; height: 213px; overflow: hidden; }
+.a-media__photo img { position: absolute; top: 0; left: -0.14%; width: 100.16%; height: 100%; max-width: none; }
+.a-media__ring { position: absolute; left: -16px; top: -9px; width: 318.362px; height: 219.998px; max-width: none; }
+.a-ring { position: relative; flex-shrink: 0; width: 318.36px; height: 219.999px; pointer-events: none; }
+.a-ring img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; }
+
+/* pagination (Aura): arrows + pill with the long active indicator */
+.hero-a__pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin: 24px 16px 0;
+}
+.a-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.a-arrow img { display: block; width: 16px; height: 16px; }
+.a-arrow:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
+.a-bullets {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 320px;
+  background: #fff;
+}
+.a-bullet { position: relative; width: 16px; height: 16px; flex-shrink: 0; }
+.a-bullet img { position: absolute; inset: -75%; display: block; width: 250%; height: 250%; max-width: none; }
+.a-bullet--active { width: 40px; padding: 4px; }
+.a-bullet--active::before { content: ""; display: block; width: 32px; height: 8px; border-radius: 16px; background: #1c1e20; }
+.a-bullet--active img { display: none; }
+
 /* Demo entry: two ways in (full motion / reduced motion). Not part of the hero design. */
 .entry {
   min-height: 100svh;
@@ -1436,6 +1714,8 @@ body[data-version="mobile"] .deck__bullet--active {
 .entry__name { font-size: 18px; line-height: 24px; font-weight: 700; color: var(--pink); }
 .entry__desc { grid-column: 1; font-size: 14px; line-height: 20px; color: #4e5157; }
 .entry__arrow { grid-column: 2; grid-row: 1 / span 2; width: 24px; height: 24px; }
+.entry__group { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
+.entry__group-title { margin: 0; font-size: 14px; line-height: 20px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #4e5157; }
 
 /* Demo-only mode switch, always reachable while viewing the demo. Not part of the hero design. */
 .demo-switch {
@@ -1464,6 +1744,7 @@ body[data-version="mobile"] .deck__bullet--active {
   white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
 }
+.demo-switch__sep { width: 1px; margin: 6px 2px; background: rgba(255, 255, 255, 0.24); }
 .demo-switch__option[aria-current="page"] { background: #fff; color: #131416; }
 .demo-switch__option:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 body[data-has-demo-switch] { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
@@ -1475,17 +1756,33 @@ body[data-has-demo-switch] { padding-bottom: calc(72px + env(safe-area-inset-bot
     <div class="entry__inner">
       <img class="entry__logo" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiB2aWV3Qm94PSIwIDAgMzIgMzIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJFbmVsX0xvZ29fUHJpbWFyeV9TbWFsbF9SR0IgMSIgY2xpcC1wYXRoPSJ1cmwoI2NsaXAwXzBfNzY4KSI+CjxwYXRoIGlkPSJWZWN0b3IiIGQ9Ik0yNi42MTI4IDEzLjM5MDdIMzEuNDM3NkMzMC44NTkyIDEwLjA1MjYgMjkuMjM1IDcuMDcyNTQgMjYuOTE3NSA0Ljc5ODEyTDIzLjYwOSA4LjE3NTk4QzI1LjA0NzEgOS41ODQxMyAyNi4xMDU4IDExLjM3ODMgMjYuNjEyOCAxMy4zOTA3WiIgZmlsbD0idXJsKCNwYWludDBfbGluZWFyXzBfNzY4KSIvPgo8cGF0aCBpZD0iVmVjdG9yXzIiIGQ9Ik0xNS44MjAyIDQuOTkyODNDMTguODc5OCA0Ljk5MjgzIDIxLjY2MTMgNi4yMzUxMiAyMy42NzgxIDguMjQ0MjRMMjcuMDE1OCA0Ljg5NTUxQzI0LjE0NSAyLjAyODcyIDIwLjE4NCAwLjI1NTg1OCAxNS44MjAyIDAuMjU1ODU4QzE1Ljc3NDEgMC4yNTU4NTggMTUuNzI4MSAwLjI1NjM0IDE1LjY4MjEgMC4yNTY3MzNMMTUuNzIzMyA0Ljk5MzQ0QzE1Ljc1NTYgNC45OTMxNiAxNS43ODc4IDQuOTkyODMgMTUuODIwMiA0Ljk5MjgzWiIgZmlsbD0idXJsKCNwYWludDFfbGluZWFyXzBfNzY4KSIvPgo8cGF0aCBpZD0iVmVjdG9yXzMiIGQ9Ik0xNS44MjAxIDQuOTkyODNWMC4yNTU4NThDMTEuNDAxOCAwLjI1NTg1OCA3LjQwNjc1IDIuMDczMTcgNC41MzY1MyA1LjAwMzJMNy45MDQwNyA4LjMyMzM0QzkuOTE3NjkgNi4yNjc3NyAxMi43MjA0IDQuOTkyODMgMTUuODIwMSA0Ljk5MjgzWiIgZmlsbD0idXJsKCNwYWludDJfbGluZWFyXzBfNzY4KSIvPgo8cGF0aCBpZD0iVmVjdG9yXzQiIGQ9Ik00LjcyMTQ3IDE2LjEyNzlDNC43MjE0NyAxMy4wNTMgNS45NjM4OSAxMC4yNjk0IDcuOTcyMzggOC4yNTQ0MUw0LjYzMzg4IDQuOTA0OTRDMS43NzA5NSA3Ljc3NzE2IDAgMTEuNzQ0OSAwIDE2LjEyNzlDMCAxNi4xNzQyIDAuMDAwNDgwNzMzIDE2LjIyMDMgMC4wMDA4NzM2MzkgMTYuMjY2NEw0LjcyMjA4IDE2LjIyNTFDNC43MjE4MSAxNi4xOTI3IDQuNzIxNDcgMTYuMTYwNCA0LjcyMTQ3IDE2LjEyNzlaIiBmaWxsPSJ1cmwoI3BhaW50M19saW5lYXJfMF83NjgpIi8+CjxwYXRoIGlkPSJWZWN0b3JfNSIgZD0iTTQuNzIxNDcgMTYuMTI3OUgwQzAgMjAuNTYwNyAxLjgxMTM3IDI0LjU2ODkgNC43MzE4MSAyNy40NDg1TDguMDQxMDkgMjQuMDY5OUM1Ljk5MjI0IDIyLjA0OTcgNC43MjE0NyAxOS4yMzc4IDQuNzIxNDcgMTYuMTI3OVoiIGZpbGw9InVybCgjcGFpbnQ0X2xpbmVhcl8wXzc2OCkiLz4KPHBhdGggaWQ9IlZlY3Rvcl82IiBkPSJNMTUuODIwMSAyNy4yNjNDMTIuNzU1MyAyNy4yNjMgOS45ODA3OSAyNi4wMTY1IDcuOTcyMzcgMjQuMDAxNEw0LjYzMzg3IDI3LjM1MDlDNy40OTY2OCAzMC4yMjMyIDExLjQ1MTUgMzIgMTUuODIwMSAzMkMxNS44NjYyIDMyIDE1LjkxMjIgMzEuOTk5NyAxNS45NTgyIDMxLjk5OTNMMTUuOTE3IDI3LjI2MjNDMTUuODg0NyAyNy4yNjI2IDE1Ljg1MjUgMjcuMjYzIDE1LjgyMDEgMjcuMjYzWiIgZmlsbD0idXJsKCNwYWludDVfbGluZWFyXzBfNzY4KSIvPgo8cGF0aCBpZD0iVmVjdG9yXzciIGQ9Ik0yNC42MjU1IDIyLjkwNzFDMjIuNTk2NSAyNS41NTU4IDE5LjQwNzEgMjcuMjYzIDE1LjgyMDEgMjcuMjYzVjMyQzIwLjkzMyAzMiAyNS40NzkzIDI5LjU2NjUgMjguMzcxMyAyNS43OTFMMjQuNjI1NSAyMi45MDcxWiIgZmlsbD0idXJsKCNwYWludDZfbGluZWFyXzBfNzY4KSIvPgo8cGF0aCBpZD0iVmVjdG9yXzgiIGQ9Ik0zMS40Mzc2IDEzLjM5MDdIMTQuOTEyNVYxOC4xMjc2SDMxLjQzNzZWMTMuMzkwN1oiIGZpbGw9IiNCMkIyQjIiLz4KPC9nPgo8ZGVmcz4KPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDBfbGluZWFyXzBfNzY4IiB4MT0iMjUuNjY0OCIgeTE9IjYuNDE1NTUiIHgyPSIyOS4xODIxIiB5Mj0iMTMuMTA4NCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjRUMyNjAzIi8+CjxzdG9wIG9mZnNldD0iMC45OTg3NDIiIHN0b3AtY29sb3I9IiNFNjE0MDAiLz4KPC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDFfbGluZWFyXzBfNzY4IiB4MT0iMTYuMDAyNiIgeTE9IjIuMDE4MzEiIHgyPSIyNS40MTkzIiB5Mj0iNi4wNTM3OSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjRUUyQzA0Ii8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0VDMjYwMyIvPgo8L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9InBhaW50Ml9saW5lYXJfMF83NjgiIHgxPSIxNS42MTkiIHkxPSIxLjkxMjA5IiB4Mj0iNi4yNDY2MyIgeTI9IjYuMjIwMTciIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KPHN0b3Agc3RvcC1jb2xvcj0iI0VFMkMwNCIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNGMzM5MDciLz4KPC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDNfbGluZWFyXzBfNzY4IiB4MT0iNS43NzYwMSIgeTE9IjYuNDcyMzciIHgyPSIxLjg0NTk5IiB5Mj0iMTUuNzE4NyIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjRjMzOTA3Ii8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0Y3NDUwOSIvPgo8L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9InBhaW50NF9saW5lYXJfMF83NjgiIHgxPSIxLjc5NTI3IiB5MT0iMTYuMzg1IiB4Mj0iNS45MDgxMyIgeTI9IjI2LjEzMjUiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KPHN0b3Agc3RvcC1jb2xvcj0iI0Y3NDUwOSIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNGQzUzMEQiLz4KPC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDVfbGluZWFyXzBfNzY4IiB4MT0iNi4xMTc2IiB5MT0iMjYuMzExOCIgeDI9IjE1LjU3ODQiIHkyPSIzMC4wMjkzIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CjxzdG9wIHN0b3AtY29sb3I9IiNGQzUzMEQiLz4KPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRkY1OTBFIi8+CjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0icGFpbnQ2X2xpbmVhcl8wXzc2OCIgeDE9IjE2LjM5MDQiIHkxPSIzMi4zODQyIiB4Mj0iMjUuMDE5MSIgeTI9IjIzLjcxOTUiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KPHN0b3Agb2Zmc2V0PSIwLjI3IiBzdG9wLWNvbG9yPSIjRkY1OTBFIi8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0ZGNTkwRSIvPgo8L2xpbmVhckdyYWRpZW50Pgo8Y2xpcFBhdGggaWQ9ImNsaXAwXzBfNzY4Ij4KPHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiBmaWxsPSJ3aGl0ZSIvPgo8L2NsaXBQYXRoPgo8L2RlZnM+Cjwvc3ZnPgo=" alt="Enel">
       <h1 class="entry__title">Hero carousel</h1>
-      <p class="entry__lead">Scegli come vedere la demo.</p>
-      <a class="entry__option" href="?motion=full">
-        <span class="entry__name">Animazioni attive</span>
-        <span class="entry__desc">Esperienza completa: invito allo swipe e movimento delle card.</span>
-        <img class="entry__arrow" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjEyLjgiIGhlaWdodD0iMTIuOCIgdmlld0JveD0iMCAwIDEyLjggMTIuOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9ImFycm93X2ZvcndhcmRfaW9zIj4KPG1hc2sgaWQ9Im1hc2swXzBfMTY3IiBzdHlsZT0ibWFzay10eXBlOmFscGhhIiBtYXNrVW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4PSIwIiB5PSIwIiB3aWR0aD0iMTMiIGhlaWdodD0iMTMiPgo8cmVjdCBpZD0iQm91bmRpbmcgYm94IiB3aWR0aD0iMTIuOCIgaGVpZ2h0PSIxMi44IiBmaWxsPSIjRDlEOUQ5Ii8+CjwvbWFzaz4KPGcgbWFzaz0idXJsKCNtYXNrMF8wXzE2NykiPgo8cGF0aCBpZD0idmVjdG9yIiBkPSJNMy44MjY2NyAxMS4yNEMzLjY4NDQ0IDExLjA5NzggMy42MTMzMyAxMC45MzMzIDMuNjEzMzMgMTAuNzQ2N0MzLjYxMzMzIDEwLjU2IDMuNjg0NDQgMTAuMzk1NiAzLjgyNjY3IDEwLjI1MzNMNy42OCA2LjRMMy44MTMzMyAyLjUzMzMzQzMuNjggMi40IDMuNjEzMzMgMi4yNCAzLjYxMzMzIDIuMDUzMzNDMy42MTMzMyAxLjg2NjY3IDMuNjg0NDQgMS43MDIyMiAzLjgyNjY3IDEuNTZDMy45NiAxLjQyNjY3IDQuMTIyMjIgMS4zNiA0LjMxMzMzIDEuMzZDNC41MDQ0NCAxLjM2IDQuNjY2NjcgMS40MjY2NyA0LjggMS41Nkw5LjI0IDZDOS4zMDIyMiA2LjA2MjIyIDkuMzQ2NjcgNi4xMjY2NyA5LjM3MzMzIDYuMTkzMzNDOS40IDYuMjYgOS40MTMzMyA2LjMyODg5IDkuNDEzMzMgNi40QzkuNDEzMzMgNi40NzExMSA5LjQgNi41NCA5LjM3MzMzIDYuNjA2NjdDOS4zNDY2NyA2LjY3MzMzIDkuMzAyMjIgNi43Mzc3OCA5LjI0IDYuOEw0Ljc4NjY3IDExLjI1MzNDNC42NDQ0NCAxMS4zOTU2IDQuNDgyMjIgMTEuNDYyMiA0LjMgMTEuNDUzM0M0LjExNzc4IDExLjQ0NDQgMy45NiAxMS4zNzMzIDMuODI2NjcgMTEuMjRaIiBmaWxsPSIjMjcyQzM0Ii8+CjwvZz4KPC9nPgo8L3N2Zz4K" alt="">
-      </a>
-      <a class="entry__option" href="?motion=reduce">
-        <span class="entry__name">Movimento ridotto</span>
-        <span class="entry__desc">Come la vede chi ha attivato «Riduci movimento» nel sistema: nessuna animazione, cambi di card istantanei.</span>
-        <img class="entry__arrow" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjEyLjgiIGhlaWdodD0iMTIuOCIgdmlld0JveD0iMCAwIDEyLjggMTIuOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9ImFycm93X2ZvcndhcmRfaW9zIj4KPG1hc2sgaWQ9Im1hc2swXzBfMTY3IiBzdHlsZT0ibWFzay10eXBlOmFscGhhIiBtYXNrVW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4PSIwIiB5PSIwIiB3aWR0aD0iMTMiIGhlaWdodD0iMTMiPgo8cmVjdCBpZD0iQm91bmRpbmcgYm94IiB3aWR0aD0iMTIuOCIgaGVpZ2h0PSIxMi44IiBmaWxsPSIjRDlEOUQ5Ii8+CjwvbWFzaz4KPGcgbWFzaz0idXJsKCNtYXNrMF8wXzE2NykiPgo8cGF0aCBpZD0idmVjdG9yIiBkPSJNMy44MjY2NyAxMS4yNEMzLjY4NDQ0IDExLjA5NzggMy42MTMzMyAxMC45MzMzIDMuNjEzMzMgMTAuNzQ2N0MzLjYxMzMzIDEwLjU2IDMuNjg0NDQgMTAuMzk1NiAzLjgyNjY3IDEwLjI1MzNMNy42OCA2LjRMMy44MTMzMyAyLjUzMzMzQzMuNjggMi40IDMuNjEzMzMgMi4yNCAzLjYxMzMzIDIuMDUzMzNDMy42MTMzMyAxLjg2NjY3IDMuNjg0NDQgMS43MDIyMiAzLjgyNjY3IDEuNTZDMy45NiAxLjQyNjY3IDQuMTIyMjIgMS4zNiA0LjMxMzMzIDEuMzZDNC41MDQ0NCAxLjM2IDQuNjY2NjcgMS40MjY2NyA0LjggMS41Nkw5LjI0IDZDOS4zMDIyMiA2LjA2MjIyIDkuMzQ2NjcgNi4xMjY2NyA5LjM3MzMzIDYuMTkzMzNDOS40IDYuMjYgOS40MTMzMyA2LjMyODg5IDkuNDEzMzMgNi40QzkuNDEzMzMgNi40NzExMSA5LjQgNi41NCA5LjM3MzMzIDYuNjA2NjdDOS4zNDY2NyA2LjY3MzMzIDkuMzAyMjIgNi43Mzc3OCA5LjI0IDYuOEw0Ljc4NjY3IDExLjI1MzNDNC42NDQ0NCAxMS4zOTU2IDQuNDgyMjIgMTEuNDYyMiA0LjMgMTEuNDUzM0M0LjExNzc4IDExLjQ0NDQgMy45NiAxMS4zNzMzIDMuODI2NjcgMTEuMjRaIiBmaWxsPSIjMjcyQzM0Ii8+CjwvZz4KPC9nPgo8L3N2Zz4K" alt="">
-      </a>
+      <p class="entry__lead">Scegli la versione e come vedere la demo.</p>
+      <section class="entry__group" aria-labelledby="entry-a">
+        <h2 class="entry__group-title" id="entry-a">Versione A</h2>
+        <a class="entry__option" href="?versione=a&amp;motion=full">
+          <span class="entry__name">Animazioni attive</span>
+          <span class="entry__desc">Esperienza completa: invito allo swipe e scorrimento delle card.</span>
+          <img class="entry__arrow" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjEyLjgiIGhlaWdodD0iMTIuOCIgdmlld0JveD0iMCAwIDEyLjggMTIuOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9ImFycm93X2ZvcndhcmRfaW9zIj4KPG1hc2sgaWQ9Im1hc2swXzBfMTY3IiBzdHlsZT0ibWFzay10eXBlOmFscGhhIiBtYXNrVW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4PSIwIiB5PSIwIiB3aWR0aD0iMTMiIGhlaWdodD0iMTMiPgo8cmVjdCBpZD0iQm91bmRpbmcgYm94IiB3aWR0aD0iMTIuOCIgaGVpZ2h0PSIxMi44IiBmaWxsPSIjRDlEOUQ5Ii8+CjwvbWFzaz4KPGcgbWFzaz0idXJsKCNtYXNrMF8wXzE2NykiPgo8cGF0aCBpZD0idmVjdG9yIiBkPSJNMy44MjY2NyAxMS4yNEMzLjY4NDQ0IDExLjA5NzggMy42MTMzMyAxMC45MzMzIDMuNjEzMzMgMTAuNzQ2N0MzLjYxMzMzIDEwLjU2IDMuNjg0NDQgMTAuMzk1NiAzLjgyNjY3IDEwLjI1MzNMNy42OCA2LjRMMy44MTMzMyAyLjUzMzMzQzMuNjggMi40IDMuNjEzMzMgMi4yNCAzLjYxMzMzIDIuMDUzMzNDMy42MTMzMyAxLjg2NjY3IDMuNjg0NDQgMS43MDIyMiAzLjgyNjY3IDEuNTZDMy45NiAxLjQyNjY3IDQuMTIyMjIgMS4zNiA0LjMxMzMzIDEuMzZDNC41MDQ0NCAxLjM2IDQuNjY2NjcgMS40MjY2NyA0LjggMS41Nkw5LjI0IDZDOS4zMDIyMiA2LjA2MjIyIDkuMzQ2NjcgNi4xMjY2NyA5LjM3MzMzIDYuMTkzMzNDOS40IDYuMjYgOS40MTMzMyA2LjMyODg5IDkuNDEzMzMgNi40QzkuNDEzMzMgNi40NzExMSA5LjQgNi41NCA5LjM3MzMzIDYuNjA2NjdDOS4zNDY2NyA2LjY3MzMzIDkuMzAyMjIgNi43Mzc3OCA5LjI0IDYuOEw0Ljc4NjY3IDExLjI1MzNDNC42NDQ0NCAxMS4zOTU2IDQuNDgyMjIgMTEuNDYyMiA0LjMgMTEuNDUzM0M0LjExNzc4IDExLjQ0NDQgMy45NiAxMS4zNzMzIDMuODI2NjcgMTEuMjRaIiBmaWxsPSIjMjcyQzM0Ii8+CjwvZz4KPC9nPgo8L3N2Zz4K" alt="">
+        </a>
+        <a class="entry__option" href="?versione=a&amp;motion=reduce">
+          <span class="entry__name">Movimento ridotto</span>
+          <span class="entry__desc">Come la vede chi ha attivato «Riduci movimento» nel sistema: nessuna animazione, cambi di card istantanei.</span>
+          <img class="entry__arrow" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjEyLjgiIGhlaWdodD0iMTIuOCIgdmlld0JveD0iMCAwIDEyLjggMTIuOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9ImFycm93X2ZvcndhcmRfaW9zIj4KPG1hc2sgaWQ9Im1hc2swXzBfMTY3IiBzdHlsZT0ibWFzay10eXBlOmFscGhhIiBtYXNrVW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4PSIwIiB5PSIwIiB3aWR0aD0iMTMiIGhlaWdodD0iMTMiPgo8cmVjdCBpZD0iQm91bmRpbmcgYm94IiB3aWR0aD0iMTIuOCIgaGVpZ2h0PSIxMi44IiBmaWxsPSIjRDlEOUQ5Ii8+CjwvbWFzaz4KPGcgbWFzaz0idXJsKCNtYXNrMF8wXzE2NykiPgo8cGF0aCBpZD0idmVjdG9yIiBkPSJNMy44MjY2NyAxMS4yNEMzLjY4NDQ0IDExLjA5NzggMy42MTMzMyAxMC45MzMzIDMuNjEzMzMgMTAuNzQ2N0MzLjYxMzMzIDEwLjU2IDMuNjg0NDQgMTAuMzk1NiAzLjgyNjY3IDEwLjI1MzNMNy42OCA2LjRMMy44MTMzMyAyLjUzMzMzQzMuNjggMi40IDMuNjEzMzMgMi4yNCAzLjYxMzMzIDIuMDUzMzNDMy42MTMzMyAxLjg2NjY3IDMuNjg0NDQgMS43MDIyMiAzLjgyNjY3IDEuNTZDMy45NiAxLjQyNjY3IDQuMTIyMjIgMS4zNiA0LjMxMzMzIDEuMzZDNC41MDQ0NCAxLjM2IDQuNjY2NjcgMS40MjY2NyA0LjggMS41Nkw5LjI0IDZDOS4zMDIyMiA2LjA2MjIyIDkuMzQ2NjcgNi4xMjY2NyA5LjM3MzMzIDYuMTkzMzNDOS40IDYuMjYgOS40MTMzMyA2LjMyODg5IDkuNDEzMzMgNi40QzkuNDEzMzMgNi40NzExMSA5LjQgNi41NCA5LjM3MzMzIDYuNjA2NjdDOS4zNDY2NyA2LjY3MzMzIDkuMzAyMjIgNi43Mzc3OCA5LjI0IDYuOEw0Ljc4NjY3IDExLjI1MzNDNC42NDQ0NCAxMS4zOTU2IDQuNDgyMjIgMTEuNDYyMiA0LjMgMTEuNDUzM0M0LjExNzc4IDExLjQ0NDQgMy45NiAxMS4zNzMzIDMuODI2NjcgMTEuMjRaIiBmaWxsPSIjMjcyQzM0Ii8+CjwvZz4KPC9nPgo8L3N2Zz4K" alt="">
+        </a>
+      </section>
+      <section class="entry__group" aria-labelledby="entry-b">
+        <h2 class="entry__group-title" id="entry-b">Versione B</h2>
+        <a class="entry__option" href="?versione=b&amp;motion=full">
+          <span class="entry__name">Animazioni attive</span>
+          <span class="entry__desc">Esperienza completa: invito allo swipe e movimento delle card.</span>
+          <img class="entry__arrow" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjEyLjgiIGhlaWdodD0iMTIuOCIgdmlld0JveD0iMCAwIDEyLjggMTIuOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9ImFycm93X2ZvcndhcmRfaW9zIj4KPG1hc2sgaWQ9Im1hc2swXzBfMTY3IiBzdHlsZT0ibWFzay10eXBlOmFscGhhIiBtYXNrVW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4PSIwIiB5PSIwIiB3aWR0aD0iMTMiIGhlaWdodD0iMTMiPgo8cmVjdCBpZD0iQm91bmRpbmcgYm94IiB3aWR0aD0iMTIuOCIgaGVpZ2h0PSIxMi44IiBmaWxsPSIjRDlEOUQ5Ii8+CjwvbWFzaz4KPGcgbWFzaz0idXJsKCNtYXNrMF8wXzE2NykiPgo8cGF0aCBpZD0idmVjdG9yIiBkPSJNMy44MjY2NyAxMS4yNEMzLjY4NDQ0IDExLjA5NzggMy42MTMzMyAxMC45MzMzIDMuNjEzMzMgMTAuNzQ2N0MzLjYxMzMzIDEwLjU2IDMuNjg0NDQgMTAuMzk1NiAzLjgyNjY3IDEwLjI1MzNMNy42OCA2LjRMMy44MTMzMyAyLjUzMzMzQzMuNjggMi40IDMuNjEzMzMgMi4yNCAzLjYxMzMzIDIuMDUzMzNDMy42MTMzMyAxLjg2NjY3IDMuNjg0NDQgMS43MDIyMiAzLjgyNjY3IDEuNTZDMy45NiAxLjQyNjY3IDQuMTIyMjIgMS4zNiA0LjMxMzMzIDEuMzZDNC41MDQ0NCAxLjM2IDQuNjY2NjcgMS40MjY2NyA0LjggMS41Nkw5LjI0IDZDOS4zMDIyMiA2LjA2MjIyIDkuMzQ2NjcgNi4xMjY2NyA5LjM3MzMzIDYuMTkzMzNDOS40IDYuMjYgOS40MTMzMyA2LjMyODg5IDkuNDEzMzMgNi40QzkuNDEzMzMgNi40NzExMSA5LjQgNi41NCA5LjM3MzMzIDYuNjA2NjdDOS4zNDY2NyA2LjY3MzMzIDkuMzAyMjIgNi43Mzc3OCA5LjI0IDYuOEw0Ljc4NjY3IDExLjI1MzNDNC42NDQ0NCAxMS4zOTU2IDQuNDgyMjIgMTEuNDYyMiA0LjMgMTEuNDUzM0M0LjExNzc4IDExLjQ0NDQgMy45NiAxMS4zNzMzIDMuODI2NjcgMTEuMjRaIiBmaWxsPSIjMjcyQzM0Ii8+CjwvZz4KPC9nPgo8L3N2Zz4K" alt="">
+        </a>
+        <a class="entry__option" href="?versione=b&amp;motion=reduce">
+          <span class="entry__name">Movimento ridotto</span>
+          <span class="entry__desc">Come la vede chi ha attivato «Riduci movimento» nel sistema: nessuna animazione, cambi di card istantanei.</span>
+          <img class="entry__arrow" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjEyLjgiIGhlaWdodD0iMTIuOCIgdmlld0JveD0iMCAwIDEyLjggMTIuOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9ImFycm93X2ZvcndhcmRfaW9zIj4KPG1hc2sgaWQ9Im1hc2swXzBfMTY3IiBzdHlsZT0ibWFzay10eXBlOmFscGhhIiBtYXNrVW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4PSIwIiB5PSIwIiB3aWR0aD0iMTMiIGhlaWdodD0iMTMiPgo8cmVjdCBpZD0iQm91bmRpbmcgYm94IiB3aWR0aD0iMTIuOCIgaGVpZ2h0PSIxMi44IiBmaWxsPSIjRDlEOUQ5Ii8+CjwvbWFzaz4KPGcgbWFzaz0idXJsKCNtYXNrMF8wXzE2NykiPgo8cGF0aCBpZD0idmVjdG9yIiBkPSJNMy44MjY2NyAxMS4yNEMzLjY4NDQ0IDExLjA5NzggMy42MTMzMyAxMC45MzMzIDMuNjEzMzMgMTAuNzQ2N0MzLjYxMzMzIDEwLjU2IDMuNjg0NDQgMTAuMzk1NiAzLjgyNjY3IDEwLjI1MzNMNy42OCA2LjRMMy44MTMzMyAyLjUzMzMzQzMuNjggMi40IDMuNjEzMzMgMi4yNCAzLjYxMzMzIDIuMDUzMzNDMy42MTMzMyAxLjg2NjY3IDMuNjg0NDQgMS43MDIyMiAzLjgyNjY3IDEuNTZDMy45NiAxLjQyNjY3IDQuMTIyMjIgMS4zNiA0LjMxMzMzIDEuMzZDNC41MDQ0NCAxLjM2IDQuNjY2NjcgMS40MjY2NyA0LjggMS41Nkw5LjI0IDZDOS4zMDIyMiA2LjA2MjIyIDkuMzQ2NjcgNi4xMjY2NyA5LjM3MzMzIDYuMTkzMzNDOS40IDYuMjYgOS40MTMzMyA2LjMyODg5IDkuNDEzMzMgNi40QzkuNDEzMzMgNi40NzExMSA5LjQgNi41NCA5LjM3MzMzIDYuNjA2NjdDOS4zNDY2NyA2LjY3MzMzIDkuMzAyMjIgNi43Mzc3OCA5LjI0IDYuOEw0Ljc4NjY3IDExLjI1MzNDNC42NDQ0NCAxMS4zOTU2IDQuNDgyMjIgMTEuNDYyMiA0LjMgMTEuNDUzM0M0LjExNzc4IDExLjQ0NDQgMy45NiAxMS4zNzMzIDMuODI2NjcgMTEuMjRaIiBmaWxsPSIjMjcyQzM0Ii8+CjwvZz4KPC9nPgo8L3N2Zz4K" alt="">
+        </a>
+      </section>
     </div>
   </div>
   <a class="skip-link" href="#dopo-offerte" data-site-skip>Salta le offerte</a>
@@ -1514,6 +1811,16 @@ body[data-has-demo-switch] { padding-bottom: calc(72px + env(safe-area-inset-bot
     <div class="deck__stage" data-deck-stage></div>
     <p class="sr-only" aria-live="polite" aria-atomic="true" data-deck-live></p>
   </section>
+  <section class="hero-a" aria-roledescription="carousel" aria-label="Offerte Enel" data-hero-a hidden>
+    <h1 class="sr-only">Offerte Enel</h1>
+    <div class="hero-a__track" data-a-track></div>
+    <nav class="hero-a__pagination" aria-label="Navigazione offerte">
+      <button class="a-arrow" type="button" aria-label="Offerta precedente" data-a-prev><img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE2IiBoZWlnaHQ9IjE2IiB2aWV3Qm94PSIwIDAgMTYgMTYiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJhcnJvd19iYWNrX2lvc19uZXciPgo8bWFzayBpZD0ibWFzazBfMF8xMzciIHN0eWxlPSJtYXNrLXR5cGU6YWxwaGEiIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiI+CjxyZWN0IGlkPSJCb3VuZGluZyBib3giIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgZmlsbD0iI0Q5RDlEOSIvPgo8L21hc2s+CjxnIG1hc2s9InVybCgjbWFzazBfMF8xMzcpIj4KPHBhdGggaWQ9InZlY3RvciIgZD0iTTEwLjAxNjcgMTQuMDVMNC40NjY2NyA4LjVDNC4zODg4OSA4LjQyMjIyIDQuMzMzMzMgOC4zNDE2NyA0LjMgOC4yNTgzM0M0LjI2NjY3IDguMTc1IDQuMjUgOC4wODg4OSA0LjI1IDhDNC4yNSA3LjkxMTExIDQuMjY2NjcgNy44MjUgNC4zIDcuNzQxNjdDNC4zMzMzMyA3LjY1ODMzIDQuMzg4ODkgNy41Nzc3OCA0LjQ2NjY3IDcuNUwxMC4wMzMzIDEuOTMzMzNDMTAuMiAxLjc2NjY3IDEwLjQwMjggMS42ODMzMyAxMC42NDE3IDEuNjgzMzNDMTAuODgwNiAxLjY4MzMzIDExLjA4MzMgMS43NzIyMiAxMS4yNSAxLjk1QzExLjQyNzggMi4xMTY2NyAxMS41MTExIDIuMzIyMjIgMTEuNSAyLjU2NjY3QzExLjQ4ODkgMi44MTExMSAxMS40IDMuMDE2NjcgMTEuMjMzMyAzLjE4MzMzTDYuNDE2NjcgOEwxMS4yNSAxMi44MzMzQzExLjQwNTYgMTIuOTg4OSAxMS40ODMzIDEzLjE5MTcgMTEuNDgzMyAxMy40NDE3QzExLjQ4MzMgMTMuNjkxNyAxMS40MDU2IDEzLjg5NDQgMTEuMjUgMTQuMDVDMTEuMDgzMyAxNC4yMTY3IDEwLjg3NzggMTQuMyAxMC42MzMzIDE0LjNDMTAuMzg4OSAxNC4zIDEwLjE4MzMgMTQuMjE2NyAxMC4wMTY3IDE0LjA1WiIgZmlsbD0iIzI3MkMzNCIvPgo8L2c+CjwvZz4KPC9zdmc+Cg==" alt=""></button>
+      <span class="a-bullets" aria-hidden="true" data-a-bullets></span>
+      <button class="a-arrow" type="button" aria-label="Offerta successiva" data-a-next><img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE2IiBoZWlnaHQ9IjE2IiB2aWV3Qm94PSIwIDAgMTYgMTYiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJhcnJvd19mb3J3YXJkX2lvcyI+CjxtYXNrIGlkPSJtYXNrMF8wXzEyNSIgc3R5bGU9Im1hc2stdHlwZTphbHBoYSIgbWFza1VuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeD0iMCIgeT0iMCIgd2lkdGg9IjE2IiBoZWlnaHQ9IjE2Ij4KPHJlY3QgaWQ9IkJvdW5kaW5nIGJveCIgd2lkdGg9IjE2IiBoZWlnaHQ9IjE2IiBmaWxsPSIjRDlEOUQ5Ii8+CjwvbWFzaz4KPGcgbWFzaz0idXJsKCNtYXNrMF8wXzEyNSkiPgo8cGF0aCBpZD0idmVjdG9yIiBkPSJNNC43ODMzMyAxNC4wNUM0LjYwNTU2IDEzLjg3MjIgNC41MTY2NyAxMy42NjY3IDQuNTE2NjcgMTMuNDMzM0M0LjUxNjY3IDEzLjIgNC42MDU1NiAxMi45OTQ0IDQuNzgzMzMgMTIuODE2N0w5LjYgOEw0Ljc2NjY3IDMuMTY2NjdDNC42IDMgNC41MTY2NyAyLjggNC41MTY2NyAyLjU2NjY3QzQuNTE2NjcgMi4zMzMzMyA0LjYwNTU2IDIuMTI3NzggNC43ODMzMyAxLjk1QzQuOTUgMS43ODMzMyA1LjE1Mjc4IDEuNyA1LjM5MTY3IDEuN0M1LjYzMDU2IDEuNyA1LjgzMzMzIDEuNzgzMzMgNiAxLjk1TDExLjU1IDcuNUMxMS42Mjc4IDcuNTc3NzggMTEuNjgzMyA3LjY1ODMzIDExLjcxNjcgNy43NDE2N0MxMS43NSA3LjgyNSAxMS43NjY3IDcuOTExMTEgMTEuNzY2NyA4QzExLjc2NjcgOC4wODg4OSAxMS43NSA4LjE3NSAxMS43MTY3IDguMjU4MzNDMTEuNjgzMyA4LjM0MTY3IDExLjYyNzggOC40MjIyMiAxMS41NSA4LjVMNS45ODMzMyAxNC4wNjY3QzUuODA1NTYgMTQuMjQ0NCA1LjYwMjc4IDE0LjMyNzggNS4zNzUgMTQuMzE2N0M1LjE0NzIyIDE0LjMwNTYgNC45NSAxNC4yMTY3IDQuNzgzMzMgMTQuMDVaIiBmaWxsPSIjMjcyQzM0Ii8+CjwvZz4KPC9nPgo8L3N2Zz4K" alt=""></button>
+    </nav>
+    <p class="sr-only" aria-live="polite" aria-atomic="true" data-a-live></p>
+  </section>
   <section class="page-content" id="dopo-offerte" tabindex="-1" aria-labelledby="page-content-title" data-page-content hidden>
     <h2 id="page-content-title">Scopri il mondo Enel</h2>
     <p>Contenuto segnaposto della pagina. Qui proseguono le sezioni che seguono l’hero: servizi, vantaggi per i clienti, assistenza e domande frequenti.</p>
@@ -1524,7 +1831,10 @@ body[data-has-demo-switch] { padding-bottom: calc(72px + env(safe-area-inset-bot
     </div>
   </section>
   </main>
-  <nav class="demo-switch" aria-label="Modalità della demo" data-demo-switch hidden>
+  <nav class="demo-switch" aria-label="Versione e modalità della demo" data-demo-switch hidden>
+    <a class="demo-switch__option" href="?versione=a" data-demo-version="a" aria-label="Versione A">A</a>
+    <a class="demo-switch__option" href="?versione=b" data-demo-version="b" aria-label="Versione B">B</a>
+    <span class="demo-switch__sep" aria-hidden="true"></span>
     <a class="demo-switch__option" href="?motion=full" data-motion="full">Animazioni</a>
     <a class="demo-switch__option" href="?motion=reduce" data-motion="reduce">Movimento ridotto</a>
   </nav>
@@ -1722,9 +2032,11 @@ const CARDS = [
 
 // ---------------------------------------------------------------------------
 
-// Demo entry: ?motion=full or ?motion=reduce opens the demo in that mode, whatever the OS setting;
-// without it the entry screen lets the viewer choose.
-const motionMode = new URLSearchParams(window.location.search).get('motion');
+// Demo entry: ?motion=full or ?motion=reduce opens the demo in that mode, whatever the OS setting
+// (?versione=a|b picks the hero); without it the entry screen lets the viewer choose.
+const demoParams = new URLSearchParams(window.location.search);
+const motionMode = demoParams.get('motion');
+const heroVersion = demoParams.get('versione') === 'a' ? 'a' : 'b';
 if (motionMode === 'reduce') document.documentElement.setAttribute('data-reduced-motion', '');
 const reducedMotion = motionMode === 'reduce' ? { matches: true }
   : motionMode === 'full' ? { matches: false }
@@ -2886,12 +3198,428 @@ class Deck {
   new Deck(root);
 }
 
+// ---------------------------------------------------------------------------
+// Versione A · Figma "ROOM CRO – Enel.it Sprint 11" 4025:53765 (A1 … A7 variante).
+// Cards side by side on a scroll-snap track (the next one peeks from the right), Aura pagination
+// below. Same interaction hint as the deck: peek & bounce of the whole track.
+
+const A_ASSETS = {
+  lighting: 'data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiB2aWV3Qm94PSIwIDAgMjQgMjQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJMaWdodGluZyIgY2xpcC1wYXRoPSJ1cmwoI2NsaXAwXzBfNTY2KSI+CjxnIGlkPSJWZWN0b3IiIGZpbHRlcj0idXJsKCNmaWx0ZXIwX2RfMF81NjYpIj4KPHBhdGggZD0iTTEzLjY4ODggMjMuOTYxM0gxMC4zODU2QzkuMDMwNzEgMjMuOTYxMyA3LjkzMzk0IDIyLjg2NDUgNy45MzM5NCAyMS41MDk3SDkuNTIxMDRDOS41MjEwNCAyMS45ODcxIDkuOTA4MTMgMjIuMzYxMyAxMC4zNzI3IDIyLjM2MTNIMTMuNjc1OUMxNC4xNTMzIDIyLjM2MTMgMTQuNTI3NSAyMS45NzQyIDE0LjUyNzUgMjEuNTA5N1YyMC42NTgxSDguNzIxMDRDOC4yODIzMyAyMC42NTgxIDcuOTIxMDQgMjAuMjk2OCA3LjkyMTA0IDE5Ljg1ODFWMTcuMkMzLjQ2OTQyIDE0Ljk0MTkgMS42ODg3OCA5LjQ4Mzg4IDMuOTQ2ODQgNS4wMzIyN0M2LjIwNDkxIDAuNTgwNjU3IDExLjY2MyAtMS4xOTk5OSAxNi4xMTQ2IDEuMDU4MDhDMjAuNTY2MiAzLjMxNjE0IDIyLjM0NjggOC43NzQyMSAyMC4wODg4IDEzLjIyNThDMTkuMjI0MyAxNC45NDE5IDE3LjgzMDcgMTYuMzIyNiAxNi4xMTQ2IDE3LjJWMTguMjA2NUgxNC41Mjc1VjE2LjY5NjhDMTQuNTI3NSAxNi4zNzQyIDE0LjcyMSAxNi4wOTAzIDE1LjAwNDkgMTUuOTc0MkMxOC43ODU2IDE0LjMyMjYgMjAuNTAxNyA5LjkzNTUgMTguODYzIDYuMTU0ODVDMTcuMjExNCAyLjM3NDIxIDEyLjgyNDMgMC42NTgwNzcgOS4wNDM2MiAyLjI5Njc5QzUuMjYyOTcgMy45MzU1IDMuNTU5NzUgOC4zNDg0IDUuMTk4NDYgMTIuMTE2MUM1Ljk0Njg0IDEzLjg0NTIgNy4zMjc0OSAxNS4yMTI5IDkuMDU2NTIgMTUuOTc0MkM5LjM0MDM5IDE2LjEwMzIgOS41MzM5NCAxNi4zODcxIDkuNTMzOTQgMTYuNjk2OFYxOS4wNzFIMTUuMzQwNEMxNS43NzkxIDE5LjA3MSAxNi4xNDA0IDE5LjQzMjMgMTYuMTQwNCAxOS44NzFWMjEuNTIyNkMxNi4xMjc1IDIyLjg2NDUgMTUuMDQzNiAyMy45NjEzIDEzLjY4ODggMjMuOTYxM1oiIGZpbGw9IndoaXRlIi8+CjwvZz4KPC9nPgo8ZGVmcz4KPGZpbHRlciBpZD0iZmlsdGVyMF9kXzBfNTY2IiB4PSItNS4wMzIyNiIgeT0iLTUuOTIxMDIiIHdpZHRoPSIzNC4xMDAxIiBoZWlnaHQ9IjM5Ljg4MjMiIGZpbHRlclVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgY29sb3ItaW50ZXJwb2xhdGlvbi1maWx0ZXJzPSJzUkdCIj4KPGZlRmxvb2QgZmxvb2Qtb3BhY2l0eT0iMCIgcmVzdWx0PSJCYWNrZ3JvdW5kSW1hZ2VGaXgiLz4KPGZlQ29sb3JNYXRyaXggaW49IlNvdXJjZUFscGhhIiB0eXBlPSJtYXRyaXgiIHZhbHVlcz0iMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMTI3IDAiIHJlc3VsdD0iaGFyZEFscGhhIi8+CjxmZU9mZnNldCBkeT0iMiIvPgo8ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSI0Ii8+CjxmZUNvbXBvc2l0ZSBpbjI9ImhhcmRBbHBoYSIgb3BlcmF0b3I9Im91dCIvPgo8ZmVDb2xvck1hdHJpeCB0eXBlPSJtYXRyaXgiIHZhbHVlcz0iMCAwIDAgMCAwLjk3NjQ3MSAwIDAgMCAwIDAuNzQ1MDk4IDAgMCAwIDAgMC44MjM1MjkgMCAwIDAgMSAwIi8+CjxmZUJsZW5kIG1vZGU9Im5vcm1hbCIgaW4yPSJCYWNrZ3JvdW5kSW1hZ2VGaXgiIHJlc3VsdD0iZWZmZWN0MV9kcm9wU2hhZG93XzBfNTY2Ii8+CjxmZUJsZW5kIG1vZGU9Im5vcm1hbCIgaW49IlNvdXJjZUdyYXBoaWMiIGluMj0iZWZmZWN0MV9kcm9wU2hhZG93XzBfNTY2IiByZXN1bHQ9InNoYXBlIi8+CjwvZmlsdGVyPgo8Y2xpcFBhdGggaWQ9ImNsaXAwXzBfNTY2Ij4KPHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiBmaWxsPSJ3aGl0ZSIvPgo8L2NsaXBQYXRoPgo8L2RlZnM+Cjwvc3ZnPgo=',
+  gas: 'data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiB2aWV3Qm94PSIwIDAgMjQgMjQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJDb21tZXJjaWFsIiBjbGlwLXBhdGg9InVybCgjY2xpcDBfMF8zOTMpIj4KPGcgaWQ9IlZlY3RvciIgZmlsdGVyPSJ1cmwoI2ZpbHRlcjBfZF8wXzM5MykiPgo8cGF0aCBkPSJNMTAuNDg1MSAyMy45NzM1QzguNzA4MjkgMjMuNzM0OCA3LjA1MDgzIDIyLjkxMjcgNS44MDQ0MiAyMS42MTMzQzIuNjYxODggMTguMzkxMiAyLjY2MTg4IDEzLjE1MzYgNS44MDQ0MiA5LjkzMTQ5TDguNTA5MzkgNy4xNDY5NUM5Ljk0MTQ0IDUuNjYxODcgMTAuMzY1NyAzLjQ4NzI5IDkuNjIzMiAxLjU3Nzg5QzkuNDUwODMgMS4xMTM4MSA5LjU3MDE3IDAuNTk2Njc5IDkuOTU0NyAwLjI3ODQ0N0MxMC4zMjYgLTAuMDM5Nzg1NSAxMC44NTY0IC0wLjA5MjgyNDQgMTEuMjY3NCAwLjE1OTEwOUMxMi42ODYyIDAuOTY3OTQ5IDE5Ljc4MDEgNS40MzY0NiAyMC41NjI0IDEzLjU1MTRDMjAuNjQyIDE0LjE4NzggMjAuNjQyIDE0LjgyNDMgMjAuNTc1NyAxNS40NjA4QzIwLjI4NCAxOC4xMTI3IDE4LjU2MDIgMjEuMjAyMiAxNC42MzU0IDIxLjIwMjJDMTEuNTA2MSAyMS4yMDIyIDkuMjI1NDEgMTkuMDY3NCA5LjIyNTQxIDE2LjExMDVWMTYuMDE3N0M5LjIxMjE1IDE0LjU0NTkgOS43OTU1OCAxMy4xMjcxIDEwLjgyOTggMTIuMDc5NkwxMC45NzU3IDExLjkzMzdDMTEuNDkyOCAxMS40MDMzIDExLjgzNzYgMTAuNTQxNCAxMS40Nzk2IDkuOTA0OTdDMTEuMjU0MSA5LjQ5MzkyIDExLjQgOC45NjM1MyAxMS44MTEgOC43MzgxMkMxMi4wNzYyIDguNTkyMjYgMTIuMzk0NSA4LjU5MjI2IDEyLjY1OTcgOC43MzgxMkwxMi43NzkgOC44MDQ0MUMxNS41NTAzIDEwLjQyMjEgMTYuNTU4IDEzLjkyMjYgMTUuMDcyOSAxNi43NzM1TDEzLjUzNDggMTUuOTc3OUMxNC4yNzczIDE0LjUzMjYgMTQuMTQ0OCAxMi43ODIzIDEzLjE5MDEgMTEuNDU2M0MxMy4wMDQ0IDEyLjA3OTYgMTIuNjU5NyAxMi42NjMgMTIuMTk1NiAxMy4xMjcxTDEyLjA0OTcgMTMuMjcyOUMxMS4zMzM3IDEzLjk4ODkgMTAuOTIyNyAxNC45NzAyIDEwLjkzNTkgMTUuOTkxMlYxNi4wOTcyQzEwLjkzNTkgMTguMDcyOSAxMi40NjA4IDE5LjQ1MTkgMTQuNjIyMSAxOS40NTE5QzE3LjM5MzQgMTkuNDUxOSAxOC42MjY1IDE3LjI3NzMgMTguODUxOSAxNS4yNDg2QzE4LjkwNSAxNC43NDQ3IDE4LjkwNSAxNC4yNDA5IDE4LjgzODcgMTMuNzM3QzE4LjgzODcgMTMuNzIzOCAxOC44Mzg3IDEzLjcxMDUgMTguODM4NyAxMy42OTcyQzE4LjI4MTggNy44MzY0NiAxMy44NTMgMy45OTExNSAxMS42MTIyIDIuMzk5OTlDMTEuOTQzNiA0LjU2MTMyIDExLjI1NDEgNi43NDkxNyA5LjcyOTI4IDguMzI3MDdMNy4wMTEwNSAxMS4xMTE2QzQuNTE4MjMgMTMuNjk3MiA0LjUxODIzIDE3LjgwNzcgNy4wMTEwNSAyMC4zOTM0QzcuOTkyMjcgMjEuNDE0NCA5LjI3ODQ1IDIyLjA2NDEgMTAuNjg0IDIyLjI0OTdMMTAuNDg1MSAyMy45NzM1WiIgZmlsbD0id2hpdGUiLz4KPC9nPgo8L2c+CjxkZWZzPgo8ZmlsdGVyIGlkPSJmaWx0ZXIwX2RfMF8zOTMiIHg9Ii00LjU1MjQ5IiB5PSItNS45OTk5IiB3aWR0aD0iMzMuMTc2NCIgaGVpZ2h0PSIzOS45NzM0IiBmaWx0ZXJVbml0cz0idXNlclNwYWNlT25Vc2UiIGNvbG9yLWludGVycG9sYXRpb24tZmlsdGVycz0ic1JHQiI+CjxmZUZsb29kIGZsb29kLW9wYWNpdHk9IjAiIHJlc3VsdD0iQmFja2dyb3VuZEltYWdlRml4Ii8+CjxmZUNvbG9yTWF0cml4IGluPSJTb3VyY2VBbHBoYSIgdHlwZT0ibWF0cml4IiB2YWx1ZXM9IjAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDEyNyAwIiByZXN1bHQ9ImhhcmRBbHBoYSIvPgo8ZmVPZmZzZXQgZHk9IjIiLz4KPGZlR2F1c3NpYW5CbHVyIHN0ZERldmlhdGlvbj0iNCIvPgo8ZmVDb21wb3NpdGUgaW4yPSJoYXJkQWxwaGEiIG9wZXJhdG9yPSJvdXQiLz4KPGZlQ29sb3JNYXRyaXggdHlwZT0ibWF0cml4IiB2YWx1ZXM9IjAgMCAwIDAgMC45NzY0NzEgMCAwIDAgMCAwLjc0NTA5OCAwIDAgMCAwIDAuODIzNTI5IDAgMCAwIDEgMCIvPgo8ZmVCbGVuZCBtb2RlPSJub3JtYWwiIGluMj0iQmFja2dyb3VuZEltYWdlRml4IiByZXN1bHQ9ImVmZmVjdDFfZHJvcFNoYWRvd18wXzM5MyIvPgo8ZmVCbGVuZCBtb2RlPSJub3JtYWwiIGluPSJTb3VyY2VHcmFwaGljIiBpbjI9ImVmZmVjdDFfZHJvcFNoYWRvd18wXzM5MyIgcmVzdWx0PSJzaGFwZSIvPgo8L2ZpbHRlcj4KPGNsaXBQYXRoIGlkPSJjbGlwMF8wXzM5MyI+CjxyZWN0IHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgZmlsbD0id2hpdGUiLz4KPC9jbGlwUGF0aD4KPC9kZWZzPgo8L3N2Zz4K',
+  fiber: 'data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiB2aWV3Qm94PSIwIDAgMjQgMjQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJmaWJlciI+CjxtYXNrIGlkPSJtYXNrMF8wXzY3MCIgc3R5bGU9Im1hc2stdHlwZTphbHBoYSIgbWFza1VuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeD0iMCIgeT0iMCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0Ij4KPHJlY3QgaWQ9IkJvdW5kaW5nIGJveCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiBmaWxsPSIjRDlEOUQ5Ii8+CjwvbWFzaz4KPGcgbWFzaz0idXJsKCNtYXNrMF8wXzY3MCkiPgo8cGF0aCBpZD0idmVjdG9yIiBkPSJNOC44NTM2NyAyMy41NDk5QzYuMDMxMzMgMjIuNzY3MSAzLjU5MTA2IDIwLjk5OTYgMS45ODQzMyAxOC41NzQyQzAuMzc3NTkyIDE2LjE0ODggLTAuMjg2ODUyIDEzLjIyOTggMC4xMTM5MjEgMTAuMzU3MkMwLjUxNDY5NSA3LjQ4NDUyIDEuOTUzNTYgNC44NTI3MSA0LjE2NDMxIDIuOTQ4NjNDNi4zNzUwNyAxLjA0NDU1IDkuMjA4MDggLTAuMDAyOTI1MjkgMTIuMTM5MiA2LjEzNjIxZS0wNlYxLjUxNDc0QzkuMzI3NzMgMS41MTczMSA2LjYzMTk1IDIuNjIyNTEgNC42NDI3MSA0LjU4ODExQzIuNjUzNDYgNi41NTM3MSAxLjUzMzAxIDkuMjE5MzYgMS41MjY5MiAxMi4wMDA4QzEuNTI2OTIgMTYuODkyOCA0Ljg1MTg4IDIwLjI5MjkgNy44NTQ4NyAyMS42MDI4QzEwLjE4MSAyMi42MTcgMTEuMjAyOCAyMS4wODYgMTEuNDE2NCAyMC4xOTIxQzExLjcxNTQgMTguOTM0MiAxMS4xNTM1IDE3LjMyNTIgOS45Njc0NyAxNS45NjY0QzkuNDY1NzYgMTYuMjI0OCA4Ljg5MzgzIDE2LjMxODEgOC4zMzQ4NSAxNi4yMzI3QzcuNzc1ODcgMTYuMTQ3NCA3LjI1ODk4IDE1Ljg4NzkgNi44NTkzNSAxNS40OTE5QzYuMzYyNjYgMTUuMDAwMSA2LjA4MzggMTQuMzMzMiA2LjA4NDExIDEzLjYzOEM2LjA4NDQyIDEyLjk0MjcgNi4zNjM4NyAxMi4yNzYxIDYuODYwOTkgMTEuNzg0N0M3LjM1ODExIDExLjI5MzMgOC4wMzIxOCAxMS4wMTc0IDguNzM0OTEgMTEuMDE3N0M5LjQzNzY0IDExLjAxOCAxMC4xMTE1IDExLjI5NDUgMTAuNjA4MSAxMS43ODYzTDkuNTM3MDYgMTIuODQ5MkM5LjM3OTA5IDEyLjY5MjYgOS4xNzc3MSAxMi41ODU5IDguOTU4NCAxMi41NDI2QzguNzM5MSAxMi40OTkyIDguNTExNzMgMTIuNTIxMyA4LjMwNTA4IDEyLjYwNThDOC4wOTg0MiAxMi42OTA0IDcuOTIxNzcgMTIuODMzNyA3Ljc5NzQ4IDEzLjAxNzZDNy42NzMxOSAxMy4yMDE2IDcuNjA2ODQgMTMuNDE3OCA3LjYwNjg0IDEzLjYzOTFDNy42MDY4NCAxMy44NjAzIDcuNjczMTkgMTQuMDc2NiA3Ljc5NzQ4IDE0LjI2MDZDNy45MjE3NyAxNC40NDQ1IDguMDk4NDIgMTQuNTg3OCA4LjMwNTA4IDE0LjY3MjRDOC41MTE3MyAxNC43NTY5IDguNzM5MSAxNC43Nzg5IDguOTU4NCAxNC43MzU2QzkuMTc3NzEgMTQuNjkyMyA5LjM3OTA5IDE0LjU4NTYgOS41MzcwNiAxNC40MjlWMTQuNDI5QzkuNjc5MyAxNC4yODg4IDkuODcxODcgMTQuMjEwMiAxMC4wNzI2IDE0LjIxMDJDMTAuMjczMyAxNC4yMTAyIDEwLjQ2NTkgMTQuMjg4OCAxMC42MDgxIDE0LjQyOUMxMi40NTQ2IDE2LjIzOTUgMTMuMzUxNiAxOC42Mzg0IDEyLjkwOCAyMC41Mzk5QzEyLjczMjIgMjEuMjgwMyAxMi4zNDgzIDIxLjk1NjQgMTEuODAwOCAyMi40OTAySDExLjk5NzlDMTIuOTg0NSAyMi40OTIzIDEzLjk0OTcgMjIuMjA1NCAxNC43NzE3IDIxLjY2NTdDMTUuNTkzOCAyMS4xMjYgMTYuMjM2IDIwLjM1NzcgMTYuNjE3NCAxOS40NTc1QzE3Ljc3MzkgMTYuODk2MSAxNy4xODkxIDEzLjU4NzEgMTUuMTc1IDExLjA0MTlDMTQuODAyNiAxMS4yMjk5IDE0LjM5MDYgMTEuMzI3OSAxMy45NzI1IDExLjMyOEMxMy42MjQ0IDExLjMyODcgMTMuMjc5NSAxMS4yNjEgMTIuOTU4IDExLjEyODdDMTIuNjM2NSAxMC45OTY1IDEyLjM0NDggMTAuODAyMyAxMi4wOTk4IDEwLjU1NzZDMTEuNjAzMSAxMC4wNjYyIDExLjMyNDEgOS4zOTk3NyAxMS4zMjQxIDguNzA0ODRDMTEuMzI0MSA4LjAwOTkxIDExLjYwMzEgNy4zNDM0NSAxMi4wOTk4IDYuODUyMDZDMTIuNTk2NSA2LjM2MDY3IDEzLjI3MDEgNi4wODQ2MSAxMy45NzI1IDYuMDg0NjFDMTQuNjc1IDYuMDg0NjEgMTUuMzQ4NiA2LjM2MDY3IDE1Ljg0NTMgNi44NTIwNkwxNC43NzA5IDcuOTE0OTdDMTQuNjEzIDcuNzU4MzcgMTQuNDExNiA3LjY1MTY1IDE0LjE5MjMgNy42MDgzMkMxMy45NzMgNy41NjQ5OSAxMy43NDU2IDcuNTg3IDEzLjUzODkgNy42NzE1N0MxMy4zMzIzIDcuNzU2MTQgMTMuMTU1NiA3Ljg5OTQ2IDEzLjAzMTMgOC4wODMzOUMxMi45MDcxIDguMjY3MzIgMTIuODQwNyA4LjQ4MzU5IDEyLjg0MDcgOC43MDQ4NEMxMi44NDA3IDguOTI2MDkgMTIuOTA3MSA5LjE0MjM3IDEzLjAzMTMgOS4zMjYzQzEzLjE1NTYgOS41MTAyMyAxMy4zMzIzIDkuNjUzNTQgMTMuNTM4OSA5LjczODExQzEzLjc0NTYgOS44MjI2NyAxMy45NzMgOS44NDQ2OSAxNC4xOTIzIDkuODAxMzdDMTQuNDExNiA5Ljc1ODA0IDE0LjYxMyA5LjY1MTMxIDE0Ljc3MDkgOS40OTQ3MVY5LjQ5NDcxTDE0Ljc5NzIgOS40NjU0NUMxNC44NzEzIDkuMzk4ODcgMTQuOTU4MSA5LjM0NzUyIDE1LjA1MjQgOS4zMTQzOUMxNS4xNDY3IDkuMjgxMjUgMTUuMjQ2OCA5LjI2Njk5IDE1LjM0NjggOS4yNzI0NEMxNS40NDY3IDkuMjc3ODggMTUuNTQ0NiA5LjMwMjkyIDE1LjYzNDcgOS4zNDYxQzE1LjcyNDggOS4zODkyOCAxNS44MDUzIDkuNDQ5NzQgMTUuODcxNiA5LjUyMzk3QzE4LjYyMTYgMTIuNTU5OSAxOS40ODU3IDE2Ljc5ODYgMTguMDAzOSAyMC4wNjUzQzE3Ljg4NzIgMjAuMzIzNSAxNy43NTQ1IDIwLjU3NDMgMTcuNjA2MyAyMC44MTYyQzE5LjEwMSAxOS44Njc1IDIwLjMzMDcgMTguNTYyNiAyMS4xODI2IDE3LjAyMTFDMjIuMDM0NiAxNS40Nzk3IDIyLjQ4MTQgMTMuNzUxMiAyMi40ODIxIDExLjk5NDNDMjIuNDgyMSA5LjQ4ODIxIDIxLjkxMzcgNy43Njg3IDIwLjQyNTMgNS44NDQ0QzE5Ljk4OTQgNi4wNjA3MiAxOS41MDE1IDYuMTUzNzIgMTkuMDE1NCA2LjExMzEzQzE4LjUyOTQgNi4wNzI1NCAxOC4wNjQyIDUuODk5OTYgMTcuNjcxIDUuNjE0NEMxNy4yNzc5IDUuMzI4ODQgMTYuOTcyMSA0Ljk0MTM5IDE2Ljc4NzMgNC40OTQ4MUMxNi42MDI2IDQuMDQ4MjIgMTYuNTQ2MSAzLjU1OTg0IDE2LjYyNDEgMy4wODM1MkMxNi43MDIxIDIuNjA3MTkgMTYuOTExNiAyLjE2MTQyIDE3LjIyOTQgMS43OTUzOUMxNy41NDcyIDEuNDI5MzUgMTcuOTYxIDEuMTU3MjcgMTguNDI1MiAxLjAwOTEzQzE4Ljg4OTQgMC44NjA5OTIgMTkuMzg1OSAwLjg0MjU1NCAxOS44NiAwLjk1NTg2MkMyMC4zMzQxIDEuMDY5MTcgMjAuNzY3NCAxLjMwOTgyIDIxLjExMiAxLjY1MTI2TDIwLjAzNzYgMi43MTQxN0MxOS44Nzk3IDIuNTU3NTcgMTkuNjc4MyAyLjQ1MDg1IDE5LjQ1OSAyLjQwNzUzQzE5LjIzOTcgMi4zNjQyIDE5LjAxMjMgMi4zODYyMSAxOC44MDU3IDIuNDcwNzdDMTguNTk5IDIuNTU1MzQgMTguNDIyMyAyLjY5ODY2IDE4LjI5ODEgMi44ODI1OUMxOC4xNzM4IDMuMDY2NTIgMTguMTA3NCAzLjI4Mjc5IDE4LjEwNzQgMy41MDQwNEMxOC4xMDc0IDMuNzI1MjkgMTguMTczOCAzLjk0MTU3IDE4LjI5ODEgNC4xMjU1QzE4LjQyMjMgNC4zMDk0MyAxOC41OTkgNC40NTI3NSAxOC44MDU3IDQuNTM3MzFDMTkuMDEyMyA0LjYyMTg4IDE5LjIzOTcgNC42NDM5IDE5LjQ1OSA0LjYwMDU3QzE5LjY3ODMgNC41NTcyNCAxOS44Nzk3IDQuNDUwNTEgMjAuMDM3NiA0LjI5MzkxVjQuMjkzOTFMMjAuMDgzNiA0LjI0NTE2QzIwLjE2MDEgNC4xODE1OSAyMC4yNDg2IDQuMTMzNiAyMC4zNDM5IDQuMTAzOTNDMjAuNDM5MiA0LjA3NDI2IDIwLjUzOTUgNC4wNjM1IDIwLjYzOSA0LjA3MjI1QzIwLjczODUgNC4wODEwMSAyMC44MzUzIDQuMTA5MTIgMjAuOTIzOCA0LjE1NDk3QzIxLjAxMjMgNC4yMDA4MSAyMS4wOTA4IDQuMjYzNSAyMS4xNTQ3IDQuMzM5NDJDMjMuMjAxNiA2Ljc1MTI5IDI0IDguODkwMTIgMjQgMTEuOTkxMUMyNCAxOC41MTQ4IDE4LjcwMzcgMjMuNzMxOSAxMi4xNDI1IDIzLjk4MjJDMTEuMzE3OCAyNC4wMTQ3IDEwLjcxNjYgMjQuMDYwMiA4Ljg1Njk2IDIzLjU0MDEiIGZpbGwtcnVsZT0iZXZlbm9kZCIgY2xpcC1ydWxlPSJldmVub2RkIiBmaWxsPSJ3aGl0ZSIvPgo8L2c+CjwvZz4KPC9zdmc+Cg==',
+  computer: 'data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiB2aWV3Qm94PSIwIDAgMjQgMjQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJDb21wdXRlciIgY2xpcC1wYXRoPSJ1cmwoI2NsaXAwXzBfNjAwKSI+CjxnIGlkPSJWZWN0b3IiIGZpbHRlcj0idXJsKCNmaWx0ZXIwX2RfMF82MDApIj4KPHBhdGggZD0iTTE3Ljk4MDMgMjIuNTk2N0g2LjA1OTAxQzUuNTg2ODggMjIuNTk2NyA1LjIwNjU1IDIyLjIxNjQgNS4yMDY1NSAyMS43NDQzVjE5LjE4NjlDNS4yMDY1NSAxOC43MTQ4IDUuNTg2ODggMTguMzM0NCA2LjA1OTAxIDE4LjMzNDRIOS40Njg4NVYyMC4wMzkzSDYuOTExNDdWMjAuODkxOEgxNy4xMjc5VjIwLjA1MjVIMTIuMDEzMUMxMS41NDEgMjAuMDUyNSAxMS4xNjA3IDE5LjY3MjEgMTEuMTYwNyAxOS4yVjE2LjY0MjZIMC45NDQyNTZDMC40NzIxMjUgMTYuNjQyNiAwLjA5MTc5NjkgMTYuMjYyMyAwLjA5MTc5NjkgMTUuNzkwMlYyLjE2MzkzQzAuMDkxNzk2OSAxLjY5MTggMC40NzIxMjUgMS4zMTE0OCAwLjk0NDI1NiAxLjMxMTQ4SDIzLjA5NTFDMjMuNTY3MiAxLjMxMTQ4IDIzLjk0NzUgMS42OTE4IDIzLjk0NzUgMi4xNjM5M1YxNS43OTAyQzIzLjk0NzUgMTYuMjYyMyAyMy41NjcyIDE2LjY0MjYgMjMuMDk1MSAxNi42NDI2SDE0LjU3MDVWMTQuOTM3N0gyMi4yNDI2VjMuMDE2MzlIMS43OTY3MVYxNC45Mzc3SDEyLjAxMzFDMTIuNDg1MiAxNC45Mzc3IDEyLjg2NTYgMTUuMzE4IDEyLjg2NTYgMTUuNzkwMlYxOC4zNDc1SDE3Ljk4MDNDMTguNDUyNSAxOC4zNDc1IDE4LjgzMjggMTguNzI3OSAxOC44MzI4IDE5LjJWMjEuNzU3NEMxOC44MzI4IDIyLjIyOTUgMTguNDUyNSAyMi42MDk4IDE3Ljk4MDMgMjIuNTk2N1oiIGZpbGw9IndoaXRlIi8+CjwvZz4KPC9nPgo8ZGVmcz4KPGZpbHRlciBpZD0iZmlsdGVyMF9kXzBfNjAwIiB4PSItNy45MDgyIiB5PSItNC42ODg1MiIgd2lkdGg9IjM5Ljg1NTciIGhlaWdodD0iMzcuMjg1NiIgZmlsdGVyVW5pdHM9InVzZXJTcGFjZU9uVXNlIiBjb2xvci1pbnRlcnBvbGF0aW9uLWZpbHRlcnM9InNSR0IiPgo8ZmVGbG9vZCBmbG9vZC1vcGFjaXR5PSIwIiByZXN1bHQ9IkJhY2tncm91bmRJbWFnZUZpeCIvPgo8ZmVDb2xvck1hdHJpeCBpbj0iU291cmNlQWxwaGEiIHR5cGU9Im1hdHJpeCIgdmFsdWVzPSIwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAxMjcgMCIgcmVzdWx0PSJoYXJkQWxwaGEiLz4KPGZlT2Zmc2V0IGR5PSIyIi8+CjxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjQiLz4KPGZlQ29tcG9zaXRlIGluMj0iaGFyZEFscGhhIiBvcGVyYXRvcj0ib3V0Ii8+CjxmZUNvbG9yTWF0cml4IHR5cGU9Im1hdHJpeCIgdmFsdWVzPSIwIDAgMCAwIDAuOTc2NDcxIDAgMCAwIDAgMC43NDUwOTggMCAwIDAgMCAwLjgyMzUyOSAwIDAgMCAxIDAiLz4KPGZlQmxlbmQgbW9kZT0ibm9ybWFsIiBpbjI9IkJhY2tncm91bmRJbWFnZUZpeCIgcmVzdWx0PSJlZmZlY3QxX2Ryb3BTaGFkb3dfMF82MDAiLz4KPGZlQmxlbmQgbW9kZT0ibm9ybWFsIiBpbj0iU291cmNlR3JhcGhpYyIgaW4yPSJlZmZlY3QxX2Ryb3BTaGFkb3dfMF82MDAiIHJlc3VsdD0ic2hhcGUiLz4KPC9maWx0ZXI+CjxjbGlwUGF0aCBpZD0iY2xpcDBfMF82MDAiPgo8cmVjdCB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIGZpbGw9IndoaXRlIi8+CjwvY2xpcFBhdGg+CjwvZGVmcz4KPC9zdmc+Cg==',
+  check: 'data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiB2aWV3Qm94PSIwIDAgMTIgMTIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJjaGVjayI+CjxtYXNrIGlkPSJtYXNrMF8wXzM3NiIgc3R5bGU9Im1hc2stdHlwZTphbHBoYSIgbWFza1VuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeD0iMCIgeT0iMCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIj4KPHJlY3QgaWQ9IkJvdW5kaW5nIGJveCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiBmaWxsPSIjRDlEOUQ5Ii8+CjwvbWFzaz4KPGcgbWFzaz0idXJsKCNtYXNrMF8wXzM3NikiPgo8cGF0aCBpZD0idmVjdG9yIiBkPSJNNC43ODc1IDguNzg3NUM0LjcyMDgzIDguNzg3NSA0LjY1NjI1IDguNzc1IDQuNTkzNzUgOC43NUM0LjUzMTI1IDguNzI1IDQuNDcwODMgOC42ODMzMyA0LjQxMjUgOC42MjVMMi4zIDYuNTEyNUMyLjIgNi40MTI1IDIuMTUyMDggNi4yODU0MiAyLjE1NjI1IDYuMTMxMjVDMi4xNjA0MiA1Ljk3NzA4IDIuMjEyNSA1Ljg1IDIuMzEyNSA1Ljc1QzIuNDEyNSA1LjY1IDIuNTM3NSA1LjYgMi42ODc1IDUuNkMyLjgzNzUgNS42IDIuOTYyNSA1LjY1IDMuMDYyNSA1Ljc1TDQuODEyNSA3LjVMOC45NSAzLjM2MjVDOS4wNSAzLjI2MjUgOS4xNzI5MiAzLjIxMjUgOS4zMTg3NSAzLjIxMjVDOS40NjQ1OCAzLjIxMjUgOS41ODc1IDMuMjYyNSA5LjY4NzUgMy4zNjI1QzkuNzg3NSAzLjQ2MjUgOS44Mzc1IDMuNTg1NDIgOS44Mzc1IDMuNzMxMjVDOS44Mzc1IDMuODc3MDggOS43ODc1IDQgOS42ODc1IDQuMUw1LjE2MjUgOC42MjVDNS4xMDQxNyA4LjY4MzMzIDUuMDQzNzUgOC43MjUgNC45ODEyNSA4Ljc1QzQuOTE4NzUgOC43NzUgNC44NTQxNyA4Ljc4NzUgNC43ODc1IDguNzg3NVoiIGZpbGw9IndoaXRlIi8+CjwvZz4KPC9nPgo8L3N2Zz4K',
+  spacer: 'data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiB2aWV3Qm94PSIwIDAgMzIgMzIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJzcGFjZXIiPgo8L2c+Cjwvc3ZnPgo=',
+  divider: 'data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjI5NiIgaGVpZ2h0PSIxIiB2aWV3Qm94PSIwIDAgMjk2IDEiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJEaXZpZGVyIj4KPHBhdGggaWQ9IkRpdmlkZXJfMiIgZD0iTTI5NiAwLjVIMjk1TTAgMC41SDFNMyAwLjVINU03IDAuNUg5TTExIDAuNUgxM00xNSAwLjVIMTdNMTkgMC41SDIxTTIzIDAuNUgyNU0yNyAwLjVIMjlNMzEgMC41SDMzTTM1IDAuNUgzN00zOSAwLjVINDFNNDMgMC41SDQ1TTQ3IDAuNUg0OU01MSAwLjVINTNNNTUgMC41SDU3TTU5IDAuNUg2MU02MyAwLjVINjVNNjcgMC41SDY5TTcxIDAuNUg3M003NSAwLjVINzdNNzkgMC41SDgxTTgzIDAuNUg4NU04NyAwLjVIODlNOTEgMC41SDkzTTk1IDAuNUg5N005OSAwLjVIMTAxTTEwMyAwLjVIMTA1TTEwNyAwLjVIMTA5TTExMSAwLjVIMTEzTTExNSAwLjVIMTE3TTExOSAwLjVIMTIxTTEyMyAwLjVIMTI1TTEyNyAwLjVIMTI5TTEzMSAwLjVIMTMzTTEzNSAwLjVIMTM3TTEzOSAwLjVIMTQxTTE0MyAwLjVIMTQ1TTE0NyAwLjVIMTQ5TTE1MSAwLjVIMTUzTTE1NSAwLjVIMTU3TTE1OSAwLjVIMTYxTTE2MyAwLjVIMTY1TTE2NyAwLjVIMTY5TTE3MSAwLjVIMTczTTE3NSAwLjVIMTc3TTE3OSAwLjVIMTgxTTE4MyAwLjVIMTg1TTE4NyAwLjVIMTg5TTE5MSAwLjVIMTkzTTE5NSAwLjVIMTk3TTE5OSAwLjVIMjAxTTIwMyAwLjVIMjA1TTIwNyAwLjVIMjA5TTIxMSAwLjVIMjEzTTIxNSAwLjVIMjE3TTIxOSAwLjVIMjIxTTIyMyAwLjVIMjI1TTIyNyAwLjVIMjI5TTIzMSAwLjVIMjMzTTIzNSAwLjVIMjM3TTIzOSAwLjVIMjQxTTI0MyAwLjVIMjQ1TTI0NyAwLjVIMjQ5TTI1MSAwLjVIMjUzTTI1NSAwLjVIMjU3TTI1OSAwLjVIMjYxTTI2MyAwLjVIMjY1TTI2NyAwLjVIMjY5TTI3MSAwLjVIMjczTTI3NSAwLjVIMjc3TTI3OSAwLjVIMjgxTTI4MyAwLjVIMjg1TTI4NyAwLjVIMjg5TTI5MSAwLjVIMjkzIiBzdHJva2U9IiNGMDYyOTIiLz4KPC9nPgo8L3N2Zz4K',
+  linkArrow: 'data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiB2aWV3Qm94PSIwIDAgMTIgMTIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJJY29uIj4KPG1hc2sgaWQ9Im1hc2swXzBfNTMxIiBzdHlsZT0ibWFzay10eXBlOmFscGhhIiBtYXNrVW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4PSIwIiB5PSIwIiB3aWR0aD0iMTIiIGhlaWdodD0iMTIiPgo8cmVjdCBpZD0iQm91bmRpbmcgYm94IiB3aWR0aD0iMTIiIGhlaWdodD0iMTIiIGZpbGw9IiNEOUQ5RDkiLz4KPC9tYXNrPgo8ZyBtYXNrPSJ1cmwoI21hc2swXzBfNTMxKSI+CjxwYXRoIGlkPSJ2ZWN0b3IiIGQ9Ik01LjYzNzUgOS42Mzc1QzUuNTI5MTcgOS41MjkxNyA1LjQ3MjkyIDkuNDA4MzMgNS40Njg3NSA5LjI3NUM1LjQ2NDU4IDkuMTQxNjcgNS41MTY2NyA5LjAyMDgzIDUuNjI1IDguOTEyNUw4LjAxMjUgNi41MjVIMi41MjVDMi4zODMzMyA2LjUyNSAyLjI2MDQyIDYuNDcyOTIgMi4xNTYyNSA2LjM2ODc1QzIuMDUyMDggNi4yNjQ1OCAyIDYuMTQxNjcgMiA2QzIgNS44NTgzMyAyLjA1MjA4IDUuNzM1NDIgMi4xNTYyNSA1LjYzMTI1QzIuMjYwNDIgNS41MjcwOCAyLjM4MzMzIDUuNDc1IDIuNTI1IDUuNDc1SDguMDEyNUw1LjYyNSAzLjFDNS41MTY2NyAyLjk5MTY3IDUuNDY0NTggMi44Njg3NSA1LjQ2ODc1IDIuNzMxMjVDNS40NzI5MiAyLjU5Mzc1IDUuNTI5MTcgMi40NzA4MyA1LjYzNzUgMi4zNjI1QzUuNzQ1ODMgMi4yNTQxNyA1Ljg2NjY3IDIuMiA2IDIuMkM2LjEzMzMzIDIuMiA2LjI1NDE3IDIuMjU0MTcgNi4zNjI1IDIuMzYyNUw5LjYyNSA1LjYyNUM5LjY4MzMzIDUuNjc1IDkuNzI1IDUuNzMzMzMgOS43NSA1LjhDOS43NzUgNS44NjY2NyA5Ljc4NzUgNS45MzMzMyA5Ljc4NzUgNkM5Ljc4NzUgNi4wNjY2NyA5Ljc3NSA2LjEzMTI1IDkuNzUgNi4xOTM3NUM5LjcyNSA2LjI1NjI1IDkuNjgzMzMgNi4zMTY2NyA5LjYyNSA2LjM3NUw2LjM2MjUgOS42Mzc1QzYuMjU0MTcgOS43NDU4MyA2LjEzMzMzIDkuOCA2IDkuOEM1Ljg2NjY3IDkuOCA1Ljc0NTgzIDkuNzQ1ODMgNS42Mzc1IDkuNjM3NVoiIGZpbGw9IndoaXRlIi8+CjwvZz4KPC9nPgo8L3N2Zz4K',
+  ring1: 'data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjMxOC4zNjIiIGhlaWdodD0iMjE5Ljk5OCIgdmlld0JveD0iMCAwIDMxOC4zNjIgMjE5Ljk5OCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9Ikdyb3VwIDEzMjEzMTk0NzkiPgo8cGF0aCBpZD0iUmluZyIgZD0iTTMuOTIwOSA0MC45MzY1QzE4LjU0NjkgNjYuMDMxNCA0MS4yMzk2IDg2LjY2NTcgNzAuMjM3MyA5OC40NjE5QzEyNy45NTkgMTIxLjk0NCAxOTIuMjkzIDEwMy4wNCAyMjkgNTYuNDA3MlY1Ni40MDMzTDMxOC4zNjIgMTIzLjA4NUMyNTIuMDQ1IDIwOS40MjYgMTMzLjk5IDI0NC42NjcgMjguMjU3OCAyMDEuNjUzQzE4LjQzNjIgMTk3LjY1OCA5LjAwOTgxIDE5My4xMDQgMCAxODguMDQ0VjQwLjkzNjVIMy45MjA5WiIgZmlsbD0idXJsKCNwYWludDBfbGluZWFyXzBfNTQ0KSIvPgo8ZyBpZD0iRm90byBGYW1pbHkiPgo8bWFzayBpZD0ibWFzazBfMF81NDQiIHN0eWxlPSJtYXNrLXR5cGU6YWxwaGEiIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIzMTkiIGhlaWdodD0iMjIwIj4KPHBhdGggaWQ9Ik1hc2NoZXJhIiBkPSJNMjI5IDU2LjQwNzJMMzE4LjM2MiAxMjMuMDg5QzI1Mi4wNDUgMjA5LjQzIDEzMy45OSAyNDQuNjcxIDI4LjI1NzggMjAxLjY1N0MxOC40MzYyIDE5Ny42NjIgOS4wMDk4MiAxOTMuMTA4IDAgMTg4LjA0OFYxMy4wNDk4QzE4LjIwNjIgMTcuMDU3OSA1MS42OTM4IC05LjA1ODE0IDg1LjM0NjcgNC42MzE4NEMxMzUuNjQ4IDI1LjA5NDkgMTc4LjkxMiAyOS45NSAyMTMuNDk2IDBIMjI4LjM5N0wyMjkgNTYuNDA3MloiIGZpbGw9InVybCgjcGFpbnQxX2xpbmVhcl8wXzU0NCkiLz4KPC9tYXNrPgo8ZyBtYXNrPSJ1cmwoI21hc2swXzBfNTQ0KSI+CjwvZz4KPC9nPgo8L2c+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9InBhaW50MF9saW5lYXJfMF81NDQiIHgxPSItMzIuOTQxMyIgeTE9IjIzNy41NzMiIHgyPSIzNDQuMzI0IiB5Mj0iNjQuNTI1IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CjxzdG9wIHN0b3AtY29sb3I9IiNGRjcyQTMiLz4KPHN0b3Agb2Zmc2V0PSIwLjU5NzM2NCIgc3RvcC1jb2xvcj0iI0REMkQ2RSIvPgo8L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9InBhaW50MV9saW5lYXJfMF81NDQiIHgxPSItNjMuODkyNSIgeTE9Ii03OS45NjE1IiB4Mj0iMjcwLjUxNyIgeTI9IjE2OS42ODEiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KPHN0b3Agc3RvcC1jb2xvcj0iI0ZGNzJBMyIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNEMzEzNUEiLz4KPC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8L3N2Zz4K',
+  ring2: 'data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjMxOC4zNjIiIGhlaWdodD0iMjE5Ljk5OCIgdmlld0JveD0iMCAwIDMxOC4zNjIgMjE5Ljk5OCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9Ikdyb3VwIDEzMjEzMTk0NzkiPgo8cGF0aCBpZD0iUmluZyIgZD0iTTMuOTIwOSA0MC45NDA0QzE4LjU0NjkgNjYuMDM1MyA0MS4yMzk2IDg2LjY2OTYgNzAuMjM3MyA5OC40NjU4QzEyNy45NTkgMTIxLjk0OCAxOTIuMjkzIDEwMy4wNDMgMjI5IDU2LjQxMTFWNTYuNDA3MkwzMTguMzYyIDEyMy4wODlDMjUyLjA0NSAyMDkuNDMgMTMzLjk5IDI0NC42NzEgMjguMjU3OCAyMDEuNjU3QzE4LjQzNjIgMTk3LjY2MiA5LjAwOTgxIDE5My4xMDggMCAxODguMDQ4VjQwLjk0MDRIMy45MjA5WiIgZmlsbD0idXJsKCNwYWludDBfbGluZWFyXzBfNDc5KSIvPgo8ZyBpZD0iRm90byBGYW1pbHkiPgo8bWFzayBpZD0ibWFzazBfMF80NzkiIHN0eWxlPSJtYXNrLXR5cGU6YWxwaGEiIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIzMTkiIGhlaWdodD0iMjIwIj4KPHBhdGggaWQ9Ik1hc2NoZXJhIiBkPSJNMjI5IDU2LjQwNzJMMzE4LjM2MiAxMjMuMDg5QzI1Mi4wNDUgMjA5LjQzIDEzMy45OSAyNDQuNjcxIDI4LjI1NzggMjAxLjY1N0MxOC40MzYyIDE5Ny42NjIgOS4wMDk4MiAxOTMuMTA4IDAgMTg4LjA0OFYxMy4wNDk4QzE4LjIwNjIgMTcuMDU3OSA1MS42OTM4IC05LjA1ODE0IDg1LjM0NjcgNC42MzE4NEMxMzUuNjQ4IDI1LjA5NDkgMTc4LjkxMiAyOS45NSAyMTMuNDk2IDBIMjI4LjM5N0wyMjkgNTYuNDA3MloiIGZpbGw9InVybCgjcGFpbnQxX2xpbmVhcl8wXzQ3OSkiLz4KPC9tYXNrPgo8ZyBtYXNrPSJ1cmwoI21hc2swXzBfNDc5KSI+CjwvZz4KPC9nPgo8L2c+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9InBhaW50MF9saW5lYXJfMF80NzkiIHgxPSItMzIuOTQxMyIgeTE9IjIzNy41NzYiIHgyPSIzNDQuMzI0IiB5Mj0iNjQuNTI4OSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjRkY3MkEzIi8+CjxzdG9wIG9mZnNldD0iMC41OTczNjQiIHN0b3AtY29sb3I9IiNERDJENkUiLz4KPC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDFfbGluZWFyXzBfNDc5IiB4MT0iLTYzLjg5MjUiIHkxPSItNzkuOTYxNSIgeDI9IjI3MC41MTciIHkyPSIxNjkuNjgxIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CjxzdG9wIHN0b3AtY29sb3I9IiNGRjcyQTMiLz4KPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRDMxMzVBIi8+CjwvbGluZWFyR3JhZGllbnQ+CjwvZGVmcz4KPC9zdmc+Cg==',
+  ring3: 'data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjMxOC4zNiIgaGVpZ2h0PSIyMTkuOTk5IiB2aWV3Qm94PSIwIDAgMzE4LjM2IDIxOS45OTkiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJHcm91cCAxMzIxMzE5NDc5Ij4KPHBhdGggaWQ9IlJpbmciIGQ9Ik0zLjkxOTkyIDQwLjk0MTZDMTguNTQ2IDY2LjAzNTggNDEuMjM4MiA4Ni42Njk5IDcwLjIzNTQgOTguNDY2QzEyNy45NTcgMTIxLjk0OCAxOTIuMjkgMTAzLjA0MyAyMjguOTk3IDU2LjQxMTNWNTYuNDA3NEwzMTguMzYgMTIzLjA4OUMyNTIuMDQzIDIwOS40MyAxMzMuOTg4IDI0NC42NzEgMjguMjU0OSAyMDEuNjU3QzE4LjQzNDIgMTk3LjY2MiA5LjAwOTEgMTkzLjEwOCAwIDE4OC4wNDlWNDAuOTQxNkgzLjkxOTkyWiIgZmlsbD0idXJsKCNwYWludDBfbGluZWFyXzBfMTY0KSIvPgo8ZyBpZD0iRm90byBGYW1pbHkiPgo8bWFzayBpZD0ibWFzazBfMF8xNjQiIHN0eWxlPSJtYXNrLXR5cGU6YWxwaGEiIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIzMTkiIGhlaWdodD0iMjIwIj4KPHBhdGggaWQ9Ik1hc2NoZXJhIiBkPSJNMjI4Ljk5NyA1Ni40MDgyTDMxOC4zNiAxMjMuMDlDMjUyLjA0MyAyMDkuNDMxIDEzMy45ODggMjQ0LjY3MiAyOC4yNTQ5IDIwMS42NThDMTguNDM0MiAxOTcuNjYzIDkuMDA5MSAxOTMuMTA5IDAgMTg4LjA1VjEzLjA1MDhDMTguMjA2NyAxNy4wNTYzIDUxLjY5MzIgLTkuMDU2NjEgODUuMzQ0NyA0LjYzMjgxQzEzNS42NDYgMjUuMDk1OSAxNzguOTEgMjkuOTUwNSAyMTMuNDk0IDBIMjI4LjM5NUwyMjguOTk3IDU2LjQwODJaIiBmaWxsPSJ1cmwoI3BhaW50MV9saW5lYXJfMF8xNjQpIi8+CjwvbWFzaz4KPGcgbWFzaz0idXJsKCNtYXNrMF8wXzE2NCkiPgo8L2c+CjwvZz4KPC9nPgo8ZGVmcz4KPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDBfbGluZWFyXzBfMTY0IiB4MT0iLTMyLjk0MTEiIHkxPSIyMzcuNTc3IiB4Mj0iMzQ0LjMyMiIgeTI9IjY0LjUzMDMiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KPHN0b3Agc3RvcC1jb2xvcj0iI0ZGNzJBMyIvPgo8c3RvcCBvZmZzZXQ9IjAuNTk3MzY0IiBzdG9wLWNvbG9yPSIjREQyRDZFIi8+CjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0icGFpbnQxX2xpbmVhcl8wXzE2NCIgeDE9Ii02My44OTIxIiB5MT0iLTc5Ljk2MTkiIHgyPSIyNzAuNTE4IiB5Mj0iMTY5LjY3OCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjRkY3MkEzIi8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0QzMTM1QSIvPgo8L2xpbmVhckdyYWRpZW50Pgo8L2RlZnM+Cjwvc3ZnPgo=',
+  dot: 'data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiB2aWV3Qm94PSIwIDAgNDAgNDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJJY29uX2xpbmsgMy4xLjIiPgo8Y2lyY2xlIGlkPSJFbGxpcHNlIDEiIGN4PSIyMCIgY3k9IjIwIiByPSI0IiBmaWxsPSIjMjcyQzM0Ii8+CjxnIGlkPSJFbGxpcHNlIDIyMCIgZmlsdGVyPSJ1cmwoI2ZpbHRlcjBfZGRfMF8xNDYpIj4KPGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMjAiIGZpbGw9IndoaXRlIiBmaWxsLW9wYWNpdHk9IjAuMDEiIHNoYXBlLXJlbmRlcmluZz0iY3Jpc3BFZGdlcyIvPgo8L2c+CjwvZz4KPGRlZnM+CjxmaWx0ZXIgaWQ9ImZpbHRlcjBfZGRfMF8xNDYiIHg9IjAiIHk9IjAiIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgZmlsdGVyVW5pdHM9InVzZXJTcGFjZU9uVXNlIiBjb2xvci1pbnRlcnBvbGF0aW9uLWZpbHRlcnM9InNSR0IiPgo8ZmVGbG9vZCBmbG9vZC1vcGFjaXR5PSIwIiByZXN1bHQ9IkJhY2tncm91bmRJbWFnZUZpeCIvPgo8ZmVDb2xvck1hdHJpeCBpbj0iU291cmNlQWxwaGEiIHR5cGU9Im1hdHJpeCIgdmFsdWVzPSIwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAxMjcgMCIgcmVzdWx0PSJoYXJkQWxwaGEiLz4KPGZlT2Zmc2V0Lz4KPGZlQ29tcG9zaXRlIGluMj0iaGFyZEFscGhhIiBvcGVyYXRvcj0ib3V0Ii8+CjxmZUNvbG9yTWF0cml4IHR5cGU9Im1hdHJpeCIgdmFsdWVzPSIwIDAgMCAwIDAuMTIxNTY5IDAgMCAwIDAgMC40MjM1MjkgMCAwIDAgMCAwLjk3NjQ3MSAwIDAgMCAxIDAiLz4KPGZlQmxlbmQgbW9kZT0ibm9ybWFsIiBpbjI9IkJhY2tncm91bmRJbWFnZUZpeCIgcmVzdWx0PSJlZmZlY3QxX2Ryb3BTaGFkb3dfMF8xNDYiLz4KPGZlQ29sb3JNYXRyaXggaW49IlNvdXJjZUFscGhhIiB0eXBlPSJtYXRyaXgiIHZhbHVlcz0iMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMTI3IDAiIHJlc3VsdD0iaGFyZEFscGhhIi8+CjxmZU9mZnNldC8+CjxmZUNvbXBvc2l0ZSBpbjI9ImhhcmRBbHBoYSIgb3BlcmF0b3I9Im91dCIvPgo8ZmVDb2xvck1hdHJpeCB0eXBlPSJtYXRyaXgiIHZhbHVlcz0iMCAwIDAgMCAwLjk2ODYyNyAwIDAgMCAwIDAuOTcyNTQ5IDAgMCAwIDAgMC45ODQzMTQgMCAwIDAgMSAwIi8+CjxmZUJsZW5kIG1vZGU9Im5vcm1hbCIgaW4yPSJlZmZlY3QxX2Ryb3BTaGFkb3dfMF8xNDYiIHJlc3VsdD0iZWZmZWN0Ml9kcm9wU2hhZG93XzBfMTQ2Ii8+CjxmZUJsZW5kIG1vZGU9Im5vcm1hbCIgaW49IlNvdXJjZUdyYXBoaWMiIGluMj0iZWZmZWN0Ml9kcm9wU2hhZG93XzBfMTQ2IiByZXN1bHQ9InNoYXBlIi8+CjwvZmlsdGVyPgo8L2RlZnM+Cjwvc3ZnPgo=',
+};
+
+const A_HERO = {
+  duration: DECK.duration, // ms, card height when the active card changes
+  easing: DECK.easing,
+  hint: DECK.hint, // peek & bounce: same timing and distance as the deck
+};
+
+const A_LEGAL = [
+  '*Sconti su prezzo Luce e prezzo Gas validi per i primi 24 mesi di fornitura riservati a sottoscrizioni di entrambe le offerte o a clienti con fornitura gas/luce attiva o in corso di attivazione con Enel Energia (escluse PLACET) a condizione che tale fornitura rimanga attiva. In caso di recesso dalla fornitura gas/luce nei primi 24 mesi dall\'attivazione, sarà applicato per i restanti mesi il prezzo di listino Luce (0,208€/kWh) e Gas (0,986€/Smc).',
+  '**Il prezzo Luce è comprensivo delle perdite di rete (applicate come definite, pubblicate e aggiornate da ARERA), IVA e imposte escluse e fisso per i primi 24 mesi. Il prezzo Gas è IVA e imposte escluse e fisso per i primi 24 mesi.',
+  '***Il prezzo si riferisce alla Quota fissa Luce pari a 156 €/POD/anno e Quota fissa Gas pari a 156€/PDR/anno (prezzi IVA e imposte escluse) da corrispondere su base mensile e fisso per i primi 24 mesi di fornitura.',
+  'SIM Enel Mobile a canone mensile gratuito finché il Cliente mantiene attivi entrambi i contratti luce e gas, diversamente il piano mobile passerà a pagamento a 11€/mese (iva inclusa) con gli stessi contenuti. L’offerta Enel Mobile prevede un costo di attivazione di 10€ (iva inclusa).',
+  'Le condizioni economiche sono valide fino al 01/10/2026.',
+  'Per informazioni su tutte le voci di spesa consulta le condizioni tecnico economiche dell\'offerta Enel Luce e Giga.',
+  'Per informazioni su tutte le voci di spesa consulta le condizioni tecnico economiche dell\'offerta Enel Gas e Giga.',
+  'Per informazioni sull’offerta Enel Mobile consulta la sintesi contrattuale.',
+];
+
+const A_TAG_DISCOUNT = { bold: 'Sconto 20%', regular: 'con addebito diretto' };
+const A_TAG_VAT = { bold: 'Prezzo IVA incluso' };
+const aLuce = (radius) => ({ tag: A_TAG_DISCOUNT, radius, icon: 'lighting', name: 'Luce', price: '0,179', unit: '€/kWh', old: { price: '0,165', unit: '€/kWh' }, fixed: { price: '13', unit: '€/Mese' } });
+const aGas = (radius) => ({ tag: A_TAG_DISCOUNT, radius, icon: 'gas', name: 'Gas', price: '0,179', unit: '€/Smc', old: { price: '0,165', unit: '€/Smc' }, fixed: { price: '13', unit: '€/Mese' } });
+const A_FIBRA = { tag: A_TAG_VAT, radius: 12, icon: 'fiber', narrowIcon: true, name: 'Fibra', price: '0,179', unit: '€/kWh', old: { price: '0,165', unit: '€/kWh' } };
+const A_TV = { tag: A_TAG_VAT, radius: 12, icon: 'computer', narrowIcon: true, brand: 'SAMSUNG', name: 'Smart TV', sub: '32” FHD', price: '6', unit: '€/mese', note: 'In bolletta luce' };
+const A_TITLE_LUCE_GAS = 'Enel Luce, Gas e Giga lorem sid ipsum dolor';
+
+// h: card height in the frame (viewBox of the background glow), bg: glow matrix + overlay angle
+const A_CARDS = [
+  { h: 1001, glow: '4.9087e-14 27.047 -6.5957 -5.967e-9 243.72 618.26', angle: -83.92139286854126, title: A_TITLE_LUCE_GAS,
+    panel: { angle: 99.95699112641383, toggle: true, prices: [aLuce(8), aGas(12)] }, included: 'mobile-fuel', media: 'photo' },
+  { h: 1048, glow: '4.9087e-14 28.317 -6.5957 -6.2471e-9 243.72 647.29', angle: -84.19209531658825, title: A_TITLE_LUCE_GAS,
+    panel: { angle: 97.64189169533343, toggle: true, prices: [aLuce(8), aGas(8)], mobile: true }, included: 'fuel', media: 'photo' },
+  { h: 787, glow: '4.9087e-14 21.265 -6.5957 -4.6913e-9 243.72 486.09', angle: -82.28631171063472, title: 'Enel Fibra Flash Trio Web',
+    panel: { angle: 99.95699112641383, toggle: true, prices: [aLuce(12), aGas(12)] }, media: 'ring2' },
+  { h: 908, glow: '4.9087e-14 24.534 -6.5957 -5.4126e-9 243.72 560.82', angle: -83.30419817207903, title: A_TITLE_LUCE_GAS,
+    panel: { angle: 102.09379927420532, prices: [A_FIBRA, A_TV] }, included: 'bonus', media: 'ring1' },
+  { h: 908, glow: '4.9087e-14 24.534 -6.5957 -5.4126e-9 243.72 560.82', angle: -83.30419817207903, title: A_TITLE_LUCE_GAS,
+    panel: { angle: 102.09379927420532, prices: [A_FIBRA, A_TV] }, included: 'bonus', media: 'ring2' },
+  { h: 706, glow: '4.9087e-14 19.076 -6.5957 -4.2085e-9 243.72 436.06', angle: -81.41383948495007, title: 'Enel Digital Luce',
+    description: 'Per te che sei un nuovo cliente Enel con contatore 2G, prezzo Luce stabile e sicuro per 3 anni',
+    panel: { angle: 108.44081043003179, prices: [aLuce(12)] }, media: 'ring1' },
+  { h: 578, glow: '4.9087e-14 15.617 -6.5957 -3.4455e-9 243.72 357', angle: -79.55058346322753, title: 'Enel Drive',
+    description: 'L’offerta di mobilità elettrica che iclude: noleggio lungo termine o acquisto auto elettrica, Waybox in comodato d’uso gratuito e un’offerta luce per auto e casa',
+    ring: 'top' },
+  { h: 578, glow: '4.9087e-14 15.617 -6.5957 -3.4455e-9 243.72 357', angle: -79.55058346322753, title: 'Enel Drive',
+    description: 'L’offerta di mobilità elettrica che iclude: noleggio lungo termine o acquisto auto elettrica, Waybox in comodato d’uso gratuito e un’offerta luce per auto e casa',
+    ring: 'bottom' },
+];
+
+const aBackground = (c) => `url("data:image/svg+xml;utf8,<svg viewBox='0 0 330 ${c.h}' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><rect x='0' y='0' height='100%' width='100%' fill='url(%23grad)' opacity='0.10000000149011612'/><defs><radialGradient id='grad' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='10' gradientTransform='matrix(${c.glow})'><stop stop-color='rgba(104,3,40,1)' offset='0.35155'/><stop stop-color='rgba(104,3,40,0)' offset='1'/></radialGradient></defs></svg>"), linear-gradient(${c.angle}deg, rgba(136, 14, 79, 0.4) 20.62%, rgb(214, 21, 92) 59.377%), linear-gradient(90deg, rgb(211, 19, 90) 0%, rgb(211, 19, 90) 100%)`;
+
+const aAmount = (price, unit, unitClass = 'a-amount__unit') => `<span class="a-amount"><span class="a-amount__value">${esc(price)}</span><span class="${unitClass} a-trim">${esc(unit)}</span></span>`;
+
+function aPriceTemplate(p) {
+  const tag = `<div class="a-price__tag"><p>${p.tag.bold ? `<b>${esc(p.tag.bold)}</b>` : ''}${p.tag.regular ? ` ${esc(p.tag.regular)}` : ''}</p></div>`;
+  const name = p.brand
+    ? `<div class="a-price__product"><p class="a-price__brand">${esc(p.brand)}</p><p class="a-price__name">${esc(p.name)}</p><p class="a-price__sub">${esc(p.sub)}</p></div>`
+    : `<div class="a-price__title"><p class="a-price__name">${esc(p.name)}</p></div>`;
+  const old = p.old
+    ? `<div class="a-price__old"><span class="a-trim">invece di</span><s class="a-trim">${esc(p.old.price)}</s><b class="a-trim">${esc(p.old.unit)}</b></div>`
+    : '';
+  const fixed = p.fixed
+    ? `<div class="a-price__fixed"><span>*Quota fissa</span><span class="a-price__fixed-amount"><b class="a-trim a-price__fixed-value">${esc(p.fixed.price)}</b><b class="a-trim">${esc(p.fixed.unit)}</b></span></div>`
+    : '';
+  const note = p.note ? `<div class="a-price__note"><span>${esc(p.note)}</span></div>` : '';
+  return `
+    <div class="a-price">
+      ${tag}
+      <div class="a-price__box" style="border-radius: ${p.radius}px">
+        <div class="a-price__left">
+          <span class="a-price__icon${p.narrowIcon ? ' a-price__icon--narrow' : ''}"><img src="${A_ASSETS[p.icon]}" alt=""></span>
+          ${name}
+        </div>
+        <div class="a-price__values">
+          ${aAmount(p.price, p.unit)}
+          ${old}${fixed}${note}
+        </div>
+      </div>
+    </div>`;
+}
+
+const A_FUEL_ROW = `
+  <div class="a-included__row">
+    <p class="a-included__fuel">Buono carburante <br>o ricarica elettrica</p>
+    <div class="a-included__values">
+      ${aAmount('40', '€')}
+      <div class="a-price__old"><span class="a-trim">pari a</span><b class="a-trim a-included__kwh">57</b><b class="a-trim">kWh</b></div>
+    </div>
+  </div>`;
+const A_MOBILE_ROW = `
+  <div class="a-included__row a-included__row--between">
+    <p class="a-included__name">Mobile</p>
+    ${aAmount('150', 'giga', 'a-amount__unit a-amount__unit--giga')}
+  </div>`;
+
+function aIncludedTemplate(kind) {
+  if (!kind) return '';
+  let box;
+  if (kind === 'mobile-fuel') {
+    box = `<div class="a-included__box" style="height: 132px">${A_MOBILE_ROW}<span class="a-included__divider"><img src="${A_ASSETS.divider}" alt=""></span>${A_FUEL_ROW}</div>`;
+  } else if (kind === 'fuel') {
+    box = `<div class="a-included__box" style="height: 80px">${A_FUEL_ROW}</div>`;
+  } else {
+    box = `<div class="a-included__box" style="height: 97px">
+      <div class="a-included__row a-included__row--end">
+        <div class="a-included__bonus"><p class="a-included__fuel">Bonus </p><p class="a-included__desc">Con l’acquisto di TV Samsung 32’’</p></div>
+        <div class="a-included__values"><span class="a-amount"><span class="a-amount__value">40</span><span class="a-amount__unit a-trim">€</span></span><div class="a-price__old"><span class="a-trim">in bolletta Luce</span></div></div>
+      </div>
+    </div>`;
+  }
+  return `<div class="a-included"><p class="a-included__heading">INCLUSI CON LUCE E GAS</p>${box}</div>`;
+}
+
+function aPanelTemplate(panel, i) {
+  const toggle = panel.toggle
+    ? `<div class="a-toggle">
+        <p class="a-toggle__label" id="a-toggle-${i}"><b>Sconto -20%</b> con addebito diretto</p>
+        <button class="a-switch" type="button" role="switch" aria-checked="true" aria-labelledby="a-toggle-${i}" data-a-switch>
+          <img class="a-switch__spacer" src="${A_ASSETS.spacer}" alt="">
+          <span class="a-switch__knob"><img src="${A_ASSETS.check}" alt=""></span>
+        </button>
+      </div>`
+    : '';
+  const mobile = panel.mobile
+    ? `<div class="a-panel__head"><p class="a-label">INCLUSO</p></div><div class="a-mobile">${A_MOBILE_ROW}</div>`
+    : '';
+  return `
+    <div class="a-panel" style="background-image: linear-gradient(${panel.angle}deg, rgb(194, 24, 91) 0%, rgb(136, 14, 79) 100%)">
+      <div class="a-panel__head"><p class="a-label">COSA PAGHI</p>${toggle}</div>
+      <div class="a-panel__prices">${panel.prices.map(aPriceTemplate).join('')}</div>
+      ${mobile}
+    </div>`;
+}
+
+function aActionsTemplate(i) {
+  return `
+    <div class="a-actions">
+      <div class="a-buttons">
+        <a class="a-btn a-btn--primary" href="#">Attiva ora</a>
+        <a class="a-btn a-btn--secondary" href="#">Scopri di più</a>
+      </div>
+      <div class="a-notes">
+        <p class="a-notes__text" id="a-notes-${i}"><b>INFORMAZIONI IMPORTANTI:</b><br>${A_LEGAL.map(esc).join('<br>')}</p>
+        <button class="a-notes__more" type="button" aria-expanded="false" aria-controls="a-notes-${i}" data-a-more>
+          <span data-a-more-label>Mostra di più</span><img src="${A_ASSETS.linkArrow}" alt="">
+        </button>
+      </div>
+    </div>`;
+}
+
+function aCardTemplate(c, i, total) {
+  const head = `
+    <div class="a-head${c.ring ? ' a-head--wide' : ''}">
+      <h2 class="a-head__title">${esc(c.title)}</h2>
+      ${c.description ? `<p class="a-head__desc">${esc(c.description)}</p>` : ''}
+    </div>`;
+  const ring = `<div class="a-ring" aria-hidden="true"><img src="${A_ASSETS.ring3}" alt=""></div>`;
+  let body;
+  if (c.ring) {
+    body = `${c.ring === 'top' ? ring : ''}${head}${aActionsTemplate(i)}${c.ring === 'bottom' ? ring : ''}`;
+  } else {
+    const media = c.media === 'photo'
+      ? `<div class="a-media__photo"><img src="${ASSETS.photo}" alt=""></div>`
+      : `<img class="a-media__ring" src="${A_ASSETS[c.media]}" alt="">`;
+    body = `${head}
+      <div class="a-main">
+        <div class="a-offer">${aPanelTemplate(c.panel, i)}${aIncludedTemplate(c.included)}</div>
+        ${aActionsTemplate(i)}
+      </div>
+      <div class="a-media" aria-hidden="true">${media}</div>`;
+  }
+  return `
+    <article class="a-card" role="group" aria-roledescription="slide" aria-label="${i + 1} di ${total}" data-a-card>
+      <div class="a-card__body" data-a-bg><div class="a-card__content${c.ring ? ' a-card__content--ring' : ''}" data-a-body>${body}</div></div>
+    </article>`;
+}
+
+class HeroA {
+  constructor(root) {
+    this.root = root;
+    this.track = root.querySelector('[data-a-track]');
+    this.cards = [...this.track.querySelectorAll('[data-a-card]')];
+    this.bodies = this.cards.map((c) => c.querySelector('[data-a-body]'));
+    this.bullets = root.querySelector('[data-a-bullets]');
+    this.live = root.querySelector('[data-a-live]');
+    this.index = 0;
+    this.heights = [];
+    this.programmatic = false;
+
+    this.cards.forEach((card, i) => { card.querySelector('[data-a-bg]').style.backgroundImage = aBackground(A_CARDS[i]); });
+    root.style.setProperty('--a-duration', `${reducedMotion.matches ? 0 : A_HERO.duration}ms`);
+    root.style.setProperty('--a-easing', A_HERO.easing);
+
+    this.bullets.replaceChildren(...this.cards.map(() => {
+      const b = document.createElement('span');
+      b.className = 'a-bullet';
+      b.innerHTML = `<img src="${A_ASSETS.dot}" alt="">`;
+      return b;
+    }));
+
+    root.querySelector('[data-a-prev]').addEventListener('click', () => this.go(-1));
+    root.querySelector('[data-a-next]').addEventListener('click', () => this.go(1));
+    root.addEventListener('keydown', (e) => {
+      if (e.target.closest('[data-a-switch]')) return;
+      if (e.key === 'ArrowLeft') this.go(-1);
+      else if (e.key === 'ArrowRight') this.go(1);
+      else return;
+      e.preventDefault();
+    });
+    this.track.addEventListener('click', (e) => {
+      const sw = e.target.closest('[data-a-switch]');
+      if (sw) sw.setAttribute('aria-checked', String(sw.getAttribute('aria-checked') !== 'true'));
+      const more = e.target.closest('[data-a-more]');
+      if (more) {
+        const open = more.getAttribute('aria-expanded') !== 'true';
+        more.setAttribute('aria-expanded', String(open));
+        more.querySelector('[data-a-more-label]').textContent = open ? 'Mostra di meno' : 'Mostra di più';
+      }
+      if (e.target.closest('a[href="#"]')) e.preventDefault();
+    });
+    this.track.addEventListener('scroll', () => this.onScroll(), { passive: true });
+
+    // every card is as tall as the active one; the active one as tall as its own content
+    const measure = () => {
+      this.heights = this.bodies.map((b) => Math.ceil(b.offsetHeight));
+      this.applyHeight();
+    };
+    const sizer = new ResizeObserver(measure);
+    this.bodies.forEach((b) => sizer.observe(b));
+    measure();
+    new ResizeObserver(() => {
+      if (!this.programmatic) this.track.scrollLeft = this.index * this.step();
+    }).observe(this.track);
+
+    this.render(false);
+    this.setupHint();
+    requestAnimationFrame(() => requestAnimationFrame(() => root.setAttribute('data-a-animated', '')));
+  }
+
+  step() {
+    return this.cards[1].offsetLeft - this.cards[0].offsetLeft;
+  }
+
+  onScroll() {
+    window.clearTimeout(this.settleTimer);
+    if (!this.programmatic) this.markUsed();
+    this.settleTimer = window.setTimeout(() => {
+      this.endProgrammatic();
+      this.syncIndex();
+    }, 140);
+    if (this.programmatic) return;
+    cancelAnimationFrame(this.syncFrame);
+    this.syncFrame = requestAnimationFrame(() => this.syncIndex());
+  }
+
+  syncIndex() {
+    const i = Math.max(0, Math.min(this.cards.length - 1, Math.round(this.track.scrollLeft / this.step())));
+    if (i !== this.index) {
+      this.index = i;
+      this.render(true);
+    }
+  }
+
+  go(step) {
+    this.markUsed();
+    this.cancelHint(false);
+    const n = this.cards.length;
+    this.index = (this.index + step + n) % n;
+    this.render(true);
+    this.programmatic = true;
+    // Chrome honours scroll-snap-stop: always on programmatic scrolls too, so a jump (wrap) would stop on the neighbour
+    this.root.setAttribute('data-a-jumping', '');
+    window.clearTimeout(this.settleTimer);
+    this.settleTimer = window.setTimeout(() => this.endProgrammatic(), 1000);
+    this.track.scrollTo({ left: this.index * this.step(), behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+  }
+
+  endProgrammatic() {
+    this.programmatic = false;
+    this.root.removeAttribute('data-a-jumping');
+  }
+
+  applyHeight() {
+    const h = this.heights[this.index];
+    if (h) this.root.style.setProperty('--a-h', `${h}px`);
+  }
+
+  render(announce) {
+    const n = this.cards.length;
+    this.cards.forEach((card, i) => {
+      const active = i === this.index;
+      card.inert = !active;
+      card.setAttribute('aria-hidden', String(!active));
+    });
+    [...this.bullets.children].forEach((b, i) => b.classList.toggle('a-bullet--active', i === this.index));
+    this.applyHeight();
+    if (announce) this.live.textContent = `Offerta ${this.index + 1} di ${n}: ${A_CARDS[this.index].title}`;
+  }
+
+  // Interaction hint (peek & bounce): when the carousel lands in view and after a while without
+  // interaction; the whole track slides left to show more of the next card, then springs back.
+  setupHint() {
+    this.hintPlays = 0;
+    this.hintDone = false;
+    this.hintVisible = false;
+    const reset = () => this.scheduleHint(A_HERO.hint.idleDelay);
+    ['pointerdown', 'keydown', 'wheel', 'scroll'].forEach((type) => window.addEventListener(type, reset, { passive: true }));
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        this.cancelHint(false);
+        window.clearTimeout(this.hintTimer);
+      } else {
+        reset();
+      }
+    });
+    this.track.addEventListener('pointerdown', () => this.cancelHint(true));
+    this.root.addEventListener('focusin', () => this.cancelHint(true));
+    new IntersectionObserver(([entry]) => {
+      const visible = entry.intersectionRect.height >= Math.min(entry.boundingClientRect.height, innerHeight) * 0.6;
+      if (visible === this.hintVisible) return;
+      this.hintVisible = visible;
+      if (visible) this.scheduleHint(this.hintPlays ? A_HERO.hint.idleDelay : A_HERO.hint.firstDelay);
+      else this.cancelHint(false);
+    }, { threshold: Array.from({ length: 21 }, (_, i) => i / 20) }).observe(this.track);
+  }
+
+  markUsed() {
+    this.hintDone = true;
+    window.clearTimeout(this.hintTimer);
+  }
+
+  scheduleHint(delay) {
+    window.clearTimeout(this.hintTimer);
+    if (this.hintDone || reducedMotion.matches || this.hintPlays >= A_HERO.hint.maxPlays) return;
+    this.hintTimer = window.setTimeout(() => this.playHint(), delay);
+  }
+
+  playHint() {
+    if (!this.hintVisible || document.hidden || this.hint || this.programmatic || this.root.contains(document.activeElement)) {
+      this.scheduleHint(A_HERO.hint.idleDelay);
+      return;
+    }
+    this.hintPlays += 1;
+    const H = A_HERO.hint;
+    // quick peek, elastic return past rest, settle (same curve as the deck)
+    const steps = [
+      { offset: 0, t: 0, easing: 'cubic-bezier(0.33, 1, 0.68, 1)' },
+      { offset: 0.4, t: 1, easing: 'cubic-bezier(0.45, 0, 0.55, 1)' },
+      { offset: 0.75, t: -H.bounce, easing: 'cubic-bezier(0.33, 1, 0.68, 1)' },
+      { offset: 1, t: 0 },
+    ];
+    const anim = this.track.animate(
+      steps.map(({ offset, t, easing }) => ({ offset, easing, transform: `translateX(${H.x * t}px)` })),
+      { duration: H.duration, easing: 'linear' },
+    );
+    this.hint = anim;
+    anim.onfinish = () => {
+      if (this.hint === anim) this.hint = null;
+      this.scheduleHint(H.idleDelay);
+    };
+  }
+
+  // Touched mid-hint: the track glides back from where it is instead of jumping.
+  cancelHint(smooth) {
+    if (!this.hint) return;
+    const x = new DOMMatrixReadOnly(getComputedStyle(this.track).transform).m41;
+    this.hint.cancel();
+    this.hint = null;
+    if (smooth && Math.abs(x) > 0.5 && !reducedMotion.matches) {
+      this.track.animate([{ transform: `translateX(${x}px)` }, { transform: 'translateX(0px)' }], { duration: 180, easing: 'cubic-bezier(0.33, 1, 0.68, 1)' });
+    }
+  }
+}
+
+async function initHeroA() {
+  document.querySelector('[data-site-header]').hidden = false;
+  document.querySelector('[data-page-content]').hidden = false;
+  const root = document.querySelector('[data-hero-a]');
+  root.hidden = false;
+  const track = root.querySelector('[data-a-track]');
+  track.innerHTML = A_CARDS.map((c, i) => aCardTemplate(c, i, A_CARDS.length)).join('');
+  await (document.fonts
+    ? Promise.all([400, 700].map((w) => document.fonts.load(`${w} 16px "Roobert ENEL"`))).catch(() => {}).then(() => document.fonts.ready)
+    : Promise.resolve());
+  new HeroA(root);
+}
+
+// Demo routing: ?versione=a|b picks the hero (B when missing, as in the earlier links),
+// ?motion=full|reduce the mode; without a mode the entry screen lets the viewer choose.
 if (motionMode === 'full' || motionMode === 'reduce') {
   const demoSwitch = document.querySelector('[data-demo-switch]');
-  demoSwitch.querySelector(`[data-motion="${motionMode}"]`).setAttribute('aria-current', 'page');
+  demoSwitch.querySelectorAll('[data-demo-version]').forEach((link) => {
+    link.href = `?versione=${link.dataset.demoVersion}&motion=${motionMode}`;
+    if (link.dataset.demoVersion === heroVersion) link.setAttribute('aria-current', 'page');
+  });
+  demoSwitch.querySelectorAll('[data-motion]').forEach((link) => {
+    link.href = `?versione=${heroVersion}&motion=${link.dataset.motion}`;
+    if (link.dataset.motion === motionMode) link.setAttribute('aria-current', 'page');
+  });
   demoSwitch.hidden = false;
   document.body.setAttribute('data-has-demo-switch', '');
-  initDeck();
+  if (heroVersion === 'a') initHeroA();
+  else initDeck();
 } else {
   document.querySelector('[data-site-skip]').hidden = true;
   document.querySelector('[data-entry]').hidden = false;
