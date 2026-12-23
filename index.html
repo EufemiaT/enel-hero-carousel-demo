@@ -1220,9 +1220,8 @@ body[data-deck-animated] .deck__stage { transition: height var(--deck-duration) 
   border-radius: var(--card-radius);
   transform-origin: 50% 0;
   will-change: transform, opacity;
-  box-shadow: 0 2px 8px var(--card-shadow, #880e4f); /* Figma effect style "elevation-shadow" */
+  box-shadow: 0 2px 8px rgba(102, 119, 144, 0.4); /* Figma card drop shadow, same on every colour */
 }
-.deck .slide:has(.ic--lilac) { --card-shadow: rgba(102, 119, 144, 0.2); }
 /* card poses are animated by script (Web Animations), never by CSS transitions */
 body[data-deck-animated] .deck .slide {
   transition:
@@ -1255,18 +1254,17 @@ body[data-deck-animated] .deck .slide[data-dragging] { transition: none; }
   isolation: isolate;
 }
 .dc .ic__bg { z-index: -1; }
+/* the background follows the slide (whose height animates between cards), so the card is never see-through */
+.deck .slide .dc { position: static; }
+/* Figma "image_fixed-aspect-ratio" 336×224: the whole photo, never cropped (crop fill = 1/1.0368 of the width, left aligned) */
 .dc__media {
   flex: none;
-  height: var(--deck-media-h, 182px);
-  -webkit-mask-image: linear-gradient(to bottom, #000 62%, rgba(0, 0, 0, 0) 100%);
-  mask-image: linear-gradient(to bottom, #000 62%, rgba(0, 0, 0, 0) 100%);
+  aspect-ratio: 3 / 2;
 }
 .dc__media img {
   display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 55% 35%;
+  width: 96.45%;
+  height: auto;
   pointer-events: none;
 }
 .dc__content {
@@ -1625,6 +1623,8 @@ html[data-reduced-motion] .a-switch__knob { transition: none; }
 .a-media { position: relative; width: 100%; height: 204px; pointer-events: none; }
 .a-media__photo { position: absolute; left: -16px; top: -9px; width: 307px; height: 213px; overflow: hidden; }
 .a-media__photo img { position: absolute; top: 0; left: -0.14%; width: 100.16%; height: 100%; max-width: none; }
+/* the ring art is 7px taller than the photo: the box grows with it, so the card keeps its 9.6px bottom padding */
+.a-media--ring { height: 211px; }
 .a-media__ring { position: absolute; left: -16px; top: -9px; width: 318.362px; height: 219.998px; max-width: none; }
 /* Figma: the ring bleeds 20.36px past the content's left edge (off the card) and ends on its right edge; scaled uniformly on wider cards */
 .a-ring { position: relative; flex-shrink: 0; width: calc(100% + 20.36px); aspect-ratio: 318.36 / 219.999; pointer-events: none; }
@@ -1841,7 +1841,6 @@ const EXPAND_DURATION = 500;
 // Versione 3 · deck of static cards (photo on top, content below)
 const DECK = {
   minHeight: 560, // px — shorter offers grow to this, so heights stay close to each other
-  mediaHeight: 182, // px — photo band on top of the card (16:9 on the 323px card)
   // one curve and one duration for the whole deck: cards advance, the top card recedes to the back
   duration: 600, // ms — cards moving in the deck + deck height (page content below follows it)
   easing: 'cubic-bezier(0.32, 0.72, 0, 1)', // iOS-like: quick start, long soft landing
@@ -2773,7 +2772,6 @@ class Deck {
     page.setProperty('--deck-duration', `${reducedMotion.matches ? 0 : DECK.duration}ms`);
     page.setProperty('--deck-easing', DECK.easing);
     page.setProperty('--deck-min', `${DECK.minHeight}px`);
-    page.setProperty('--deck-media-h', `${DECK.mediaHeight}px`);
 
     this.prevBtn.addEventListener('click', () => this.go(-1));
     this.nextBtn.addEventListener('click', () => this.go(1));
@@ -3352,7 +3350,7 @@ function aCardTemplate(c, i, total) {
         <div class="a-offer">${aPanelTemplate(c.panel, i)}${aIncludedTemplate(c.included)}</div>
         ${aActionsTemplate(i)}
       </div>
-      <div class="a-media" aria-hidden="true">${media}</div>`;
+      <div class="a-media${c.media === 'photo' ? '' : ' a-media--ring'}" aria-hidden="true">${media}</div>`;
   }
   return `
     <article class="slide" aria-roledescription="slide" aria-label="${i + 1} di ${total}" data-slide>
