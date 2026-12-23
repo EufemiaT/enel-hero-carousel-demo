@@ -1220,7 +1220,9 @@ body[data-deck-animated] .deck__stage { transition: height var(--deck-duration) 
   border-radius: var(--card-radius);
   transform-origin: 50% 0;
   will-change: transform, opacity;
+  box-shadow: 0 2px 8px var(--card-shadow, #880e4f); /* Figma effect style "elevation-shadow" */
 }
+.deck .slide:has(.ic--lilac) { --card-shadow: rgba(102, 119, 144, 0.2); }
 /* card poses are animated by script (Web Animations), never by CSS transitions */
 body[data-deck-animated] .deck .slide {
   transition:
@@ -1272,7 +1274,7 @@ body[data-deck-animated] .deck .slide[data-dragging] { transition: none; }
   display: flex;
   flex-direction: column;
   gap: 32px;
-  padding: 0 var(--pad-x) 16px;
+  padding: 19.2px var(--pad-x) 16px;
 }
 .dc h2.ic__title { opacity: 1; will-change: auto; }
 .dc .ic__body { flex: 1 0 auto; justify-content: flex-end; }
@@ -1411,7 +1413,7 @@ body[data-version="mobile"] .deck__bullet--active {
   --a-glass: linear-gradient(0deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.02) 100.37%), linear-gradient(180deg, rgba(211, 19, 90, 0) 0%, rgba(211, 19, 90, 0.5) 23.67%);
 }
 .deck--a .slide {
-  border-radius: 16px;
+  border-radius: 12px;
   font-family: var(--font);
   color: #fff;
 }
@@ -1426,27 +1428,29 @@ body[data-version="mobile"] .deck__bullet--active {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 16px 0;
+  gap: 19.2px;
+  padding: 19.2px 0 9.6px;
 }
+.a-card__content > .a-media { margin-top: 5.8px; } /* wrapper padding-bottom 16 before the image (the image box starts 9px above .a-media) */
 .a-card__content--ring { gap: 24px; align-items: flex-end; }
 
-.a-head { width: 100%; display: flex; flex-direction: column; gap: 8px; }
-.a-head--wide { gap: 12px; }
+.a-head { width: 100%; display: flex; flex-direction: column; gap: 12px; }
 .a-head__title { font-size: 24px; line-height: 34px; font-weight: 700; letter-spacing: 0.4px; }
 .a-head__desc { position: relative; top: -2px; font-size: 14px; line-height: 21px; font-weight: 700; } /* matches the glyph position rendered by Figma */
 
-.a-main { width: 100%; display: flex; flex-direction: column; gap: 24px; }
+.a-main { width: 100%; display: flex; flex-direction: column; gap: 19.2px; }
 .a-offer { width: 100%; display: flex; flex-direction: column; gap: 24px; }
 
 /* cap-height trim of small labels, as in the design (ignored where text-box is not supported) */
 .a-trim { text-box: trim-both cap alphabetic; }
 
 /* "COSA PAGHI" panel */
-.a-panel { display: flex; flex-direction: column; gap: 12px; padding: 8px; border-radius: 16px; }
-.a-panel__head { padding: 0 4px; }
+.a-panel { display: flex; flex-direction: column; gap: 6.4px; padding: 9.6px 6.4px 6.4px; border-radius: 16px; }
+.a-panel__head { display: flex; flex-direction: column; gap: 6.4px; padding: 0 3.2px; }
+.a-panel__prices + .a-panel__head { margin-top: 6.4px; } /* 12.8 between the prices and the INCLUSO slot */
+.a-panel__head + .a-mobile { margin-top: 3.2px; } /* 9.6 between INCLUSO and its box */
 .a-label { font-size: 12px; line-height: 21px; letter-spacing: 2px; white-space: nowrap; }
-.a-toggle { display: flex; align-items: center; gap: 8px; }
+.a-toggle { display: flex; align-items: center; gap: 12px; }
 .a-toggle__label { flex: 1 0 0; min-width: 1px; font-size: 14px; line-height: 21px; font-weight: 400; }
 .a-toggle__label b { font-weight: 700; }
 .a-switch {
@@ -1472,14 +1476,21 @@ body[data-version="mobile"] .deck__bullet--active {
 html[data-reduced-motion] .a-switch__knob { transition: none; }
 .a-switch:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
-.a-panel__prices { display: flex; flex-direction: column; gap: 8px; isolation: isolate; }
-.a-price { display: flex; flex-direction: column; isolation: isolate; }
-.a-price:first-child { z-index: 2; }
-.a-price__tag {
+.a-panel__prices { display: flex; flex-direction: column; gap: 6.4px; }
+.a-price {
   position: relative;
-  z-index: 3;
-  margin-bottom: -20px;
-  padding: 4px 8px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 12px;
+  background-image: var(--a-glass);
+  -webkit-backdrop-filter: blur(2.9px);
+  backdrop-filter: blur(2.9px);
+}
+/* Figma inside stroke: drawn over the content, no layout space */
+.a-price::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--a-white-line); border-radius: inherit; pointer-events: none; }
+.a-price__tag {
+  padding: 3.2px 6.4px;
   border-radius: 8px 8px 0 0;
   background-image: linear-gradient(90deg, rgb(245, 200, 74) 0%, rgb(245, 181, 0) 100%), linear-gradient(90deg, rgb(245, 181, 0) 0%, rgb(245, 181, 0) 100%);
   color: #272c34;
@@ -1488,23 +1499,15 @@ html[data-reduced-motion] .a-switch__knob { transition: none; }
   white-space: nowrap;
 }
 .a-price__tag b { font-weight: 700; }
-/* discount switched off: no discount tag nor "invece di"; the box keeps its 16px padding all around */
+/* discount switched off: no discount tag nor "invece di" */
 .a-panel--full-price [data-a-discount] { display: none; }
-.a-panel--full-price .a-price__tag[data-a-discount] + .a-price__box { padding-top: 15px; }
 .a-price__box {
-  position: relative;
-  z-index: 2;
-  padding: 31px 15px 15px; /* Figma 32 / 16 / 16 with the 1px stroke inside */
-  border-radius: 8px; /* one radius for every price box, as the tag and the INCLUSO box in the panel (Figma mixed 8 and 12) */
-  border: 1px solid var(--a-white-line);
-  background-image: var(--a-glass);
-  -webkit-backdrop-filter: blur(2.9px);
-  backdrop-filter: blur(2.9px);
+  padding: 12.8px;
   display: flex;
   align-items: flex-start;
-  gap: 8px;
+  gap: 6.4px;
 }
-.a-price__left { flex: 1 0 0; min-width: 1px; display: flex; align-items: center; gap: 12px; }
+.a-price__left { flex: 1 0 0; min-width: 1px; display: flex; align-items: center; gap: 6.4px; }
 .a-price__icon { display: flex; flex-shrink: 0; justify-content: center; filter: drop-shadow(0 2px 4px #f9bed2); } /* Figma icon effect: y 2, blur 8 */
 .a-price__icon img, .a-price__icon svg { display: block; flex-shrink: 0; width: 24px; height: 24px; }
 .a-price__icon svg [filter] { filter: none; } /* the export bakes the same glow into the vector, clipped to 24px: use the CSS one only */
@@ -1516,6 +1519,7 @@ html[data-reduced-motion] .a-switch__knob { transition: none; }
 .a-price__sub { font-size: 14px; line-height: 21px; letter-spacing: 0.4px; }
 .a-price__product .a-price__brand { margin-bottom: 2px; }
 .a-price__values { display: flex; flex-direction: column; gap: 10px; }
+.a-price__values > .a-price__fixed, .a-price__values > .a-price__note { margin-top: 2.8px; } /* 12.8 below price + "invece di" */
 .a-amount { display: flex; align-items: flex-end; justify-content: flex-end; white-space: nowrap; font-weight: 700; }
 .a-amount__value { font-size: 32px; line-height: 28px; }
 .a-amount__unit { font-size: 12px; line-height: 14px; }
@@ -1524,8 +1528,8 @@ html[data-reduced-motion] .a-switch__knob { transition: none; }
 .a-price__old:has(> s, > .a-included__kwh) { height: 11px; } /* Figma rounds the trimmed 16px cap box to 11px */
 .a-price__old s, .a-included__kwh { font-size: 16px; line-height: 16px; font-weight: 700; letter-spacing: 0.4px; text-decoration-skip-ink: none; }
 .a-price__old b { font-weight: 700; }
-.a-price__fixed { display: flex; align-items: center; gap: 4px; white-space: nowrap; font-size: 12px; line-height: 13px; }
-.a-price__fixed-amount { display: flex; align-items: flex-end; gap: 2px; font-size: 12px; line-height: 12px; }
+.a-price__fixed { display: flex; align-items: center; gap: 3.2px; white-space: nowrap; font-size: 12px; line-height: 13px; }
+.a-price__fixed-amount { display: flex; align-items: flex-end; gap: 1.6px; font-size: 12px; line-height: 12px; }
 .a-price__fixed-value { font-size: 16px; line-height: 24px; }
 .a-price__note { font-size: 12px; line-height: 13px; white-space: nowrap; }
 
@@ -1534,27 +1538,28 @@ html[data-reduced-motion] .a-switch__knob { transition: none; }
   display: flex;
   flex-direction: column;
   justify-content: center;
-  height: 54px;
-  padding: 12px 0;
+  padding: 8.6px 0; /* 9.6 with the 1px stroke */
   border: 1px solid var(--a-white-line);
-  border-radius: 8px;
+  border-radius: 12px;
   background-image: var(--a-glass);
+  -webkit-backdrop-filter: blur(2.9px);
+  backdrop-filter: blur(2.9px);
 }
 
 /* "INCLUSI CON LUCE E GAS" */
-.a-included { display: flex; flex-direction: column; gap: 12px; }
+.a-included { display: flex; flex-direction: column; gap: 9.6px; }
 .a-included__heading { font-size: 12px; line-height: 12px; letter-spacing: 2px; }
 .a-included__box {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
-  padding: 12px 0;
+  gap: 6.4px;
+  padding: 8.6px 0; /* 9.6 with the 1px stroke */
   border: 1px solid var(--a-white-line);
-  border-radius: 16px;
+  border-radius: 12px;
 }
-.a-included__row { width: 100%; display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 0 16px; }
+.a-included__row { width: 100%; display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 0 11.8px; }
 .a-included__row--between { justify-content: space-between; }
 .a-included__name { font-size: 24px; line-height: 24px; font-weight: 700; white-space: nowrap; }
 .a-included__fuel { flex: 1 0 0; min-width: 1px; font-size: 18px; line-height: 27px; font-weight: 700; }
@@ -1565,8 +1570,8 @@ html[data-reduced-motion] .a-switch__knob { transition: none; }
 .a-included__divider img { position: absolute; left: 0; top: -0.5px; display: block; width: 100%; height: 1px; }
 
 /* buttons and legal notes */
-.a-actions { width: 100%; display: flex; flex-direction: column; gap: 16px; }
-.a-buttons { display: flex; flex-direction: column; gap: 16px; }
+.a-actions { width: 100%; display: flex; flex-direction: column; gap: 19.2px; }
+.a-buttons { display: flex; flex-direction: column; gap: 12.8px; }
 .a-btn {
   display: flex;
   align-items: center;
@@ -3255,11 +3260,11 @@ function aIncludedTemplate(kind) {
   if (!kind) return '';
   let box;
   if (kind === 'mobile-fuel') {
-    box = `<div class="a-included__box" style="height: 132px">${A_MOBILE_ROW}<span class="a-included__divider"><img src="${A_ASSETS.divider}" alt=""></span>${A_FUEL_ROW}</div>`;
+    box = `<div class="a-included__box">${A_MOBILE_ROW}<span class="a-included__divider"><img src="${A_ASSETS.divider}" alt=""></span>${A_FUEL_ROW}</div>`;
   } else if (kind === 'fuel') {
-    box = `<div class="a-included__box" style="height: 80px">${A_FUEL_ROW}</div>`;
+    box = `<div class="a-included__box">${A_FUEL_ROW}</div>`;
   } else {
-    box = `<div class="a-included__box" style="height: 97px">
+    box = `<div class="a-included__box">
       <div class="a-included__row a-included__row--end">
         <div class="a-included__bonus"><p class="a-included__fuel">Bonus </p><p class="a-included__desc">Con l’acquisto di TV Samsung 32’’</p></div>
         <div class="a-included__values"><span class="a-amount"><span class="a-amount__value">40</span><span class="a-amount__unit a-trim">€</span></span><div class="a-price__old"><span class="a-trim">in bolletta Luce</span></div></div>
